@@ -33,3 +33,10 @@ Ngày 2026-12-06. Chưa commit/push. APK outputs/LumaKeyboard-0.6.3-release.apk 
 - 0.6.7 thêm (góp ý FB): Telex "ua"+w cuối từ → ưa (chuaw→chưa, luawr→lửa, vuawf→vừa; quaw→quă giữ nguyên), VNI chua7→chưa; hàng emoji gần đây trên thanh gợi ý thành tùy chọn "Emoji gần đây khi chưa có gợi ý" (Chỉnh sửa và đề xuất), mặc định TẮT. 169 unit, lint 0 lỗi, SHA 6223c7df6c7b63576a5730af8eecd2a717433fc003c329ec49fe68e9997a7b42, đã cài OPPO; native: Telex "Chưa lửa vừa" đúng, trackpad kéo mạnh không mất con trỏ. Đã commit.
 - 0.6.7 thêm: bàn phím số/ký hiệu tự về chữ sau khi gõ ký tự rồi bấm phím cách (kiểu iPhone; phím cách khi chưa gõ gì thì ở lại). Native OPPO: "?" + cách → bàn phím chữ, Shift tự bật. 170 unit, lint 0 lỗi, SHA 8248b66a1448c8b87ed54b421f09bf680d543252cc01327ab74d36d833f82868. Đã commit.
 - GitHub: Release Latest v0.6.7 (APK+sha256); đã gỡ APK của v0.6.6 và v0.6.5 (cùng v0.6.4, v0.6.3, v0.4.1 trước đó).
+
+## Sửa bàn phím trống khi thoát Emoji hoặc Dịch
+
+- Trên máy ảo Android API 37, trước sửa, vùng phím chữ vẫn trống sau 2 giây khi đóng bằng `ABC` hoặc `‹`. Nền và dải gợi ý vẫn hiện, chạm tọa độ phím vẫn nhập được chữ.
+- `HardwareKeyCache` thay RenderNode khi nội dung đổi. HWUI giữ vòng đời node cũ nếu khung hình trước vẫn tham chiếu tới nó. Dải gợi ý và xử lý chạm có đường riêng nên vẫn hoạt động khi lớp phím chữ biến mất.
+- Sau sửa, trên cùng máy ảo, cả hai luồng hiện phím ngay sau khi đóng, sau 2 giây và qua 3 vòng lặp liên tiếp. Gõ tiếp vào ô thử thành công. Ảnh trước/sau ở `outputs/qa-emulator-emoji-translation/`.
+- `assembleDebug`, `testDebugUnitTest` (169 đạt, 1 bỏ qua), `lintDebug` (0 lỗi, 49 cảnh báo). APK debug đã cài trên máy ảo. Chưa kiểm thử trên OPPO/Redmi và chưa build release.

@@ -160,6 +160,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 
 - [x] Bỏ cả phím "." theo user (hàng dưới 123·emoji·cách·↵), migration layoutVersion 4.
 - [~] Bảng dịch "nhiều bugs": đã sửa gạch chân bản dịch trong ô app và ô nguồn (ghi trực tiếp), kiểm luồng gõ/Xong/xóa/đóng trên OPPO. Còn chờ user chỉ rõ các lỗi khác; nghi vấn nháy vùng phím khi gõ trong bảng dịch.
+- [x] Sửa vùng phím chữ trống khi quay về từ Emoji/Dịch bằng cách thay RenderNode khi cache cần làm mới. Trước/sau trên máy ảo API 37: `Emoji → ABC` và `Dịch → ‹` hiện lại phím trước khi chạm tiếp, xác nhận qua 3 vòng lặp. Build debug, unit và lint đạt. Chưa kiểm thử bản sửa trên điện thoại.
 
 - [x] OPPO có nút ⌄ dưới bàn phím (thanh nút IME của hệ thống, ColorOS bật, HyperOS tắt): Android 16 ẩn bằng insetsController.hide(captionBar()); native OPPO đạt. Máy Android 15 trở xuống vẫn theo hệ thống.
 
