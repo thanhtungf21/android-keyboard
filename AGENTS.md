@@ -3,6 +3,7 @@
 Ứng dụng bàn phím Android cá nhân, triển khai độc lập trải nghiệm iPhone.
 
 ## Bắt đầu phiên
+- Repo GitHub của workspace: `https://github.com/thanhtungf21/android-keyboard`, nhánh `main`. Dùng repo này cho push và GitHub Releases.
 - Đọc `docs/STATUS.md`, sau đó mục liên quan trong `docs/ROADMAP.md`.
 - Yêu cầu nguồn: `docs/requirements/`; brief hiện hành: `docs/handoff/brief-multilingual.md` và brief-bootstrap cho nền tảng.
 - Mỗi lần làm một mục; `[~]` đang làm, `[x]` chỉ sau build và kiểm thử tương ứng.

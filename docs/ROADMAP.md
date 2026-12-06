@@ -185,6 +185,6 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 ## Cập nhật theo yêu cầu sau0.5.1
 
 - [x] Tắt mặc định giọng nói, Dịch, dải gợi ý và bàn phím VNI. Build debug và 173 unit test đạt (1 bỏ qua), lint 0 lỗi. Máy ảo xác nhận công tắc Dịch lưu qua lần mở lại.
-- [~] Build và kiểm thử 0.6.9 (code 24), đưa source lên GitHub và đăng APK đã ký.
+- [~] Đồng bộ mã nguồn 0.6.9 (code 24) với nhánh `main` của `thanhtungf21/android-keyboard` và đăng APK đã ký.
 - [x] Cài cùng APK0.5.1 release lên OPPO bằng install-r; xác minh version/chữ ký/SHA và giữ dữ liệu, không dùng debug/uninstall/UTP hoặc đụng SMS. Đã cài thành công, version14/0.5.1/non-debug/SHA APK khớp, firstInstallTime giữ nguyên, Luma mặc định và Settings mở được; không nghiệm thu lại toàn bộ tính năng/SMS trên OPPO.
 - [~] Rà soát thay đổi0.4.2–0.5.1, kiểm tra source/secrets/giấy phép/build/test/lint, commit và push source lên main theo yêu cầu mới; không tạo tag/GitHub Release hoặc upload APK.
