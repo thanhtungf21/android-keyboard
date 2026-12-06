@@ -2,7 +2,7 @@
 
 Bàn phím Android của tungnt, phát triển từ Luma Keyboard. Có gõ tiếng Việt Telex/VNI, tìm emoji và tùy chỉnh giao diện.
 
-**[⬇ Tải APK TKeyboard 0.7.4](https://github.com/thanhtungf21/android-keyboard/releases/download/v0.7.4/tungnt-keyboard-0.7.4-release.apk)**
+**[⬇ Tải APK TKeyboard 0.7.5](https://github.com/thanhtungf21/android-keyboard/releases/download/v0.7.5/tungnt-keyboard-0.7.5-release.apk)**
 
 Android 8.0 trở lên · [Chi tiết bản phát hành và tệp SHA-256](https://github.com/thanhtungf21/android-keyboard/releases/latest)
 
@@ -16,8 +16,8 @@ Nếu đang dùng tungnt-keyboard, cài đè để giữ thiết lập. Nếu đ
 
 ## Tùy chỉnh nhanh
 
-- **Giao diện → Kiểu phím và bố cục** để bật Hàng phím gọn, Kiểu iOS 26 hoặc Liquid Glass.
-- **Giao diện → Kích thước → Khoảng cách dưới bàn phím** để kéo xem trước vị trí bàn phím và xác nhận mức muốn dùng.
+- **Giao diện → Bố cục bàn phím** để chọn Laban Key, iOS hoặc Gboard style.
+- **Giao diện → Kích thước → Khoảng cách dưới bàn phím** để kéo cụm phím và bấm **Xong**. Nút quả cầu đổi ngôn ngữ nằm sát đáy.
 - **Giao diện → Khi gõ → Chữ nổi khi gõ** để hiện ký tự khi chạm phím.
 - **Ngôn ngữ** để bật VNI hoặc thêm ngôn ngữ khác. Telex và tiếng Anh có sẵn khi cài mới.
 

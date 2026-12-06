@@ -1,6 +1,7 @@
 package dev.luma.keyboard
 
 import dev.luma.keyboard.engine.EditorPolicy
+import dev.luma.keyboard.settings.KeyboardLayoutStyle
 import dev.luma.keyboard.settings.KeyboardPreferences
 import dev.luma.keyboard.settings.TypingOptions
 import dev.luma.keyboard.ui.*
@@ -14,7 +15,7 @@ class KeyboardLayoutTest {
                 for (comma in listOf(false, true)) {
                     for (emoji in listOf(false, true)) {
                         val prefs = KeyboardPreferences(options = TypingOptions(
-                            commaKey = comma, emojiKey = emoji, compactRows = compact
+                            commaKey = comma, emojiKey = emoji, layoutStyle = if (compact) KeyboardLayoutStyle.LABAN else KeyboardLayoutStyle.IOS
                         ))
                         val rows = KeyboardLayout.rows(mode, EditorPolicy(1), prefs = prefs)
                         val bottom = rows.last()
@@ -31,7 +32,7 @@ class KeyboardLayoutTest {
     }
 
     @Test fun compactRowsSizeBottomAndEdgeKeysAcrossTextPages() {
-        val prefs = KeyboardPreferences(options = TypingOptions(compactRows = true, numberRow = true))
+        val prefs = KeyboardPreferences(options = TypingOptions(layoutStyle = KeyboardLayoutStyle.LABAN, numberRow = true))
         for (mode in listOf(LayoutMode.LETTERS, LayoutMode.NUMBERS, LayoutMode.SYMBOLS)) {
             val rows = KeyboardLayout.rows(mode, EditorPolicy(1), prefs = prefs)
             val bottom = rows.last()
@@ -47,7 +48,7 @@ class KeyboardLayoutTest {
     }
 
     @Test fun compactRowsPreserveSpecialEditorAndEmojiSearchLayouts() {
-        val prefs = KeyboardPreferences(options = TypingOptions(compactRows = true))
+        val prefs = KeyboardPreferences(options = TypingOptions(layoutStyle = KeyboardLayoutStyle.LABAN))
         for (type in listOf(0x81, 0x21, 0x11, 2, 3)) {
             val policy = EditorPolicy(type)
             val mode = if (policy.numeric) LayoutMode.NUMBER_PAD else LayoutMode.LETTERS
@@ -57,6 +58,23 @@ class KeyboardLayoutTest {
             KeyboardLayout.rows(LayoutMode.LETTERS, EditorPolicy(1)),
             KeyboardLayout.rows(LayoutMode.LETTERS, EditorPolicy(1), prefs = prefs, emojiSearch = true)
         )
+    }
+
+    @Test fun gboardTextRowsUseWideSpaceAndHoldCommaForEmoji() {
+        for (emoji in listOf(false,true)) {
+            val prefs=KeyboardPreferences(options=TypingOptions(layoutStyle=KeyboardLayoutStyle.GBOARD,emojiKey=emoji))
+            val rows=KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(1),prefs=prefs)
+            assertEquals(listOf("MODE", ",", "SPACE", ".", "RETURN"),rows.last().map { it.value })
+            assertEquals("?123",rows.last().first().label)
+            assertEquals(listOf(1.4f,.95f,5.3f,.95f,1.4f),rows.last().map { it.weight })
+            assertEquals(if(emoji) "EMOJI" else null,rows.last()[1].longPressAction)
+            for (type in listOf(0x81,0x21,0x11,2,3)) {
+                val policy=EditorPolicy(type)
+                val mode=if(policy.numeric) LayoutMode.NUMBER_PAD else LayoutMode.LETTERS
+                assertEquals(KeyboardLayout.rows(mode,policy,prefs=prefs.copy(options=prefs.options.copy(layoutStyle=KeyboardLayoutStyle.IOS))),
+                    KeyboardLayout.rows(mode,policy,prefs=prefs))
+            }
+        }
     }
 
     @Test fun allNormalLayoutsContainDeleteSpaceReturnAndSwitch() {

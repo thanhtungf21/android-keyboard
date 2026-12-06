@@ -3,21 +3,32 @@ package dev.luma.keyboard.ui
 import dev.luma.keyboard.engine.EditorPolicy
 import dev.luma.keyboard.engine.InputLanguage
 import dev.luma.keyboard.settings.KeyboardPreferences
+import dev.luma.keyboard.settings.KeyboardLayoutStyle
 
 enum class LayoutMode { LETTERS, NUMBERS, SYMBOLS, NUMBER_PAD, EMOJI }
 data class KeySpec(val value: String, val weight: Float = 1f, val label: String = value, val longPressAction: String? = null)
 object KeyboardLayout {
     fun usesCompactRows(policy: EditorPolicy, prefs: KeyboardPreferences, emojiSearch: Boolean = false): Boolean =
-        prefs.options.compactRows && !emojiSearch && !policy.password && !policy.numeric && !policy.email && !policy.url
+        prefs.options.layoutStyle == KeyboardLayoutStyle.LABAN && usesStandardTextRows(policy, emojiSearch)
+
+    private fun usesStandardTextRows(policy: EditorPolicy, emojiSearch: Boolean): Boolean =
+        !emojiSearch && !policy.password && !policy.numeric && !policy.email && !policy.url
 
     fun rows(mode: LayoutMode, policy: EditorPolicy,language: InputLanguage=InputLanguage.TELEX,prefs: KeyboardPreferences=KeyboardPreferences(), emojiSearch: Boolean = false): List<List<KeySpec>> {
         fun letters(s: String) = s.map { KeySpec(it.toString()) }
         val alphabet=(if(policy.email || policy.url || policy.password) InputLanguage.ENGLISH else language).letterRows
         val o=prefs.options
         val compact = usesCompactRows(policy, prefs, emojiSearch)
+        val androidRows = o.layoutStyle == KeyboardLayoutStyle.GBOARD && usesStandardTextRows(policy, emojiSearch)
         val mergeCommaAndEmoji = o.commaKey && o.emojiKey && !emojiSearch
         val commaHold = if (mergeCommaAndEmoji) "EMOJI" else null
-        val bottom = if(compact) listOf(
+        val bottom = if(androidRows) listOf(
+            KeySpec("MODE", 1.4f, "?123"),
+            KeySpec(",", .95f, longPressAction = if (o.emojiKey) "EMOJI" else null),
+            KeySpec("SPACE", 5.3f, "space"),
+            KeySpec(".", .95f),
+            KeySpec("RETURN", 1.4f, policy.actionLabel)
+        ) else if(compact) listOf(
             KeySpec("MODE", 1.5f, "123", longPressAction = if (o.emojiKey) "SETTINGS" else null),
             KeySpec(",", longPressAction = commaHold),
             KeySpec("SPACE", 4.75f, "space"),
@@ -35,8 +46,9 @@ object KeyboardLayout {
             add(KeySpec("RETURN",2.5f,policy.actionLabel))
         }
         fun rowWithEdgeKeys(leading: String, center: List<KeySpec>, label: String = leading): List<KeySpec> {
-            val edgeWeight = if (compact) 1.3f else 1.25f
-            val gap = if (compact) listOf(KeySpec("EMPTY", .2f))
+            val edgeWeight = if (androidRows) 1.5f else if (compact) 1.3f else 1.25f
+            val gap = if (androidRows) emptyList()
+                else if (compact) listOf(KeySpec("EMPTY", .2f))
                 else if (leading == "SHIFT") listOf(KeySpec("EMPTY", .25f)) else emptyList()
             return listOf(KeySpec(leading, edgeWeight, label)) + gap + center + gap + KeySpec("DELETE", edgeWeight)
         }

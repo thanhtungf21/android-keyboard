@@ -2,6 +2,32 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## TKeyboard 0.7.5
+
+- Bản release (versionCode 30) gồm kéo chỉnh vị trí bàn phím với quả cầu cố định, bộ chọn bố cục Laban Key, iOS và Gboard style, cùng chữ nổi phía trên phím.
+- `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 181 test đạt, 1 bỏ qua, lint 0 lỗi và 15 cảnh báo. APK dùng chứng thư release đã đăng ký và đạt kiểm tra zipalign 16 KiB.
+
+## Kéo chỉnh vị trí bàn phím
+
+- **Giao diện → Kích thước → Khoảng cách dưới bàn phím** dùng khung viền và tay nắm để kéo trực tiếp cụm phím. **Đặt lại** đưa bản xem trước về 0 dp, **Xong** lưu và **Hủy** bỏ thay đổi. Vẫn dùng mức đã lưu từ các bản trước.
+- Khoảng đệm nằm giữa cụm phím và hàng nút đáy. Quả cầu đổi ngôn ngữ nằm sát vùng điều hướng cả khi xoay ngang và giữ nguyên vị trí khi tăng khoảng đệm. Khoảng đệm nhường chỗ cho phím và nút đáy nếu màn hình thấp.
+- Máy ảo Android API 37 xác nhận kéo, đặt lại, hủy, lưu và mở lại. Ở mức 32 dp, khung phím trong xem trước và bàn phím khi gõ đều nâng 84 px, quả cầu giữ nguyên tọa độ. Một test gõ Telex bằng IME hệ thống đạt. Chưa thử khi xoay ngang trên máy ảo, trên điện thoại thật hoặc với điều hướng ba nút.
+- Build debug đạt, 181 unit test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. JVM xác nhận cụm phím di chuyển khi xoay ngang, chạm quả cầu vẫn đổi ngôn ngữ và chạm khoảng đệm không phát phím. APK ở `outputs/TKeyboard-keyboard-position-debug.apk`.
+
+## Thanh công cụ và phím phẩy của Gboard style
+
+- Gboard style bỏ hàng công cụ phía trên. Các nút Dịch, Bảng nhớ tạm và Giọng nói theo tùy chọn nằm cùng vị trí với các bố cục khác. Dải gợi ý vẫn hiện khi được bật hoặc khi bộ gõ cần hiển thị ứng viên chuyển đổi.
+- Phím phẩy kiêm emoji của Gboard style dùng mặt cười nét tròn, căn giữa phía trên dấu phẩy. Chạm gõ dấu phẩy, giữ mở bảng emoji.
+- Build debug đạt, 181 unit test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. Máy ảo Android API 37 xác nhận bố cục dọc bỏ hàng công cụ, chạm phẩy gõ dấu phẩy, giữ mở bảng emoji và chạy đạt một test gõ Telex. Chưa thử trên điện thoại thật hoặc khi xoay ngang. APK ở `outputs/TKeyboard-gboard-comma-debug.apk`.
+
+## Bố cục bàn phím và chữ nổi
+
+- **Giao diện → Bố cục bàn phím** chọn **Laban Key**, **iOS** hoặc **Gboard style**. Dữ liệu cũ chuyển **Hàng phím gọn** sang Laban Key, còn mặc định là iOS. iOS giữ tùy chọn bo góc kiểu iOS 26 và Liquid Glass đã lưu.
+- Gboard style có gợi ý số cho hàng QWERTY khi ẩn hàng số riêng, phím cách rộng, phẩy/chấm và phím Nhập màu nhấn. Giữ dấu phẩy để mở emoji khi bật phím emoji. Bảng màu sáng/tối và biểu tượng dùng thiết kế TKeyboard.
+- Bản trước vẽ chữ nổi bên trong Canvas của bàn phím và chuyển xuống dưới khi thiếu chỗ phía trên. Chữ nổi nay dùng cửa sổ gắn với IME, đặt phía trên phím kể cả khi hàng đầu sát mép bàn phím. Cửa sổ không nhận chạm hay lấy tiêu điểm của ô nhập và tắt khi hủy chạm hoặc ẩn bàn phím. Bảng biến thể khi giữ phím tiếp tục dùng cách vẽ hiện có.
+- `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 180 unit test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. APK ở `outputs/TKeyboard-layouts-debug.apk`.
+- Máy ảo Android API 37 xác nhận chọn ba bố cục, chỉ hiện tùy chọn iOS khi chọn iOS và giữ Gboard style khi mở lại Giao diện. Ảnh trước/trong/sau khi chạm xác nhận chữ nổi phía trên hàng chữ iOS và Gboard style, cùng hàng số Laban Key. Màn Gõ thử xác nhận giữ W gõ số 2 và chạm phẩy gõ dấu phẩy trong Gboard style. Một test gõ Telex bằng IME hệ thống đạt. Chưa kiểm tra điện thoại thật, xoay ngang trên thiết bị hoặc cài đè APK release.
+
 ## TKeyboard 0.7.4
 
 - Bản release (versionCode 29) gồm tùy chọn khoảng cách dưới bàn phím và phím dấu phẩy kiêm emoji.

@@ -75,6 +75,15 @@ class IosKeyboardView(context: Context) : View(context) {
     private val handler = Handler(Looper.getMainLooper())
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val labelTypeface=resources.getFont(R.font.inter_keyboard)
+    private var keyPreview: KeyPreviewPopup? = null
+    private val keyboardTypeface get() = when(preferences.options.font) {
+        "Hệ thống" -> Typeface.DEFAULT
+        "Serif" -> Typeface.SERIF
+        "Monospace" -> Typeface.MONOSPACE
+        else -> labelTypeface
+    }
+    private val keyboardFontScale get() = if(preferences.options.systemFontSize)
+        min(1.3f,resources.configuration.fontScale) else preferences.options.fontSize/100f
     private val iconPath = Path()
     private val rect = RectF()
     private var pressedKeys=BooleanArray(64)
@@ -99,49 +108,56 @@ class IosKeyboardView(context: Context) : View(context) {
         KeyboardTheme.DARK -> true; KeyboardTheme.LIGHT -> false
         else -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }
-    private val ios26 get() = preferences.options.ios26Style
+    private val ios26 get() = preferences.options.roundedIos
+    private val gboard get() = preferences.options.layoutStyle == KeyboardLayoutStyle.GBOARD
     private val compactRows get() = mode != LayoutMode.EMOJI && mode != LayoutMode.NUMBER_PAD &&
         KeyboardLayout.usesCompactRows(policy, preferences, searching)
-    private val backgroundColor get() = if(ios26) (if(dark) Color.rgb(36,36,38) else Color.rgb(222,224,230)) else if(dark) Color.rgb(51,51,51) else Color.rgb(213,215,223)
+    private val backgroundColor get() = when {
+        gboard -> if(dark) Color.rgb(29,33,32) else Color.rgb(228,235,231)
+        ios26 -> if(dark) Color.rgb(36,36,38) else Color.rgb(222,224,230)
+        else -> if(dark) Color.rgb(51,51,51) else Color.rgb(213,215,223)
+    }
     private val foregroundColor get() = if(dark) Color.WHITE else Color.rgb(18,18,20)
-    private val specialColor get() = if(ios26) keyColor else if(dark) Color.rgb(79,79,79) else Color.rgb(232,234,240)
-    private val keyColor get() = if(ios26) (if(dark) Color.rgb(78,78,82) else Color.WHITE) else if(dark) Color.rgb(115,115,115) else Color.rgb(250,250,252)
+    private val specialColor get() = when {
+        gboard -> if(dark) Color.rgb(67,78,74) else Color.rgb(201,220,211)
+        ios26 -> keyColor
+        else -> if(dark) Color.rgb(79,79,79) else Color.rgb(232,234,240)
+    }
+    private val keyColor get() = when {
+        gboard -> if(dark) Color.rgb(54,61,59) else Color.WHITE
+        ios26 -> if(dark) Color.rgb(78,78,82) else Color.WHITE
+        else -> if(dark) Color.rgb(115,115,115) else Color.rgb(250,250,252)
+    }
+    private val actionColor get() = if(!gboard) Color.rgb(0,122,255) else if(dark) Color.rgb(165,221,199) else Color.rgb(0,103,80)
+    private val actionInk get() = if(gboard && dark) Color.rgb(18,49,39) else Color.WHITE
     /** Set by the service when the window backdrop is blurred: the root paints a translucent tint, the view paints none. */
     var glass=false
         set(value) { if(field!=value) { field=value;bodyCache?.invalidate();invalidate() } }
     val surfaceColor get() = if(glass) Color.argb(if(dark)175 else 190,Color.red(backgroundColor),Color.green(backgroundColor),Color.blue(backgroundColor)) else backgroundColor
-    /** Tool buttons live in the top strip (Gboard-style toolbar) while nothing is suggested; the globe stays at the bottom like iPhone. */
-    /**
-     * iPhone layout: tools live in the bottom row beside the globe (mic at the far right), never above the keys.
-     * Kept as an empty hook so the strip code paths stay simple.
-     */
-    private val topTools: List<Pair<String,String>> get() = if(true) emptyList() else buildList {
+    private fun editorTools(): List<Pair<String,String>> = buildList {
         if(policy.compose && !policy.noLearning && preferences.options.translationEnabled)add("TRANSLATE" to "Dịch văn bản")
         if(!policy.noLearning && !policy.numeric && preferences.options.clipboardEnabled)add("CLIPBOARD" to "Bảng nhớ tạm")
         if(policy.compose && preferences.language==dev.luma.keyboard.engine.InputLanguage.CHINESE_PINYIN)add("HANDWRITING" to "Viết tay chữ Hán")
         if(policy.compose && !policy.noLearning && preferences.options.voiceEnabled)add("VOICE" to "Nhập bằng giọng nói")
     }
-    /** Compact icon group at the right end of the strip; suggestions keep the rest (predictions are almost always present). */
-    private val toolsWidth get() = 0f
-    /** iOS Notes style: a dedicated row of evenly spaced tool icons above the suggestion row. */
-    private val toolRowHeight get() = 0f
-    /** Suggestions on: tools fold into one "⋯" button at the start of the strip; tapping it swaps the strip to the tools. */
-    private var toolsExpanded=false
-    private val foldTools get() = suggestionVisible && topTools.isNotEmpty()
-    private val toolButtonWidth get() = if(foldTools) 44f*unit else 0f
     private val suggestionVisible get() = mode==LayoutMode.LETTERS && !searching && policy.compose && (preferences.language.kana || preferences.language==dev.luma.keyboard.engine.InputLanguage.CHINESE_PINYIN || preferences.options.suggestionStrip && (!translationMode || candidates.isNotEmpty()))
-    private val conversionStrip get() = mode==LayoutMode.LETTERS && !searching && (policy.compose && (preferences.language.kana || preferences.language==dev.luma.keyboard.engine.InputLanguage.CHINESE_PINYIN || preferences.options.suggestionStrip && (!translationMode || candidates.isNotEmpty())) || topTools.isNotEmpty())
     private val landscape get() = resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE
-    private val topHeight get() = if(mode==LayoutMode.EMOJI)(48f*dp+categoryHeight)else if(searching)48f*dp else (if(conversionStrip) if(landscape)32f else 42f else 0f)*unit
+    private val topHeight get() = if(mode==LayoutMode.EMOJI)(48f*dp+categoryHeight)else if(searching)48f*dp else (if(suggestionVisible) if(landscape)32f else 42f else 0f)*unit
     private val rowHeight get() = effectiveRowHeight * unit
     private var measuredRowLimit=Float.MAX_VALUE
     private val effectiveRowHeight get() = min((if(landscape)preferences.landscapeRowHeight.coerceIn(28,48) else preferences.rowHeight.coerceIn(42,76)).toFloat(),measuredRowLimit)
-    /** Phone landscape (iPhone style): tool icons live in narrow side columns, so no footer row steals height. */
+    /** Phone landscape keeps secondary tools in the side margins. */
     private val sideTools get() = landscape && resources.configuration.smallestScreenWidthDp<600 && mode!=LayoutMode.EMOJI && !searching
-    private val footerHeight get() = (if(sideTools) 0f else if(landscape) 30f else if(translationMode)42f else 50f) * unit
+    private val showLanguageKey get() = !searching && !policy.password && !policy.numeric && preferences.options.languageKey
+    private val footerHeight get() = (if (sideTools && !showLanguageKey) 0f else if (landscape) 30f else if (translationMode) 42f else 50f) * unit
+    internal var movableHeightPx: Int = 0
+        private set
+    internal var appliedBottomSpacingPx: Int = 0
+        private set
     private var sideWidth=0f
     private val toolValues=setOf("LANG","TRANSLATE","CLIPBOARD","HANDWRITING","VOICE","CLOSE_TRANSLATION")
     private fun sideTool(key: DrawKey)=sideWidth>0 && key.value in toolValues && (key.bounds.right<=boardLeft+1 || key.bounds.left>=boardLeft+boardWidth-1)
+    private fun isFooterKey(key: DrawKey) = key.bounds.top >= movableHeightPx + appliedBottomSpacingPx - 1 || sideTool(key)
     private val emojiColumns get() = (8f*100/preferences.options.emojiSize).roundToInt().coerceIn(5,10)
     private val emojiCapacity get() = emojiColumns*4
     private val alphabetOffset get() = if(mode==LayoutMode.LETTERS && KeyboardLayout.numberRow(policy,preferences))rowHeight else 0f
@@ -160,17 +176,19 @@ class IosKeyboardView(context: Context) : View(context) {
         renderConfiguration=configuration
         if(configChanged || prefs!=preferences || editor!=policy)bodyCache?.invalidate()
         val resize = prefs.rowHeight != preferences.rowHeight || prefs.landscapeRowHeight!=preferences.landscapeRowHeight || prefs.verticalGap!=preferences.verticalGap || prefs.keyScale!=preferences.keyScale || prefs.oneHand != preferences.oneHand || prefs.options!=preferences.options
+        val bottomSpacingChanged = prefs.bottomSpacingDp != preferences.bottomSpacingDp
         val policyChanged = policy != editor
         val languageChanged = prefs.language != preferences.language
         val glideChanged = prefs.glide != preferences.glide
         val recentsChanged = prefs.recentEmoji != preferences.recentEmoji
+        if(!prefs.preview || prefs.options.layoutStyle != preferences.options.layoutStyle || configChanged) keyPreview?.hide()
         preferences = prefs; policy = editor; shifted = shift; capsLock = locked
         if(policyChanged) {
             cancelTouches(); searching = false; query = ""
             mode = if(policy.numeric) LayoutMode.NUMBER_PAD else LayoutMode.LETTERS
         }
         if(policy.password) { searching = false; if(mode == LayoutMode.EMOJI) mode = LayoutMode.LETTERS }
-        if(resize || policyChanged || languageChanged || glideChanged || configChanged) requestLayout()
+        if(resize || policyChanged || languageChanged || glideChanged || configChanged || bottomSpacingChanged) requestLayout()
         // Search results keep their order after a pick, so tapping the same spot twice inserts the same emoji.
         val refreshEmoji=recentsChanged && mode==LayoutMode.EMOJI && query.isBlank()
         if(refreshEmoji) updateEmoji()
@@ -179,10 +197,10 @@ class IosKeyboardView(context: Context) : View(context) {
     }
     fun setCandidates(words: List<String>,raw: String="",ids: List<String> = words) {
         if(words==candidates && raw==preedit && ids==candidateIds)return
-        val hadStrip=conversionStrip
+        val hadStrip=suggestionVisible
         candidates=words;candidateIds=ids;preedit=raw;candidatePage=0
-        if(hadStrip!=conversionStrip){rebuild();requestLayout();invalidate();return}
-        if(conversionStrip) {
+        if(hadStrip!=suggestionVisible){rebuild();requestLayout();invalidate();return}
+        if(suggestionVisible) {
             // Candidate changes leave letter geometry intact, including pointers already held down.
             val held=presses.values.map {it to keys.getOrNull(it.index)?.value}
             repeat(candidateKeyCount){keys.removeAt(0)}
@@ -193,20 +211,9 @@ class IosKeyboardView(context: Context) : View(context) {
         }
     }
     private fun candidateKeys(): List<DrawKey> {
-        if(!conversionStrip || width==0)return emptyList()
-        val tools=topTools
-        val header=ArrayList<DrawKey>(5+tools.size)
-        if(!suggestionVisible || toolsExpanded && foldTools) {
-            // Case 1 (suggestions off) or the expanded tool strip: icons evenly spaced including both edges.
-            val close=if(suggestionVisible)44f*unit else 0f
-            if(close>0)header.add(DrawKey("TOOLS_CLOSE","✕",RectF(boardLeft+boardWidth-close,0f,boardLeft+boardWidth,topHeight),true))
-            val area=boardWidth-close;val slot=min(area/(tools.size+1),72f*unit)
-            tools.forEachIndexed { i,(value,label) -> val center=boardLeft+area*(i+1)/(tools.size+1);header.add(DrawKey(value,label,RectF(center-slot/2,0f,center+slot/2,topHeight),true)) }
-            return header
-        }
-        // Case 2 (suggestions on): one ⋯ button at the right end (where iOS 26 puts its strip tool), suggestions share the rest.
-        val start=boardLeft;val area=boardWidth-toolButtonWidth
-        if(foldTools)header.add(DrawKey("TOOLS","⋯",RectF(boardLeft+area,0f,boardLeft+boardWidth,topHeight),true))
+        if(!suggestionVisible || width==0)return emptyList()
+        val header=ArrayList<DrawKey>(4)
+        val start=boardLeft;val area=boardWidth
         if(preferences.options.recentEmojiStrip && candidates.isEmpty() && preedit.isBlank() && preferences.recentEmoji.isNotEmpty() && !policy.password) {
             // iOS 26: an empty strip offers recent emoji instead of blank cells.
             val emoji=preferences.recentEmoji.take(8);val cell=area/8
@@ -222,7 +229,7 @@ class IosKeyboardView(context: Context) : View(context) {
         return header
     }
 
-    fun resetTouchState() { cancelTouches();toolsExpanded=false; searching = false; query = "";mode=if(policy.numeric)LayoutMode.NUMBER_PAD else LayoutMode.LETTERS;updateEmoji(); rebuild(); requestLayout(); invalidate() }
+    fun resetTouchState() { cancelTouches();searching = false; query = "";mode=if(policy.numeric)LayoutMode.NUMBER_PAD else LayoutMode.LETTERS;updateEmoji(); rebuild(); requestLayout(); invalidate() }
     fun closePanel(): Boolean {
         if(mode == LayoutMode.EMOJI || searching) { mode = LayoutMode.LETTERS; searching = false; query = ""; rebuild(); requestLayout(); invalidate(); return true }
         return false
@@ -231,14 +238,22 @@ class IosKeyboardView(context: Context) : View(context) {
         referenceWidth=MeasureSpec.getSize(widthMeasureSpec)
         val rows = if(mode==LayoutMode.EMOJI)4 else KeyboardLayout.rows(mode,policy,preferences.language,preferences).size
         val count=rows+if(searching)1 else 0
-        val screenLimit=resources.keyboardHeightLimitPx
+        val screenLimit=resources.configuration.screenHeightDp*dp*(if(landscape).72f else .62f)
         val parentLimit=if(MeasureSpec.getMode(heightMeasureSpec)==MeasureSpec.UNSPECIFIED)screenLimit else min(MeasureSpec.getSize(heightMeasureSpec).toFloat(),screenLimit)
         val previous=rowHeight
         measuredRowLimit=((parentLimit-topHeight-footerHeight)/count/unit).coerceAtLeast(20f)
-        if(previous!=rowHeight && width>0)rebuild()
-        val extra = if(searching) rowHeight else 0f
-        val wanted = (topHeight + rows * rowHeight + footerHeight + extra).roundToInt()
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec),resolveSize(wanted,heightMeasureSpec))
+        movableHeightPx = (topHeight + count * rowHeight).roundToInt()
+        val naturalHeight = (topHeight + count * rowHeight + footerHeight).roundToInt()
+        // Use spare height for spacing after measuring the rows and fixed footer.
+        val room = (parentLimit.roundToInt() - naturalHeight).coerceAtLeast(0)
+        val spacing = (preferences.bottomSpacingDp.coerceIn(0, MAX_BOTTOM_SPACING_DP) * dp).roundToInt().coerceAtMost(room)
+        val spacingChanged = spacing != appliedBottomSpacingPx
+        appliedBottomSpacingPx = spacing
+        if (width > 0 && (previous != rowHeight || spacingChanged)) {
+            cancelTouches()
+            rebuild()
+        }
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), resolveSize(naturalHeight + spacing, heightMeasureSpec))
     }
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { super.onSizeChanged(w,h,oldw,oldh); if(android.os.Build.VERSION.SDK_INT>=29) { if(bodyCache==null)bodyCache=HardwareKeyCache();bodyCache?.resize(w,h) }; cancelTouches(); rebuild() }
     private fun rebuild() {
@@ -265,14 +280,14 @@ class IosKeyboardView(context: Context) : View(context) {
             emojiResults.drop(start).take(emojiCapacity).forEachIndexed { i, e ->
                 add("EMOJI:$e",e,boardLeft+i%emojiColumns*boardWidth/emojiColumns,topHeight+i/emojiColumns*rowHeight,boardWidth/emojiColumns,rowHeight)
             }
-            val bottom = topHeight+4*rowHeight
+            val bottom = topHeight + 4 * rowHeight + appliedBottomSpacingPx
             val controls=listOf("ABC" to "ABC", "PAGE_PREV" to "Trang trước", "PAGE_NEXT" to "Trang sau", "DELETE" to "Xóa")
             controls.forEachIndexed { i,p -> add(p.first,p.second,boardLeft+i*boardWidth/4,bottom,boardWidth/4,footerHeight,true) }
             ensurePressCapacity()
             return
         }
         var offset = topHeight
-        if(conversionStrip) {
+        if(suggestionVisible) {
             val header=candidateKeys();candidateKeyCount=header.size;keys.addAll(header)
         }
         if(searching) {
@@ -280,23 +295,13 @@ class IosKeyboardView(context: Context) : View(context) {
             emojiResults.take(8).forEachIndexed { i,e -> add("EMOJI:$e",e,boardLeft+i*boardWidth/8,offset,boardWidth/8,rowHeight) }
             offset += rowHeight
         }
-        val allTools=if(searching) emptyList() else buildList {
-            if(!policy.password && !policy.numeric && preferences.options.languageKey)add("LANG" to "Đổi ngôn ngữ")
+        val tools=if(searching) emptyList() else buildList {
+            if (showLanguageKey && !sideTools) add("LANG" to "Đổi ngôn ngữ")
             if(translationMode)add("CLOSE_TRANSLATION" to "ABC")
-            else {
-                if(policy.compose && !policy.noLearning && preferences.options.translationEnabled)add("TRANSLATE" to "Dịch văn bản")
-                if(!policy.noLearning && !policy.numeric && preferences.options.clipboardEnabled)add("CLIPBOARD" to "Bảng nhớ tạm")
-                if(policy.compose && preferences.language==dev.luma.keyboard.engine.InputLanguage.CHINESE_PINYIN)add("HANDWRITING" to "Viết tay chữ Hán")
-                if(policy.compose && !policy.noLearning && preferences.options.voiceEnabled)add("VOICE" to "Nhập bằng giọng nói")
-            }
+            else addAll(editorTools())
         }
-        val moved=if(conversionStrip)topTools.map { it.first }.toSet() else emptySet()
-        val tools=allTools.filter { it.first !in moved }
         val inRow=setOf("LANG","VOICE","CLOSE_TRANSLATION")
-        val baseRows=KeyboardLayout.rows(mode,policy,preferences.language,preferences,emojiSearch=searching)
-        // iPhone landscape: globe and mic sit in the bottom row itself (globe · 123 · space · return · mic).
-        // iOS 26 landscape: globe sits in the left margin level with the bottom row; the row keeps 123 · space · return.
-        val layoutRows=baseRows
+        val layoutRows=KeyboardLayout.rows(mode,policy,preferences.language,preferences,emojiSearch=searching)
         layoutRows.forEachIndexed { row, specs ->
             val alphaRow=if(alphabetOffset>0)1 else 0
             val inset = if(mode == LayoutMode.LETTERS && row==alphaRow+1) boardWidth*(1f-specs.size.toFloat()/layoutRows[alphaRow].size)/2 else 0f
@@ -314,13 +319,13 @@ class IosKeyboardView(context: Context) : View(context) {
                 left+=keyWidth
             }
         }
-        val bottom=offset+layoutRows.size*rowHeight
+        val bottom = offset + layoutRows.size * rowHeight + appliedBottomSpacingPx
         if(!searching) {
             if(sideWidth>0) {
-                // Bottom-up stacks beside the letters, like the globe/mic placement on iPhone in landscape.
-                // Remaining tools stay reachable as quiet icons in the empty side margins.
+                if (showLanguageKey) add("LANG", "Đổi ngôn ngữ", 0f, bottom, sideWidth, footerHeight, true)
+                // Stack secondary tools from the bottom of the key rows in the side margins.
                 val rest=tools.filter { it.first !in inRow || layoutRows.none { row -> row.any { k -> k.value==it.first } } }
-                val leftSide=setOf("LANG","TRANSLATE","HANDWRITING")
+                val leftSide=setOf("TRANSLATE","HANDWRITING")
                 val columns=listOf(rest.filter { it.first in leftSide } to 0f,rest.filterNot { it.first in leftSide } to width-sideWidth)
                 for((column,x) in columns) column.forEachIndexed { i,(value,label) ->
                     val row=layoutRows.size-1-i
@@ -340,10 +345,10 @@ class IosKeyboardView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         ImePerformance.event(0)
         val unit=unit;frameUnit=unit
-        frameFontScale=if(preferences.options.systemFontSize)min(1.3f,resources.configuration.fontScale)else preferences.options.fontSize/100f
+        frameFontScale=keyboardFontScale
         val dark=dark;val foregroundColor=foregroundColor;val keyColor=keyColor;val specialColor=specialColor
         if(!glass)canvas.drawColor(backgroundColor)
-        val font=when(preferences.options.font) { "Hệ thống"->Typeface.DEFAULT;"Serif"->Typeface.SERIF;"Monospace"->Typeface.MONOSPACE;else->labelTypeface }
+        val font=keyboardTypeface
         if(drawnTypeface!==font){paint.typeface=font;drawnTypeface=font;lastTextSize=Float.NaN}
         pressedKeys.fill(false)
         var cursor=false
@@ -355,13 +360,13 @@ class IosKeyboardView(context: Context) : View(context) {
             drawSearchField(canvas,rect,searchText.takeLast(24).ifBlank { "Tìm emoji" })
             if(query.isNotBlank() && emojiResults.isEmpty() && repository!=null)text(canvas,"Không có emoji phù hợp",boardLeft+boardWidth/2,topHeight+rowHeight/2,14f,foregroundColor)
         }
-        if(suggestionVisible && !(toolsExpanded && foldTools) && candidates.size<=3 && !(preferences.options.recentEmojiStrip && candidates.isEmpty() && preedit.isBlank() && preferences.recentEmoji.isNotEmpty() && !policy.password)) {
+        if(suggestionVisible && candidates.size<=3 && !(preferences.options.recentEmojiStrip && candidates.isEmpty() && preedit.isBlank() && preferences.recentEmoji.isNotEmpty() && !policy.password)) {
             // Dividers stay put even with fewer (or no) suggestions, like iOS.
             paint.color=if(dark)Color.argb(70,255,255,255)else Color.argb(45,0,0,0)
-            val top=topHeight*.25f;val bottom=topHeight*.75f;val start=boardLeft;val area=boardWidth-toolButtonWidth
-            for(i in 1..(if(foldTools)3 else 2)){val x=start+area*i/3;canvas.drawRect(x-.5f*dp,top,x+.5f*dp,bottom,paint)}
+            val top=topHeight*.25f;val bottom=topHeight*.75f
+            for(i in 1..2){val x=boardLeft+boardWidth*i/3;canvas.drawRect(x-.5f*dp,top,x+.5f*dp,bottom,paint)}
         }
-        if(conversionStrip && candidates.isEmpty() && !toolsExpanded) if(preedit.isNotBlank())text(canvas,preedit,boardLeft+(boardWidth-toolButtonWidth)/2,topHeight/2,14f,foregroundColor)
+        if(suggestionVisible && candidates.isEmpty() && preedit.isNotBlank())text(canvas,preedit,boardLeft+boardWidth/2,topHeight/2,14f,foregroundColor)
         val cache=bodyCache
         val cached=android.os.Build.VERSION.SDK_INT>=29 && canvas.isHardwareAccelerated && mode==LayoutMode.LETTERS && !searching && !cursor && cache!=null
         if(cached) {
@@ -376,12 +381,11 @@ class IosKeyboardView(context: Context) : View(context) {
         }
         for((index,key) in keys.withIndex()) {
             val header=key.bounds.top<topHeight
-            val footer=key.bounds.top>=height-footerHeight-1 || sideTool(key)
+            val footer=isFooterKey(key)
             if(!cached || header || (pressedKeys[index] && !footer))drawKey(canvas,key,pressedKeys[index],cursor,shadow=!cached || header)
             if(index==hovered) { paint.style=Paint.Style.STROKE; paint.strokeWidth=2*dp; paint.color=Color.rgb(0,122,255); canvas.drawRect(key.bounds,paint); paint.style=Paint.Style.FILL }
         }
         for(p in presses.values) {
-            val key=keys.getOrNull(p.index) ?: continue
             if(p.alternatives.isNotEmpty()) {
                 val bubble=alternativeBounds(p)
                 paint.color=keyColor; canvas.drawRoundRect(bubble,8*dp,8*dp,paint)
@@ -390,8 +394,6 @@ class IosKeyboardView(context: Context) : View(context) {
                     if(i==p.alternativeIndex) { paint.color=Color.rgb(0,122,255); rect.set(bubble.left+i*cell,bubble.top,bubble.left+(i+1)*cell,bubble.bottom); canvas.drawRoundRect(rect,6*dp,6*dp,paint) }
                     text(canvas,if(shifted) s.uppercase() else s,bubble.left+(i+.5f)*cell,bubble.centerY(),23f,if(i==p.alternativeIndex) Color.WHITE else foregroundColor)
                 }
-            } else if(preferences.preview && !policy.password && key.value.length==1 && !p.cursor && !p.gliding) {
-                drawCharacterPreview(canvas,key,keyColor,foregroundColor,dark)
             }
         }
         if(glideStroke.size>1) {
@@ -400,25 +402,28 @@ class IosKeyboardView(context: Context) : View(context) {
             canvas.drawPath(iconPath,paint);paint.style=Paint.Style.FILL
         }
     }
-    private fun drawCharacterPreview(canvas: Canvas,key: DrawKey,fill: Int,ink: Int,dark: Boolean) {
-        val margin = dp
-        val bubbleWidth = min(50*dp,width-2*margin)
-        val bubbleHeight = min(48*dp,height-2*margin)
-        if(bubbleWidth<=0 || bubbleHeight<=0)return
-        val left = (key.bounds.centerX()-bubbleWidth/2).coerceIn(margin,width-margin-bubbleWidth)
-        val above = key.bounds.top+6*dp-bubbleHeight
-        val preferredTop = if(above>=margin) above else key.bounds.bottom-6*dp
-        val top = preferredTop.coerceIn(margin,height-margin-bubbleHeight)
-        rect.set(left,top,left+bubbleWidth,top+bubbleHeight)
-        paint.color=fill;canvas.drawRoundRect(rect,8*dp,8*dp,paint)
-        paint.style=Paint.Style.STROKE;paint.strokeWidth=dp
-        paint.color=if(dark) Color.argb(150,255,255,255) else Color.argb(115,0,0,0)
-        canvas.drawRoundRect(rect,8*dp,8*dp,paint);paint.style=Paint.Style.FILL
-        text(canvas,if(shifted) key.upperLabel else key.label,rect.centerX(),rect.centerY(),30f,ink)
+    private fun updateKeyPreview(released: Boolean = false) {
+        val press = presses.values.lastOrNull()
+        val key = press?.let { keys.getOrNull(it.index) }
+        if (!preferences.preview || policy.password || !isShown) {
+            keyPreview?.hide()
+        } else if (press == null && released) {
+            keyPreview?.release()
+        } else if (press == null || key == null || key.value.length != 1 || press.handled ||
+            press.cursor || press.gliding || press.alternatives.isNotEmpty()
+        ) {
+            keyPreview?.hide()
+        } else if (isAttachedToWindow) {
+            val character = if (press.flicked) press.selectedValue.removePrefix("LITERAL:")
+                else if (shifted) key.upperLabel else key.label
+            val preview = keyPreview ?: KeyPreviewPopup(this).also { keyPreview = it }
+            preview.show(key.bounds, character, keyboardTypeface, min(36f, 29f * keyboardFontScale) * unit,
+                if (gboard) specialColor else keyColor, foregroundColor, dark)
+        }
     }
     private fun drawKey(canvas: Canvas,key: DrawKey,pressed: Boolean,cursor: Boolean,shadow: Boolean=true) {
         val unit=frameUnit;val dark=dark;val foregroundColor=foregroundColor
-        val footer=key.bounds.top>=height-footerHeight-1 || sideTool(key)
+        val footer=isFooterKey(key)
         val emoji=key.value.startsWith("EMOJI:")
         val header=key.bounds.top<topHeight
         if(key.value.startsWith("GROUP:")) {
@@ -443,13 +448,18 @@ class IosKeyboardView(context: Context) : View(context) {
             rect.set(key.bounds); rect.inset(min(key.bounds.width()*.25f,max(dp,gap+extra)),min(key.bounds.height()*.22f,preferences.verticalGap.coerceIn(2,12)*unit))
             paint.color=Color.argb(if(dark) 105 else 65,0,0,0)
             val shadowOffset=max(1f,unit*.45f)
-            val radius=(if(ios26)8.5f else 5f)*unit
-            if(shadow && !ios26)canvas.drawRoundRect(rect.left,rect.top+shadowOffset,rect.right,rect.bottom+shadowOffset,radius,radius,paint)
+            val radius=when {
+                gboard && (key.value=="MODE" || key.value=="RETURN") -> rect.height()*.42f
+                gboard -> 9f*unit
+                ios26 -> 8.5f*unit
+                else -> 5f*unit
+            }
+            if(shadow && !ios26 && !gboard)canvas.drawRoundRect(rect.left,rect.top+shadowOffset,rect.right,rect.bottom+shadowOffset,radius,radius,paint)
             // iOS 26: plain return is a grey ↵ key; actions (search, send, go…) stay blue.
             val action=key.value=="RETURN" && !(ios26 && policy.actionLabel=="return" && !searching)
             paint.color=when {
-                pressed -> if(action) Color.rgb(0,92,200) else if(dark) Color.rgb(150,150,157) else Color.rgb(184,190,200)
-                action -> Color.rgb(0,122,255)
+                pressed -> if(action) androidx.core.graphics.ColorUtils.blendARGB(actionColor, actionInk, .18f) else if(dark) Color.rgb(120,126,125) else Color.rgb(184,190,200)
+                action -> actionColor
                 key.value=="SHIFT" && shifted -> Color.WHITE
                 key.special && compactRows -> if(dark) Color.rgb(58,58,64) else Color.rgb(200,205,216)
                 key.special -> specialColor
@@ -459,24 +469,21 @@ class IosKeyboardView(context: Context) : View(context) {
         }
         val label=if(key.value.length==1 && shifted) key.upperLabel else key.label
         val icon=key.value in iconKeys && (key.value!="RETURN" || policy.actionLabel=="return")
-        val labelColor=if(key.value=="RETURN" && !(ios26 && policy.actionLabel=="return" && !searching)) Color.WHITE else if(key.value=="SHIFT" && shifted) Color.BLACK else foregroundColor
+        val commaEmoji=gboard && key.value=="," && key.longPressAction=="EMOJI"
+        val labelColor=if(key.value=="RETURN" && !(ios26 && policy.actionLabel=="return" && !searching)) actionInk else if(key.value=="SHIFT" && shifted) Color.BLACK else foregroundColor
         canvas.save();if(header)canvas.clipRect(key.bounds.left+4*unit,key.bounds.top,key.bounds.right-4*unit,key.bounds.bottom)
-        if(key.value=="RETURN" && (policy.actionLabel=="search" || searching)) icon(canvas,"SEARCH",key.bounds.centerX(),key.bounds.centerY(),Color.WHITE)
-        else if(key.value=="TOOLS") {
-            // Tools menu: four rounded squares (SwiftKey/iOS 26 style grid).
-            paint.style=Paint.Style.STROKE;paint.strokeWidth=1.6f*unit;paint.color=labelColor
-            val cell=7.5f*unit;val gap=2.5f*unit;val cx=key.bounds.centerX();val cy=key.bounds.centerY()
-            for(dx in listOf(-1,1))for(dy in listOf(-1,1)){val l=cx+(if(dx<0)-gap/2-cell else gap/2);val t=cy+(if(dy<0)-gap/2-cell else gap/2);canvas.drawRoundRect(l,t,l+cell,t+cell,2.2f*unit,2.2f*unit,paint)}
-            paint.style=Paint.Style.FILL
-        }
-        else if(icon && header && key.value in toolValues) { canvas.save();canvas.scale(.78f,.78f,key.bounds.centerX(),key.bounds.centerY());icon(canvas,key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor);canvas.restore() }
+        if(key.value=="RETURN" && (policy.actionLabel=="search" || searching)) icon(canvas,"SEARCH",key.bounds.centerX(),key.bounds.centerY(),actionInk)
         else if(icon) icon(canvas,key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor)
+        else if(commaEmoji) {
+            drawCommaEmoji(canvas, rect, labelColor)
+            text(canvas,label,rect.centerX(),rect.top+rect.height()*.61f,22.5f,labelColor,rect.width(),rect.height()*.58f)
+        }
         else if (key.value == "SPACE" && !searching) {
             val ink = if (dark && !pressed) Color.rgb(231, 231, 235) else Color.rgb(43, 43, 48)
             text(canvas, label, rect.centerX(), rect.centerY(), 14f, ink, rect.width() - 8 * unit, rect.height() * .75f)
         }
-        else text(canvas,label,key.bounds.centerX(),key.bounds.centerY(),when { emoji->29f; key.value=="TOOLS"->26f; key.value.startsWith("CANDIDATE:")->18f; key.value.length==1->if(sideWidth>0)20f else 22.5f; else->15f },labelColor,key.bounds.width()-6*dp,key.bounds.height()*.72f)
-        if(key.longPressAction=="EMOJI") {
+        else text(canvas,label,key.bounds.centerX(),key.bounds.centerY(),when { emoji->29f; key.value.startsWith("CANDIDATE:")->18f; key.value.length==1->if(sideWidth>0)20f else 22.5f; else->15f },labelColor,key.bounds.width()-6*dp,key.bounds.height()*.72f)
+        if(key.longPressAction=="EMOJI" && !commaEmoji) {
             val x=rect.right-8*unit
             val y=rect.top+8*unit
             canvas.save()
@@ -485,10 +492,34 @@ class IosKeyboardView(context: Context) : View(context) {
             canvas.restore()
         }
         canvas.restore()
-        if(mode==LayoutMode.LETTERS && !header && (preferences.options.longPressSymbols || preferences.options.flickSymbols)) {
-            KeyboardLayout.symbolFor(key.value)?.let { text(canvas,it,key.bounds.right-10*unit,key.bounds.top+10*unit,9f,foregroundColor) }
+        if(mode==LayoutMode.LETTERS && !header) {
+            val hint=if(preferences.options.longPressSymbols || preferences.options.flickSymbols) KeyboardLayout.symbolFor(key.value) else numberHint(key.value)
+            hint?.let { text(canvas,it,key.bounds.right-9*unit,key.bounds.top+11*unit,9f,foregroundColor) }
         }
     }
+    private fun drawCommaEmoji(canvas: Canvas, face: RectF, color: Int) {
+        val radius=min(5.5f*frameUnit,min(face.width()*.24f,face.height()*.16f))
+        canvas.save()
+        canvas.translate(face.centerX(),face.top+face.height()*.29f)
+        canvas.scale(radius,radius)
+        paint.color=color
+        paint.style=Paint.Style.STROKE
+        paint.strokeWidth=.17f
+        paint.strokeCap=Paint.Cap.ROUND
+        canvas.drawCircle(0f,0f,.91f,paint)
+        iconPath.reset()
+        iconPath.moveTo(-.41f,.22f)
+        iconPath.quadTo(0f,.76f,.41f,.22f)
+        canvas.drawPath(iconPath,paint)
+        paint.style=Paint.Style.FILL
+        canvas.drawCircle(-.32f,-.23f,.12f,paint)
+        canvas.drawCircle(.32f,-.23f,.12f,paint)
+        canvas.restore()
+    }
+    private fun numberHint(value: String): String? =
+        if(gboard && mode==LayoutMode.LETTERS && !searching && !policy.password && alphabetOffset==0f &&
+            (policy.email || policy.url || preferences.language.letterRows[0]=="qwertyuiop"))
+            KeyboardLayout.symbolFor(value)?.takeIf { it.first().isDigit() } else null
     private fun drawSearchField(canvas: Canvas,bounds: RectF,label: String) {
         paint.color=specialColor;canvas.drawRoundRect(bounds,10*dp,10*dp,paint)
         icon(canvas,"SEARCH",bounds.left+20*dp,bounds.centerY(),foregroundColor)
@@ -612,6 +643,7 @@ class IosKeyboardView(context: Context) : View(context) {
             }
             MotionEvent.ACTION_CANCEL -> cancelTouches()
         }
+        updateKeyPreview(event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_POINTER_UP)
         invalidate();return true
     }
     private fun scheduleLongPress(id: Int,p: Press) {
@@ -627,8 +659,12 @@ class IosKeyboardView(context: Context) : View(context) {
                 else -> if(shortcut!=null) {
                     p.handled=true
                     activateShortcut(shortcut)
-                } else if(!policy.password && !searching) { p.alternatives=(if(preferences.options.longPressSymbols)listOfNotNull(KeyboardLayout.symbolFor(value))else emptyList())+KeyboardLayout.alternativeCharacters(value) }
+                } else if(!policy.password && !searching) {
+                    val symbol=if(preferences.options.longPressSymbols) KeyboardLayout.symbolFor(value) else numberHint(value)
+                    p.alternatives=listOfNotNull(symbol)+KeyboardLayout.alternativeCharacters(value)
+                }
             }
+            updateKeyPreview()
             invalidate()
         } }
         p.job=job;handler.postDelayed(job,(when(keys[p.index].value) { "DELETE"->min(350,preferences.options.longPressDelay);"SPACE"->preferences.options.trackpadDelay;else->preferences.options.longPressDelay }).toLong())
@@ -643,9 +679,6 @@ class IosKeyboardView(context: Context) : View(context) {
     }
 
     private fun activate(value: String) {
-        if(value=="TOOLS" || value=="TOOLS_CLOSE") { toolsExpanded=value=="TOOLS";rebuild();invalidate();return }
-        // Any other key (typing, a tool, a suggestion) folds the tools back into the ⋯ button.
-        if(toolsExpanded) { toolsExpanded=false;rebuild() }
         when {
             value=="NEXT_CANDIDATES" -> { candidatePage=(candidatePage+1)%max(1,ceil(candidates.size/3f).toInt());rebuild() }
             // Like iOS, the query stays after a pick so several results can be inserted in a row.
@@ -680,7 +713,15 @@ class IosKeyboardView(context: Context) : View(context) {
     // English words that are not Vietnamese syllables keep their keys ("fire", not "fiẻ"); the raw keys are searched too.
     private val searchText get() = query.split(' ').joinToString(" ") { raw -> dev.luma.keyboard.engine.VietnameseComposer.render(raw,preferences.language).takeIf { it==raw || dev.luma.keyboard.engine.VietnameseSpelling.valid(it) } ?: raw }
     private fun updateEmoji() { emojiResults=(if(searching || query.isNotBlank()) repository?.search(searchText,preferences.recentEmoji,query) else repository?.group(group,preferences.recentEmoji))?.map { it.glyph } ?: emptyList() }
-    private fun cancelTouches() { presses.values.forEach { it.job?.let(handler::removeCallbacks) };if(presses.values.any { it.cursor })onKey("CURSOR_END"); presses.clear();glideStroke.clear();invalidate() }
+    private fun cancelTouches() { keyPreview?.hide();presses.values.forEach { it.job?.let(handler::removeCallbacks) };if(presses.values.any { it.cursor })onKey("CURSOR_END"); presses.clear();glideStroke.clear();invalidate() }
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility != VISIBLE) keyPreview?.hide()
+    }
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) keyPreview?.hide()
+    }
     override fun onDetachedFromWindow() { cancelTouches();super.onDetachedFromWindow() }
     override fun performClick(): Boolean { super.performClick();return true }
 
@@ -731,7 +772,6 @@ class IosKeyboardView(context: Context) : View(context) {
     private fun accessibleLabel(key: DrawKey): String = when(key.value) {
         "SHIFT" -> if(capsLock) "Khóa chữ hoa" else if(shifted) "Chữ hoa đang bật" else "Chữ hoa"
         "DELETE" -> "Xóa"; "EMOJI" -> "Emoji"; "SPACE" -> "Dấu cách. Giữ để di chuyển con trỏ"
-        "TOOLS" -> "Công cụ: dịch, bảng nhớ tạm, giọng nói"; "TOOLS_CLOSE" -> "Đóng công cụ, hiện gợi ý"
         "RETURN" -> if(searching)"Xem kết quả emoji"else if(policy.actionLabel=="return") "Xuống dòng" else key.label
         else -> if(key.value.startsWith("GROUP:"))repository?.groups?.getOrNull(key.value.removePrefix("GROUP:").toIntOrNull() ?: -1).orEmpty()else key.label
     }

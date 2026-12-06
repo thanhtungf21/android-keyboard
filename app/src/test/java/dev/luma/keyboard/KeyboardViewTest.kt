@@ -1,5 +1,6 @@
 package dev.luma.keyboard
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -9,8 +10,12 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.TextView
 import dev.luma.keyboard.engine.EditorPolicy
 import dev.luma.keyboard.engine.InputLanguage
+import dev.luma.keyboard.settings.KeyboardLayoutStyle
 import dev.luma.keyboard.settings.KeyboardPreferences
 import dev.luma.keyboard.settings.KeyboardTheme
 import dev.luma.keyboard.settings.OneHand
@@ -21,6 +26,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -32,7 +38,7 @@ import java.time.Duration
 @Config(sdk=[35],qualifiers="w393dp-h873dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class KeyboardViewTest {
-    @Test fun bottomSpacingAddsToSystemInsetWithoutResizingKeys() {
+    @Test fun bottomSpacingMovesKeysWhileGlobeStaysAboveSystemInsets() {
         val context = RuntimeEnvironment.getApplication()
         val frame = ImeInsetFrame(context)
         val keyboard = create()
@@ -49,17 +55,33 @@ class KeyboardViewTest {
 
         measureFrame(1200)
         val originalHeight = frame.measuredHeight
-        val keysHeight = keyboard.height
-        assertEquals(48, originalHeight - keysHeight)
-        frame.bottomSpacingDp = 32
+        fun globeFromBottom() = frame.height - center(keyboard, "Đổi ngôn ngữ").second
+        fun rowFromBottom() = frame.height - center(keyboard, "q").second
+        val originalGlobe = globeFromBottom()
+        val originalRow = rowFromBottom()
+        val originalBody = keyboard.movableHeightPx
+        assertEquals(48, originalHeight - keyboard.height)
+        keyboard.updateState(keyboard.preferences.copy(bottomSpacingDp = 32), keyboard.policy, false, false)
         measureFrame(1200)
         assertEquals(originalHeight + 64, frame.measuredHeight)
-        assertEquals(keysHeight, keyboard.height)
-        assertEquals(0, keyboard.top)
+        assertEquals(originalBody, keyboard.movableHeightPx)
+        assertEquals(originalGlobe, globeFromBottom(), 1f)
+        assertEquals(originalRow + 64, rowFromBottom(), 1f)
+        val keys = mutableListOf<String>()
+        keyboard.onKey = { keys.add(it) }
+        val (x, y) = center(keyboard, "Đổi ngôn ngữ")
+        val gapY = originalBody + 32f
+        event(keyboard, MotionEvent.ACTION_DOWN, x, gapY)
+        event(keyboard, MotionEvent.ACTION_UP, x, gapY)
+        assertTrue(keys.isEmpty())
+        event(keyboard, MotionEvent.ACTION_DOWN, x, y)
+        event(keyboard, MotionEvent.ACTION_UP, x, y)
+        assertEquals(listOf("LANG"), keys)
 
         measureFrame(originalHeight + 10)
         assertEquals(originalHeight + 10, frame.measuredHeight)
-        assertEquals(keysHeight, keyboard.height)
+        assertEquals(originalBody, keyboard.movableHeightPx)
+        assertEquals(originalGlobe, globeFromBottom(), 1f)
     }
 
     private fun create(width: Int=786, options: TypingOptions=TypingOptions()): IosKeyboardView {
@@ -105,22 +127,35 @@ class KeyboardViewTest {
         event(view,MotionEvent.ACTION_DOWN,x,y);event(view,MotionEvent.ACTION_CANCEL,x,y)
         assertEquals(listOf("q"),keys)
     }
-    @Test fun characterPreviewIsVisibleBelowTopRowWithIosStyleAndGlass() {
-        val view = create(options = TypingOptions(ios26Style = true, compactRows = true, suggestionStrip = false))
-        view.glass = true
-        val (x, y) = center(view,"q")
-        val bitmap = Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
-        fun drawPreview(enabled: Boolean): Int {
-            view.updateState(view.preferences.copy(preview = enabled),view.policy,false,false)
+    @Test fun characterPreviewFloatsAboveTopRowAndKeepsTypingFocus() {
+        Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            val view = IosKeyboardView(activity).apply { glass = true }
+            val host = FrameLayout(activity).apply { addView(view, FrameLayout.LayoutParams(786,-2)) }
+            activity.setContentView(host)
+            host.measure(View.MeasureSpec.makeMeasureSpec(786, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY))
+            host.layout(0,300,786,1700)
+            val q = checkNotNull(view.accessibilityNodeProvider.createAccessibilityNodeInfo(0))
+            val bounds = Rect().also(q::getBoundsInParent)
+            val x = bounds.exactCenterX()
+            val y = bounds.exactCenterY()
             event(view,MotionEvent.ACTION_DOWN,x,y)
-            bitmap.eraseColor(android.graphics.Color.BLACK)
-            view.draw(Canvas(bitmap))
-            val pixel = bitmap.getPixel(6,(y*2+16).toInt())
+            val popup = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow
+            assertTrue(popup.isShowing)
+            assertFalse(popup.isTouchable)
+            assertFalse(popup.isFocusable)
+            assertEquals("q",(popup.contentView as TextView).text.toString())
+            val location = IntArray(2).also(view::getLocationInWindow)
+            val window = popup.contentView.rootView.layoutParams as WindowManager.LayoutParams
+            assertTrue(window.y + window.height / 2 < location[1] + bounds.top)
             event(view,MotionEvent.ACTION_CANCEL,x,y)
-            return pixel
+            assertFalse(popup.isShowing)
+            view.updateState(view.preferences.copy(preview=false),view.policy,false,false)
+            event(view,MotionEvent.ACTION_DOWN,x,y)
+            assertFalse(popup.isShowing)
+            event(view,MotionEvent.ACTION_CANCEL,x,y)
         }
-        assertNotEquals(drawPreview(false),drawPreview(true))
-        bitmap.recycle()
     }
     @Test fun spaceLongPressEntersCursorModeWithoutInsertingSpace() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
@@ -155,7 +190,7 @@ class KeyboardViewTest {
     @Test fun compactReturnTapAndHoldDoDifferentActions() {
         val view = create()
         val prefs = view.preferences
-        val compactPrefs = prefs.copy(options = prefs.options.copy(compactRows = true))
+        val compactPrefs = prefs.copy(options = prefs.options.copy(layoutStyle = KeyboardLayoutStyle.LABAN))
         view.updateState(compactPrefs, EditorPolicy(1), false, false)
         val actions = mutableListOf<String>()
         view.onKey = { actions.add(it) }
@@ -181,9 +216,9 @@ class KeyboardViewTest {
         center(view, "Tìm emoji")
     }
     @Test fun sharedCommaTapsNormallyAndOpensEmojiOnHoldOrAccessibleLongClick() {
-        for (compact in listOf(false, true)) {
+        for (style in KeyboardLayoutStyle.entries) {
             val view = create(options = TypingOptions(
-                commaKey = true, emojiKey = true, compactRows = compact, longPressSymbols = false
+                commaKey = style != KeyboardLayoutStyle.GBOARD, emojiKey = true, layoutStyle = style, longPressSymbols = false
             ))
             val actions = mutableListOf<String>()
             view.onKey = { actions.add(it) }
@@ -208,6 +243,22 @@ class KeyboardViewTest {
             center(view, "Tìm emoji")
             assertEquals(listOf(",", "FINISH", "FINISH"), actions)
         }
+    }
+    @Test fun gboardKeepsToolsBelowTheKeysAndShowsSuggestionsWhenEnabled() {
+        val view = create(options = TypingOptions(
+            layoutStyle = KeyboardLayoutStyle.GBOARD, clipboardEnabled = true, voiceEnabled = true
+        ))
+        val (_, qY) = center(view, "q")
+        assertEquals(center(create(), "q").second, qY)
+        val (_, commaY) = center(view, ",")
+        assertTrue(center(view, "Bảng nhớ tạm").second > commaY)
+        assertTrue(center(view, "Nhập bằng giọng nói").second > commaY)
+
+        val prefs = view.preferences
+        view.updateState(prefs.copy(options = prefs.options.copy(suggestionStrip = true)), view.policy, false, false)
+        view.setCandidates(listOf("xin", "chào"))
+        assertTrue(center(view, "q").second > qY)
+        assertTrue(center(view, "xin").second < center(view, "q").second)
     }
     @Test fun slidingOnSpaceEntersTrackpadImmediatelyAndEndsOnRelease() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
@@ -347,8 +398,16 @@ class KeyboardViewTest {
             assertTrue("Centered in landscape",kotlin.math.abs(left-(view.width-right))<=2)
             assertTrue("iPhone-style side margins",left>view.width*.08f)
             val globe=nodes.first { it.first=="Đổi ngôn ngữ" }.second;val space=nodes.first { it.first.startsWith("dấu cách") || it.first=="Dấu cách. Giữ để di chuyển con trỏ" }.second
-            assertTrue("Globe sits in the left margin, level with the space row",kotlin.math.abs(globe.centerY()-space.centerY())<=2 && globe.right<=left)
+            assertTrue("Globe sits below the space row",globe.top>=space.bottom && globe.right<=left)
         }
+        val originalGlobe = view.height - center(view, "Đổi ngôn ngữ").second
+        val originalRow = view.height - center(view, "q").second
+        view.updateState(view.preferences.copy(bottomSpacingDp = 16), view.policy, false, false)
+        view.measure(View.MeasureSpec.makeMeasureSpec(1746, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(786, View.MeasureSpec.AT_MOST))
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        assertEquals(originalGlobe, view.height - center(view, "Đổi ngôn ngữ").second, 1f)
+        assertEquals(originalRow + 32, view.height - center(view, "q").second, 1f)
     }
     @Test fun glideProducesOneStrokeWithoutCommittingCrossedLettersAndPasswordRejectsIt() {
         val view=create();val keys=mutableListOf<String>();val strokes=mutableListOf<List<dev.luma.keyboard.engine.StrokePoint>>()

@@ -5,6 +5,12 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 
 ## Phát triển tiếp từ Luma
 
+- [x] Bỏ thanh công cụ phía trên của Gboard style và vẽ mặt cười nhỏ, căn giữa phía trên dấu phẩy. Build debug, unit test, lint và kiểm tra chạm/giữ trên máy ảo Android API 37 đạt.
+
+- [x] Thêm bộ chọn bố cục Laban Key, iOS và Gboard style, chuyển tùy chọn Hàng phím gọn đã lưu sang Laban Key. Build debug, unit test, lint và thử chọn bố cục trên máy ảo Android API 37 đạt.
+
+- [x] Đưa ô chữ nổi khi gõ lên phía trên phím, kể cả hàng đầu khi ẩn thanh gợi ý. Máy ảo Android API 37 xác nhận ở cả ba bố cục. Chưa thử máy thật.
+
 - [x] Phát hành TKeyboard 0.7.3 với tên ngôn ngữ căn giữa phím cách. Đã xác nhận cài đè trên máy ảo, kiểm tra SHA-256 trên GitHub và link tải APK trong README.
 
 - [x] Phát hành TKeyboard 0.7.2 có tên và biểu tượng mới. Đã xác nhận cài đè trên máy ảo, kiểm tra SHA-256 trên GitHub và link tải APK trong README.
@@ -111,6 +117,7 @@ Các mục bên dưới ghi lại phần đã làm và các đầu việc còn m
 116tests/build/lint release đạt. Mới kiểm tra tự động dọc/ngang min/max/một tay/giới hạn parent/persistence, native còn ở gói tích hợp.
 - [x] Tách chiều cao dọc/ngang, kích thước/độ thoáng mặt phím và cỡ chữ; UI live preview/reset, lưu DataStore và áp dụng ngay không đổi nhầm hitbox/phím đặc biệt.
 - [x] Khoảng cách dưới bàn phím 0–32 dp. Kéo trong bản xem trước, xác nhận để lưu hoặc hủy. IME chừa vùng nút hệ thống và giảm khoảng đệm khi thiếu chỗ. Build, kiểm thử JVM và máy ảo API 37 đạt. Kiểm thử điện thoại thật và xoay ngang thuộc mục bên dưới.
+- [x] Chỉnh vị trí bằng cách kéo trực tiếp khung phím trong bản xem trước. Hàng nút dưới, gồm quả cầu đổi ngôn ngữ, neo cạnh vùng điều hướng. Build debug, kiểm thử JVM và máy ảo dọc API 37 đạt. Xoay ngang đã kiểm tra bố cục bằng JVM.
 - [~] Kiểm tra min/max trên điện thoại nhỏ/lớn, dọc/ngang/một tay, fontScale lớn và insets/camera/caption: không chồng phím, không che editor, không mất globe/mic/ABC/Return. Nativegraphics unit min/max/dọc-ngang/một tay/parentheight/persistence đạt, Redmi nút tăng→103%/105%/105%/7 rồi giảm về100/100/100/6 và preview đã kiểm. Còn nhiều kích thước/máy và fontScale thực.
 
 ## Dịch ngay trên bàn phím — user yêu cầu làm lần lượt

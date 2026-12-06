@@ -684,7 +684,7 @@ class LumaInputMethodService : InputMethodService() {
         val tick=ImePerformance.beginKey()
         try { applyUi() } finally { ImePerformance.endSection(1,tick) }
     }
-    private var appliedStyle: Pair<Boolean,Pair<Boolean,Boolean>>?=null
+    private var appliedStyle: Triple<KeyboardLayoutStyle,Boolean,Boolean>?=null
     /** iOS 26: rounded top corners (app shows through the IME window outside them) and a blurred backdrop where supported. */
     private fun applyGlass(enabled: Boolean) {
         val root=rootView ?: return
@@ -696,11 +696,11 @@ class LumaInputMethodService : InputMethodService() {
         root.clipToOutline=enabled;root.invalidateOutline()
         if(Build.VERSION.SDK_INT>=31) runCatching {
             val w=window?.window ?: return@runCatching
-            val blur=preferences.options.glassBackground && getSystemService(android.view.WindowManager::class.java).isCrossWindowBlurEnabled
+            val blur=preferences.options.usesGlass && getSystemService(android.view.WindowManager::class.java).isCrossWindowBlurEnabled
             w.setBackgroundBlurRadius(if(blur)(28*resources.displayMetrics.density).toInt() else 0)
             keyboard?.glass=blur
         }
-        if(Build.VERSION.SDK_INT<31 || !preferences.options.glassBackground)keyboard?.glass=false
+        if(Build.VERSION.SDK_INT<31 || !preferences.options.usesGlass)keyboard?.glass=false
         root.setBackgroundColor(keyboard?.surfaceColor ?: Color.TRANSPARENT)
         glassPanels()
     }
@@ -710,14 +710,13 @@ class LumaInputMethodService : InputMethodService() {
         inkPanel?.setBackgroundColor(Color.TRANSPARENT);clipPanel?.setBackgroundColor(Color.TRANSPARENT);voice?.view?.setBackgroundColor(Color.TRANSPARENT)
     }
     private fun applyUi() {
-        rootView?.bottomSpacingDp = preferences.bottomSpacingDp
         captureAllowed=translator==null && isInputViewShown && !session.policy.noLearning && preferences.options.clipboardEnabled
         if(translator!=null)translator?.updatePreferences(preferences)
         else keyboard?.updateState(if(session.policy.noLearning) preferences.copy(recentEmoji=emptyList()) else preferences,session.policy,session.shifted,session.capsLock)
         val dark=preferences.theme==KeyboardTheme.DARK || (preferences.theme==KeyboardTheme.SYSTEM && resources.configuration.uiMode and 0x30==0x20)
-        val style=dark to (preferences.options.ios26Style to preferences.options.glassBackground)
+        val style=Triple(preferences.options.layoutStyle,preferences.options.roundedIos,preferences.options.usesGlass)
         if(appliedStyle!=style) { appliedDark=null;appliedStyle=style }
-        if(appliedDark!=dark) { rootView?.setBackgroundColor(keyboard?.surfaceColor ?: if(dark) Color.rgb(51,51,51)else Color.rgb(213,215,223));applyGlass(preferences.options.ios26Style) }
+        if(appliedDark!=dark) applyGlass(preferences.options.roundedIos)
         inkPanel?.setPalette(dark)
         clipPanel?.palette(dark)
         voice?.view?.palette(dark)

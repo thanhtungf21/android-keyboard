@@ -1,5 +1,11 @@
 package dev.luma.keyboard.settings
 
+enum class KeyboardLayoutStyle(val label: String) {
+    LABAN("Laban Key"),
+    IOS("iOS"),
+    GBOARD("Gboard style")
+}
+
 /** Independent switches; defaults preserve the existing iPhone-like layout. */
 data class TypingOptions(
     val numberRow: Boolean=false,
@@ -43,6 +49,9 @@ data class TypingOptions(
     val glassBackground: Boolean=true,
     /** Recent emoji in an empty suggestion strip (iOS 26 style). Off by default. */
     val recentEmojiStrip: Boolean=false,
-    val compactRows: Boolean=false,
+    val layoutStyle: KeyboardLayoutStyle=KeyboardLayoutStyle.IOS,
     val translationEnabled: Boolean=false
-)
+) {
+    val roundedIos get() = layoutStyle == KeyboardLayoutStyle.IOS && ios26Style
+    val usesGlass get() = layoutStyle == KeyboardLayoutStyle.IOS && glassBackground
+}

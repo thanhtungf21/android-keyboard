@@ -26,7 +26,7 @@ class SettingsAndEmojiTest {
 
     @Test fun settingsAndEmojiRecentsPersistThroughDatastore() = runBlocking {
         val store=SettingsStore(RuntimeEnvironment.getApplication())
-        val expected=KeyboardPreferences(language=InputLanguage.VNI,enabledLanguages=listOf(InputLanguage.TELEX,InputLanguage.VNI,InputLanguage.ENGLISH),theme=KeyboardTheme.DARK,rowHeight=60,keyScale=95,options=TypingOptions(smartTouch=false,compactRows=true,voiceEnabled=true,translationEnabled=true,suggestionStrip=true),sound=true,haptics=false,hapticStrength=60,autoCap=false,doubleSpace=false,preview=false,oneHand=OneHand.LEFT)
+        val expected=KeyboardPreferences(language=InputLanguage.VNI,enabledLanguages=listOf(InputLanguage.TELEX,InputLanguage.VNI,InputLanguage.ENGLISH),theme=KeyboardTheme.DARK,rowHeight=60,keyScale=95,options=TypingOptions(smartTouch=false,layoutStyle=KeyboardLayoutStyle.LABAN,voiceEnabled=true,translationEnabled=true,suggestionStrip=true),sound=true,haptics=false,hapticStrength=60,autoCap=false,doubleSpace=false,preview=false,oneHand=OneHand.LEFT)
         store.save(expected)
         assertEquals(expected,store.preferences.first())
         store.rememberEmoji("😀");store.rememberEmoji("🇻🇳");store.rememberEmoji("😀")
@@ -48,9 +48,21 @@ class SettingsAndEmojiTest {
         val o=TypingOptions(numberRow=true,passwordNumberRow=true,emojiKey=false,languageKey=false,commaKey=true,periodKey=true,font="Serif",systemFontSize=false,fontSize=120,emojiSize=130,suggestionStrip=false,autoSpacePunctuation=true,apostropheReturn=false,longPressSymbols=true,flickSymbols=true,flickThreshold=36,soundVolume=70,longPressDelay=300,capsLock=false,deleteGlideWord=false)
         assertEquals(o,OptionsCodec.decode(OptionsCodec.encode(o)))
         assertEquals(TypingOptions(),OptionsCodec.decode("broken"))
-        assertFalse(OptionsCodec.decode("{\"layoutVersion\":4}").compactRows)
+        assertEquals(KeyboardLayoutStyle.IOS, OptionsCodec.decode("{\"layoutVersion\":4}").layoutStyle)
         val clamped=OptionsCodec.decode("{\"fontSize\":9999,\"longPressDelay\":-5,\"font\":\"bad\"}")
         assertEquals(140,clamped.fontSize);assertEquals(200,clamped.longPressDelay);assertEquals("Inter",clamped.font)
+    }
+    @Test fun legacyCompactRowsBecomeLabanAndIosOptionsStaySaved() {
+        val legacy=OptionsCodec.decode("""{"layoutVersion":4,"compactRows":true,"ios26Style":false,"glassBackground":true}""")
+        assertEquals(KeyboardLayoutStyle.LABAN,legacy.layoutStyle)
+        assertFalse(legacy.usesGlass)
+        val ios=legacy.copy(layoutStyle=KeyboardLayoutStyle.IOS)
+        assertFalse(ios.roundedIos)
+        assertTrue(ios.usesGlass)
+        for(style in KeyboardLayoutStyle.entries) {
+            val options=legacy.copy(layoutStyle=style)
+            assertEquals(options,OptionsCodec.decode(OptionsCodec.encode(options)))
+        }
     }
     @Test fun personalDictionarySupportsCreateUpdateDeleteAndLanguageScope() = runBlocking {
         val d=PersonalDictionary(RuntimeEnvironment.getApplication())
