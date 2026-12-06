@@ -24,7 +24,7 @@ Xem [lộ trình](docs/ROADMAP.md) và [trạng thái hiện tại](docs/STATUS.
 
 ## Tải bản cài
 
-Bản 0.7.0 có APK đã ký cho Android 8.0+ (ARM64 hoặc x86_64) và tệp kiểm tra SHA-256 trong mục **Assets**. [Tải tungnt-keyboard 0.7.0](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.0).
+Bản 0.7.1 có APK đã ký cho Android 8.0+ (ARM64 hoặc x86_64) và tệp kiểm tra SHA-256 trong mục **Assets**. [Tải tungnt-keyboard 0.7.1](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.1).
 
 ## Chức năng đã triển khai
 

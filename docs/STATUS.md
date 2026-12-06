@@ -7,6 +7,7 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 - Đưa Giao diện lên đầu nhóm Tùy chỉnh. Trang Giao diện chia thành Kiểu phím và bố cục, Khi gõ, Màu giao diện và Kích thước. **Chữ nổi khi gõ** dùng lại tùy chọn đã lưu của **Xem trước ký tự**.
 - Khi thiếu khoảng trống phía trên, ô chữ nổi hiển thị phía dưới phím. Ô có viền dùng được với nền sáng, tối và nền kính, đồng thời được giữ trong vùng bàn phím.
 - Build release, 174 unit test đạt (1 bỏ qua), lint 0 lỗi và 13 cảnh báo. Test hồi quy vẽ phím hàng đầu với iOS 26 và nền kính. Máy ảo Android API 37 xác nhận thứ tự cài đặt và lưu tùy chọn chữ nổi. Chưa thử trên điện thoại thật.
+- GitHub Release `v0.7.1` (versionCode 26) trỏ tới commit build `94b13be`. APK dùng cùng chứng thư với 0.7.0, đạt kiểm tra zipalign 16 KiB. Đã cài đè từ 0.7.0 và giữ tùy chọn chữ nổi trên máy ảo. SHA-256 của APK và tệp checksum trên GitHub khớp tệp cục bộ. [Bản phát hành 0.7.1](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.1).
 
 ## Vị trí Hàng phím gọn trong Cài đặt
 
