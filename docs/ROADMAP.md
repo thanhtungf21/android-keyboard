@@ -2,7 +2,7 @@
 
 Nguồn: hai bản yêu cầu tại `docs/requirements/`; bản master bổ sung được ưu tiên.
 `[ ]` chưa làm · `[~]` đang làm · `[x]` đã build và kiểm chứng theo phạm vi ghi trong STATUS.
-Tiến độ mới nhất:0.6.0/code15 release đã cài Redmi; dịch kiểu Gboard (ghi thẳng vào ô, online bằng key user + offline), 122unit/build/lint0lỗi. Online thật chờ API key của user.
+Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Tiến độ bản 0.6.9 ở [STATUS](STATUS.md#repo-github-của-workspace).
 
 Đã chạy chạm thật trên Redmi, theme live và xoay dọc/ngang trong fixture; lượt0.2 bổ sung các nhóm chức năng từ8ảnh Gboard. Ma trận ứng dụng, micro câu nói thật, quyền screenshot, hiệu năng, một tay trên máy và accessibility vẫn cần nghiệm thu riêng.
 
@@ -65,7 +65,7 @@ Tiến độ mới nhất:0.6.0/code15 release đã cài Redmi; dịch kiểu Gb
 
 ## Giai đoạn 4 — Phát hành nếu cần
 - [x] Theo yêu cầu chia sẻ bản build: đăng GitHub Release v0.4.1 với APK release đã ký và SHA256, hướng dẫn cài, xác minh asset công khai; không đưa khóa/sourcezip chứa ghi chép riêng lên. Đã publish https://github.com/daitn02/luma-keyboard/releases/tag/v0.4.1 (latest),2assets APK/SHA256 khớp digest máy chủ, tải anonymous HTTP200 và tag đúng commit.
-- [x] Người dùng yêu cầu đưa full source lên GitHub công khai: rà soát secrets/quyền riêng tư/giấy phép, giữ đủ app+native+assets+tests để build, loại khóa ký và dữ liệu máy cá nhân, kiểm tra từ cây Git sạch (sửa test screenshot tự tạo thư mục, không phụ thuộc thứ tự), rồi tạo repo/push và xác minh public. Repo https://github.com/daitn02/luma-keyboard, nhánh main,209files; anonymousAPI/tree khớp Git index, clean-build99tests/lint đạt.
+- [x] Lịch sử repo cũ: đã đưa full source lên GitHub công khai sau khi rà soát secrets, quyền riêng tư và giấy phép. Giữ đủ app, native, assets và tests để build. Repo cũ https://github.com/daitn02/luma-keyboard, nhánh main, 209 tệp. Đã xác minh cây Git qua API công khai, clean build, 99 bài kiểm thử và lint.
 - [x] Người dùng yêu cầu bản release dùng hằng ngày:0.4.1 không debug/test fixture, khóa ký riêng, nâng cấp không gỡ dữ liệu; kiểm tra release trên OPPO và giao APK đã ký. QA phát hiện ô Gõ thử bị che ở landscape, thêm bring-into-view theo caret và nhãn phiên bản đúng build trước khi chốt.99release tests/lint0lỗi13cảnh báo, OPPO10/10 gõ/UI và3/3 voice quan sát/check đạt, APK ký mới/cài khớp SHA và firstInstallTime không đổi. Chưa tuyên bố đủ tính năng Gboard hoặc đã nghiệm thu mọi máy; không publish cửa hàng.
 - [ ] Rà soát chính sách Play hiện hành, ký release bằng khóa của người dùng và privacy disclosure.
 - [ ] Release AAB, listing và ảnh chụp thiết bị; chỉ publish khi người dùng yêu cầu.
@@ -185,6 +185,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 ## Cập nhật theo yêu cầu sau0.5.1
 
 - [x] Tắt mặc định giọng nói, Dịch, dải gợi ý và bàn phím VNI. Build debug và 173 unit test đạt (1 bỏ qua), lint 0 lỗi. Máy ảo xác nhận công tắc Dịch lưu qua lần mở lại.
-- [~] Đồng bộ mã nguồn 0.6.9 (code 24) với nhánh `main` của `thanhtungf21/android-keyboard` và đăng APK đã ký.
+- [x] Chuẩn bị mã nguồn 0.6.9 (code 24) trên `main` của `thanhtungf21/android-keyboard`. Build từ `4b736bf`, 173 unit test đạt (1 bỏ qua), lint release 0 lỗi và căn chỉnh APK 16 KiB đạt.
+- [~] Đăng APK 0.6.9 đã ký lên GitHub Releases của repo hiện hành sau khi khôi phục `.signing`.
 - [x] Cài cùng APK0.5.1 release lên OPPO bằng install-r; xác minh version/chữ ký/SHA và giữ dữ liệu, không dùng debug/uninstall/UTP hoặc đụng SMS. Đã cài thành công, version14/0.5.1/non-debug/SHA APK khớp, firstInstallTime giữ nguyên, Luma mặc định và Settings mở được; không nghiệm thu lại toàn bộ tính năng/SMS trên OPPO.
 - [~] Rà soát thay đổi0.4.2–0.5.1, kiểm tra source/secrets/giấy phép/build/test/lint, commit và push source lên main theo yêu cầu mới; không tạo tag/GitHub Release hoặc upload APK.

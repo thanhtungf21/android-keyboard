@@ -1,4 +1,8 @@
-# Luma 0.6.3/code18 — tìm emoji tối ưu; đã cài Redmi
+# Trạng thái Luma Keyboard
+
+Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Xem mục [Repo GitHub của workspace](#repo-github-của-workspace) cho bản 0.6.9.
+
+## Luma 0.6.3/code18 — tìm emoji tối ưu; đã cài Redmi
 Ngày 2026-12-06. Chưa commit/push. APK outputs/LumaKeyboard-0.6.3-release.apk SHA 4A0C20E921739556DC234D9331FA65EE8A0A630E987B5B1098DA9F8A8D9F515C, khóa release, install -r Redmi (giữ dữ liệu). 0.6.2 (bảng nhớ tạm mới, rà Cài đặt, dấu câu thông minh) đã commit local dd9e583.
 
 ## Mới trong 0.6.3: tìm emoji
@@ -57,3 +61,4 @@ Ngày 2026-12-06. Chưa commit/push. APK outputs/LumaKeyboard-0.6.3-release.apk 
 
 - `origin` trỏ tới `https://github.com/thanhtungf21/android-keyboard.git` và `main` theo dõi `origin/main`. Bản 0.6.9 (code 24) giữ bản sửa bàn phím trống, tùy chọn Hàng phím gọn và các mặc định mới.
 - Nhánh cục bộ `archive/other-repo-integration` lưu lần hợp nhất với repo khác trước khi địa chỉ được sửa. Nhánh `main` dùng lịch sử của repo đúng.
+- Build lại từ commit `4b736bf`. `assembleRelease`, `testReleaseUnitTest` (173 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 13 cảnh báo) đạt. APK chưa ký đạt kiểm tra manifest, DEX và zipalign 16 KiB. Chưa thử bản 0.6.9 trên điện thoại thật. GitHub Releases của repo hiện hành đang chờ khóa ký release cũ trong `.signing`.
