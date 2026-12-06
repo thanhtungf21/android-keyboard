@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -53,8 +55,25 @@ import dev.luma.keyboard.clipboard.ClipboardHistory
 import dev.luma.keyboard.voice.VoiceModels
 import kotlinx.coroutines.launch
 
-private data class Palette(val background: Color,val surface: Color,val text: Color,val secondary: Color,val line: Color,val accent: Color=Color(0xff0066d6),val onAccent: Color=Color.White)
-private val LocalPalette=staticCompositionLocalOf { Palette(Color(0xfff2f2f7),Color.White,Color(0xff151519),Color(0xff55555c),Color(0xffd1d1d6)) }
+private data class Palette(
+    val background: Color,
+    val surface: Color,
+    val text: Color,
+    val secondary: Color,
+    val line: Color,
+    val accent: Color,
+    val onAccent: Color,
+)
+
+private val LightPalette = Palette(
+    Color(0xfffaf3e7), Color(0xfffffcf6), Color(0xff2d2119), Color(0xff635143),
+    Color(0xffded0bd), Color(0xff8c4605), Color.White,
+)
+private val DarkPalette = Palette(
+    Color(0xff191410), Color(0xff271f18), Color(0xfffff2e3), Color(0xffd0baa6),
+    Color(0xff705a49), Color(0xffffbd70), Color(0xff3d2107),
+)
+private val LocalPalette = staticCompositionLocalOf { LightPalette }
 private val LumaFont=FontFamily(Font(R.font.inter_keyboard,FontWeight.Normal))
 class SettingsActivity : ComponentActivity() {
     private var enabled by mutableStateOf(false)
@@ -69,7 +88,8 @@ class SettingsActivity : ComponentActivity() {
             val learning by learningStore.state.collectAsState(initial=LearningState())
             val scope=rememberCoroutineScope()
             val dark=when(prefs.theme) { KeyboardTheme.DARK->true;KeyboardTheme.LIGHT->false;else->isSystemInDarkTheme() }
-            val palette=if(dark) Palette(Color(0xff000000),Color(0xff1c1c1e),Color.White,Color(0xffb0b0b8),Color(0xff454549),Color(0xff66adff),Color(0xff001c3d)) else LocalPalette.current
+            val palette = if (dark) DarkPalette else LightPalette
+            val appName = stringResource(R.string.app_name)
             SideEffect {
                 val style=if(dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT,android.graphics.Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle=style,navigationBarStyle=style)
@@ -79,16 +99,30 @@ class SettingsActivity : ComponentActivity() {
             BackHandler(enabled=screen!=0) { screen=0 }
             CompositionLocalProvider(LocalPalette provides palette) {
                 Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
-                    val title=when(screen) { 1->"Gõ thử";2->"Ngôn ngữ";3->"Giao diện";4->"Phản hồi bàn phím";5->"Quyền riêng tư";6->"Bàn phím một tay";7->"Nguồn và giấy phép";8->"Viết tay";9->"Lựa chọn ưu tiên";10->"Chỉnh sửa và đề xuất";11->"Từ điển cá nhân";12->"Bảng nhớ tạm";13->"Nhập bằng giọng nói";14->"Dịch";else->"Bàn phím" }
+                    val title=when(screen) { 1->"Gõ thử";2->"Ngôn ngữ";3->"Giao diện";4->"Phản hồi bàn phím";5->"Quyền riêng tư";6->"Bàn phím một tay";7->"Nguồn và giấy phép";8->"Viết tay";9->"Lựa chọn ưu tiên";10->"Chỉnh sửa và đề xuất";11->"Từ điển cá nhân";12->"Bảng nhớ tạm";13->"Nhập bằng giọng nói";14->"Dịch";else->appName }
                     Box(Modifier.fillMaxWidth().heightIn(min=54.dp).padding(horizontal=8.dp)) {
-                        Label(title,17,true,modifier=Modifier.align(Alignment.Center).padding(horizontal=64.dp,vertical=16.dp))
-                        if(screen!=0) Box(Modifier.align(Alignment.CenterStart).size(48.dp).semantics { contentDescription="Quay lại Bàn phím" }.clickable(role=Role.Button) { screen=0 },contentAlignment=Alignment.Center) { Chevron(false,palette.accent) }
+                        Row(
+                            Modifier.align(Alignment.Center).padding(horizontal = 72.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (screen == 0) {
+                                Image(
+                                    painterResource(R.drawable.ic_tkeyboard_foreground),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(32.dp).clip(RoundedCornerShape(9.dp))
+                                        .background(Color(0xffffe8bc)),
+                                )
+                            }
+                            Label(title, 17, true)
+                        }
+                        if(screen!=0) Box(Modifier.align(Alignment.CenterStart).size(48.dp).semantics { contentDescription="Quay lại $appName" }.clickable(role=Role.Button) { screen=0 },contentAlignment=Alignment.Center) { Chevron(false,palette.accent) }
                         if(screen==0) Box(Modifier.align(Alignment.CenterEnd).heightIn(min=48.dp).clickable(role=Role.Button) { screen=1 }.padding(horizontal=12.dp,vertical=14.dp)) { Label("Gõ thử",17,color=palette.accent) }
                     }
                     Column(Modifier.weight(1f).verticalScroll(scrollStates.getOrPut(screen){ScrollState(0)}).padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
                         Spacer(Modifier.height(0.dp))
                         if(screen==0) {
-                            if(!selected) Group("THIẾT LẬP TUNGNT-KEYBOARD") {
+                            if(!selected) Group("THIẾT LẬP") {
                                 SettingsLink("Bật bàn phím",if(enabled) "Đã bật" else "") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
                                 Separator()
                                 SettingsLink("Chọn bàn phím","") { getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
@@ -136,7 +170,7 @@ class SettingsActivity : ComponentActivity() {
                             Group("") {
                                 SettingsLink("Quyền riêng tư","") { screen=5 }
                             }
-                            Footnote("Giữ dấu cách để di chuyển con trỏ. Chạm Shift hai lần để khóa chữ hoa. Vuốt để gõ hỗ trợ Việt, Anh, Nga, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha và Ý.\n\n${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME} · ${if(BuildConfig.DEBUG) "Bản phát triển" else "Bản release"}. Giọng nói xử lý ngoại tuyến; tiếng Việt có sẵn trong app. Độ chính xác gợi ý, tự sửa, vuốt và nhận giọng nói cần tiếp tục cải thiện.")
+                            Footnote("Giữ dấu cách để di chuyển con trỏ. Chạm Shift hai lần để khóa chữ hoa. Vuốt để gõ hỗ trợ Việt, Anh, Nga, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha và Ý.\n\n$appName ${BuildConfig.VERSION_NAME} · ${if(BuildConfig.DEBUG) "Bản phát triển" else "Bản release"}. Giọng nói xử lý ngoại tuyến; tiếng Việt có sẵn trong app. Độ chính xác gợi ý, tự sửa, vuốt và nhận giọng nói cần tiếp tục cải thiện.")
                         } else if(screen==2) {
                             Group("ĐANG SỬ DỤNG") {
                                 Choices(prefs.enabledLanguages,prefs.language,{ it.label }) { scope.launch { store.setLanguage(it) } }
@@ -192,11 +226,11 @@ class SettingsActivity : ComponentActivity() {
                                 Toggle("Dấu câu thông minh",o.smartPunctuation) { scope.launch { store.save(prefs.copy(options=o.copy(smartPunctuation=it))) } }
                             }
                             Group("CHÍNH TẢ VÀ NGỮ PHÁP") {
-                                SettingsLink("Trình kiểm tra chính tả mặc định","") { runCatching { startActivity(Intent("android.settings.SPELL_CHECKER_SETTINGS")) }.onFailure { android.widget.Toast.makeText(this@SettingsActivity,"Mở Cài đặt hệ thống → Ngôn ngữ → Kiểm tra chính tả để chọn tungnt-keyboard",android.widget.Toast.LENGTH_LONG).show() } };Separator()
+                                SettingsLink("Trình kiểm tra chính tả mặc định","") { runCatching { startActivity(Intent("android.settings.SPELL_CHECKER_SETTINGS")) }.onFailure { android.widget.Toast.makeText(this@SettingsActivity,"Mở Cài đặt hệ thống → Ngôn ngữ → Kiểm tra chính tả để chọn $appName",android.widget.Toast.LENGTH_LONG).show() } };Separator()
                                 Toggle("Kiểm tra lỗi chính tả",o.checkSpelling) { scope.launch { store.save(prefs.copy(options=o.copy(checkSpelling=it))) } };Separator()
                                 if(android.os.Build.VERSION.SDK_INT>=31)Toggle("Kiểm tra ngữ pháp cơ bản",o.checkGrammar) { scope.launch { store.save(prefs.copy(options=o.copy(checkGrammar=it))) } }
                             }
-                            Footnote("Chọn tungnt-keyboard làm trình kiểm tra mặc định để kiểm tra trong các ứng dụng có hỗ trợ. Chính tả dùng từ điển Việt/Anh; ngữ pháp hiện có quy tắc lặp từ và một số mẫu câu tiếng Anh. Chỉ xử lý trên máy. Nhấn Xóa ngay sau tự sửa để hoàn tác.")
+                            Footnote("Chọn $appName làm trình kiểm tra mặc định để kiểm tra trong các ứng dụng có hỗ trợ. Chính tả dùng từ điển Việt/Anh; ngữ pháp hiện có quy tắc lặp từ và một số mẫu câu tiếng Anh. Chỉ xử lý trên máy. Nhấn Xóa ngay sau tự sửa để hoàn tác.")
                             Group("ĐỀ XUẤT") {
                                 Toggle("Đề xuất từ",o.suggestWords) { scope.launch { store.save(prefs.copy(options=o.copy(suggestWords=it))) } };Separator()
                                 Toggle("Dải gợi ý",o.suggestionStrip) { scope.launch { store.save(prefs.copy(options=o.copy(suggestionStrip=it))) } };Separator()
@@ -530,8 +564,8 @@ class SettingsActivity : ComponentActivity() {
     val p=LocalPalette.current
     Row(Modifier.fillMaxWidth().toggleable(checked,role=Role.Switch,onValueChange=change).heightIn(min=52.dp).padding(horizontal=16.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
         Label(label,17,modifier=Modifier.weight(1f).padding(end=12.dp))
-        Box(Modifier.size(51.dp,31.dp).clip(RoundedCornerShape(18.dp)).background(if(checked) Color(0xff34c759) else p.line).padding(2.dp),contentAlignment=if(checked) Alignment.CenterEnd else Alignment.CenterStart) {
-            Box(Modifier.size(27.dp).clip(RoundedCornerShape(14.dp)).background(Color.White))
+        Box(Modifier.size(51.dp,31.dp).clip(RoundedCornerShape(18.dp)).background(if(checked) p.accent else p.line).padding(2.dp),contentAlignment=if(checked) Alignment.CenterEnd else Alignment.CenterStart) {
+            Box(Modifier.size(27.dp).clip(RoundedCornerShape(14.dp)).background(if (checked) p.onAccent else Color.White))
         }
     }
 }

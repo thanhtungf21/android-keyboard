@@ -28,6 +28,7 @@ Khóa PKCS#12 và mật khẩu DPAPI nằm trong `.signing/tungnt-keyboard/`. Sa
 
 1. Cài APK đã ký trên máy thử. Khi cập nhật bản tungnt-keyboard đã cài, dùng `adb -s <serial> install -r outputs/tungnt-keyboard-0.7.0-release.apk` và kiểm tra tùy chọn đã lưu.
 2. Bật và chọn tungnt-keyboard, mở **Gõ thử**, kiểm tra Telex, Xóa, Nhập và **Hàng phím gọn**. Ghi rõ kiểm thử trên máy ảo hay điện thoại thật trong STATUS.
-3. Khi tungnt yêu cầu phát hành, tạo GitHub Release với tag phiên bản (ví dụ `v0.7.0`) trỏ đúng commit đã build. Đính kèm APK đã ký và tệp `.sha256`, ghi các thay đổi và hướng dẫn cài song song với Luma. Đối chiếu SHA-256 của asset trên GitHub với tệp cục bộ.
+3. Khi tungnt yêu cầu phát hành, cập nhật phiên bản và link tải APK trong `README.md` theo tag và tên asset mới. Tạo GitHub Release với tag phiên bản trỏ đúng commit đã build. Đính kèm APK đã ký và tệp `.sha256`, ghi các thay đổi và hướng dẫn cài song song với Luma.
+4. Sau khi phát hành, kiểm tra link README trỏ đúng APK đã tải lên và đối chiếu SHA-256 của asset trên GitHub với tệp cục bộ.
 
 Tham khảo [cách Android định danh ứng dụng](https://developer.android.com/build/configure-app-module) và [quy trình ký APK](https://developer.android.com/studio/publish/app-signing).

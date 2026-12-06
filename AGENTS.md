@@ -6,6 +6,7 @@ Dự án phát triển tiếp từ Luma Keyboard. Ưu tiên sửa lỗi khi dùn
 - Repo GitHub của workspace: `https://github.com/thanhtungf21/android-keyboard`, nhánh `main`. Dùng repo này cho push và GitHub Releases.
 - Đọc `docs/STATUS.md`, sau đó mục liên quan trong `docs/ROADMAP.md`.
 - Dùng ROADMAP và yêu cầu của tungnt để chọn việc tiếp theo. Các tài liệu yêu cầu và brief của Luma là tham chiếu nền tảng khi có trong workspace.
+- Khi xử lý lỗi gõ tiếng Việt, tra cứu EVKey nếu có trường hợp tương tự. Xem mục [Tham khảo bộ gõ tiếng Việt](docs/DEVELOPMENT.md#tham-khảo-bộ-gõ-tiếng-việt).
 - Mỗi lần làm một mục; `[~]` đang làm, `[x]` chỉ sau build và kiểm thử tương ứng.
 - Codex điều phối và quản lý ROADMAP/STATUS/DECISIONS/AGENTS; không dùng agent khác nếu chưa được yêu cầu.
 - Không ghi nhật ký nội dung gõ, không học từ mật khẩu. Theo yêu cầu mới, được học tần suất từ/cặp từ cục bộ sau khi người dùng bật riêng, có tắt/xóa/epoch chặn ghi cũ; không lưu câu thô hoặc upload model. Từ điển tay độc lập và clipboard sau khi họ bật; bỏ qua sensitive/password/incognito, TTL mục thường1giờ. Voice Việt dùng VietASR/Sherpa-ONNX, ngôn ngữ khác Vosk ngoại tuyến, micro chỉ sau thao tác người dùng, không lưu audio. Internet chỉ phục vụ tải mô hình Vosk theo yêu cầu riêng và ML Kit tải/cập nhật mô hình viết tay và dịch được user yêu cầu (tải gói explicit, dịch trên máy, không lưu lịch sử/câu dịch); công bố SDK Google có gửi số liệu sử dụng/hiệu năng. Không gửi văn bản/nét viết/audio lên dịch vụ nhận dạng.
@@ -25,3 +26,4 @@ Dự án phát triển tiếp từ Luma Keyboard. Ưu tiên sửa lỗi khi dùn
 ## Release cá nhân đã được yêu cầu
 - `tungnt-keyboard` dùng applicationId `dev.tungnt.keyboard` và khóa riêng trong `.signing/tungnt-keyboard` (gitignored, DPAPI). Giữ cùng khóa cho mọi bản cập nhật tungnt-keyboard. Mã SHA-256 chứng thư công khai nằm trong `docs/tungnt-release-certificate.json`.
 - Build/test/lint và ký theo `docs/release-signing.md`, dùng `scripts/sign-tungnt-release.ps1`. Script ký và đóng gói Luma cũ dành cho lịch sử `dev.luma.keyboard`. Chỉ phát hành khi có yêu cầu.
+- Mỗi lần phát hành, cập nhật tên phiên bản và link tải APK trong `README.md` theo tag và tên asset mới. Sau khi phát hành, kiểm tra link README trỏ đúng APK vừa tải lên.

@@ -150,7 +150,7 @@ class IosKeyboardView(context: Context) : View(context) {
         if(android.os.Build.VERSION.SDK_INT>=29) isForceDarkAllowed=false
         isFocusable = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
-        contentDescription = "Bàn phím tungnt-keyboard"
+        contentDescription = context.getString(R.string.keyboard_accessibility_label, context.getString(R.string.app_name))
     }
 
     fun updateState(prefs: KeyboardPreferences, editor: EditorPolicy, shift: Boolean, locked: Boolean) {

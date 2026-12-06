@@ -66,6 +66,10 @@ Mã ứng dụng do dự án viết chưa được chọn giấy phép mã ngu�
 
 [Kiến trúc](systems/architecture.md) · [Chạm thông minh/sửa dấu](systems/smart-touch.md) · [Nhập liệu nâng cao](systems/advanced-input.md) · [Tham khảo giao diện](systems/ios-reference.md)
 
+## Tham khảo bộ gõ tiếng Việt
+
+Khi gặp lỗi đặt dấu, hoàn tác ký tự hoặc tương thích với ô nhập, có thể tra cứu các báo cáo tương tự trong EVKey để lấy chuỗi phím tái hiện và đối chiếu hành vi mong đợi. Kiểm chứng cách xử lý trên TKeyboard với kiểu gõ và ô nhập Android liên quan. [Repo EVKey](https://github.com/lamquangminh/EVKey) · [Báo cáo lỗi EVKey](https://github.com/lamquangminh/EVKey/issues)
+
 ## Dịch và cá nhân hóa
 Từ 0.6.0, bản dịch được ghi thẳng vào ô nhập khi bạn gõ (Xong/Return để chốt). Tùy chọn **Dịch trực tuyến** (Cài đặt › Dịch, mặc định tắt) gửi câu trong bảng dịch tới Google Cloud Translation bằng API key do bạn tự tạo; mất mạng/lỗi key thì tự dùng gói trên máy và không gửi câu lên mạng.
 

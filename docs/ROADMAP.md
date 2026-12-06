@@ -1,9 +1,13 @@
-# Lộ trình tungnt-keyboard
+# Lộ trình TKeyboard
 
 `[ ]` chưa làm · `[~]` đang làm · `[x]` đã build và kiểm chứng theo phạm vi ghi trong STATUS.
 Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Xem [trạng thái hiện tại](STATUS.md) và [quy trình build và phát hành](release-signing.md).
 
 ## Phát triển tiếp từ Luma
+
+- [~] Phát hành TKeyboard 0.7.2 có tên và biểu tượng mới. Cập nhật link tải APK trong README.
+
+- [x] Đổi tên hiển thị thành TKeyboard, dựng biểu tượng chữ T và bàn phím màu vàng kem theo ảnh mẫu, đồng bộ màu màn Cài đặt. Build và kiểm thử trên máy ảo API 37 đạt. Phạm vi kiểm tra các biến thể icon ghi trong STATUS.
 
 - [x] Build và ký tungnt-keyboard 0.7.0 với mã ứng dụng và khóa release riêng. Máy ảo đã xác nhận cài song song, cài đè tungnt và gõ Telex/Xóa/Nhập. Xem quy trình build/phát hành cho tungnt trong `release-signing.md`.
 - **Sửa lỗi** gặp khi gõ hằng ngày. Ghi cách tái hiện và kiểm tra lại trên thiết bị hoặc cấu hình gặp lỗi.
