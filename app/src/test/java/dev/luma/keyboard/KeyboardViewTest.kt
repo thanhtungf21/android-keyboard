@@ -3,10 +3,12 @@ package dev.luma.keyboard
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import dev.luma.keyboard.engine.EditorPolicy
+import dev.luma.keyboard.engine.InputLanguage
 import dev.luma.keyboard.settings.KeyboardPreferences
 import dev.luma.keyboard.settings.KeyboardTheme
 import dev.luma.keyboard.settings.OneHand
@@ -94,6 +96,28 @@ class KeyboardViewTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(430))
         event(view,MotionEvent.ACTION_MOVE,x+60,y);event(view,MotionEvent.ACTION_UP,x+60,y)
         assertTrue(keys.contains("CURSOR_START"));assertTrue(keys.any { it.startsWith("CURSOR:") });assertFalse(keys.contains("SPACE"))
+    }
+    @Test fun spaceShowsTheCurrentLanguageInTheAddressBar() {
+        val view = create(options = TypingOptions(ios26Style = true, suggestionStrip = false))
+        val addressBar = EditorPolicy(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
+        val prefs = view.preferences.copy(theme = KeyboardTheme.DARK)
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        fun render(language: InputLanguage, label: String): List<Int> {
+            view.updateState(prefs.copy(language = language), addressBar, false, false)
+            val space = (0..100).asSequence()
+                .mapNotNull(view.accessibilityNodeProvider::createAccessibilityNodeInfo)
+                .first { it.text?.toString() == "Dấu cách. Giữ để di chuyển con trỏ" }
+            assertEquals(label, space.stateDescription.toString())
+            val bounds = Rect().also(space::getBoundsInScreen)
+            view.draw(Canvas(bitmap))
+            return (bounds.centerY() - 14..bounds.centerY() + 14).flatMap { y ->
+                (bounds.centerX() - 45..bounds.centerX() + 45).map { x -> bitmap.getPixel(x, y) }
+            }
+        }
+        val telex = render(InputLanguage.TELEX, "Tiếng Việt")
+        assertEquals(telex, render(InputLanguage.VNI, "Tiếng Việt"))
+        assertNotEquals(telex, render(InputLanguage.ENGLISH, "English"))
+        bitmap.recycle()
     }
     @Test fun compactReturnTapAndHoldDoDifferentActions() {
         val view = create()

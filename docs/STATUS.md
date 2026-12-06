@@ -2,6 +2,11 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Tên ngôn ngữ trên phím cách
+
+- Tên ngôn ngữ căn giữa phím cách trên các bố cục có phím này. Telex và VNI dùng **Tiếng Việt**, tiếng Anh dùng **English**. Đổi ngôn ngữ bằng phím địa cầu cập nhật nhãn theo bố cục đang dùng. Chế độ tìm emoji vẫn hiện nhãn tìm kiếm.
+- `assembleDebug`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 175 test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. Máy ảo Android API 37 xác nhận đổi nhãn Tiếng Việt → English → Tiếng Việt bằng địa cầu trong ô Địa chỉ web của Gõ thử ở chế độ tối. Chưa thử trên điện thoại thật. APK debug ở `outputs/TKeyboard-space-language-debug.apk`.
+
 ## TKeyboard 0.7.2
 
 - Tên TKeyboard dùng cho launcher, màn Cài đặt, trình chọn bàn phím và trình kiểm tra chính tả. Cài đặt dùng bảng màu vàng kem ở chế độ sáng và hổ phách ở chế độ tối. Mã ứng dụng vẫn là `dev.tungnt.keyboard`.

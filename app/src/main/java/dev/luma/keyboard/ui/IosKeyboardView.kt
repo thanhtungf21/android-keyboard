@@ -306,7 +306,11 @@ class IosKeyboardView(context: Context) : View(context) {
             var left=boardLeft+inset
             specs.forEach { spec ->
                 val keyWidth=available*spec.weight/total
-                val label=if(spec.value=="SPACE") if(searching) "tìm emoji" else if(ios26) "" else preferences.language.spaceLabel else spec.label
+                val label = when {
+                    spec.value != "SPACE" -> spec.label
+                    searching -> "tìm emoji"
+                    else -> preferences.language.spaceLabel
+                }
                 if(spec.value!="EMPTY") add(spec.value,label,left,offset+row*rowHeight,keyWidth,rowHeight,spec.value in setOf("SHIFT","DELETE","RETURN","MODE","SYMBOLS","EMOJI","LANG","VOICE","CLOSE_TRANSLATION"))
                 left+=keyWidth
             }
@@ -468,6 +472,10 @@ class IosKeyboardView(context: Context) : View(context) {
         }
         else if(icon && header && key.value in toolValues) { canvas.save();canvas.scale(.78f,.78f,key.bounds.centerX(),key.bounds.centerY());icon(canvas,key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor);canvas.restore() }
         else if(icon) icon(canvas,key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor)
+        else if (key.value == "SPACE" && !searching) {
+            val ink = if (dark && !pressed) Color.rgb(231, 231, 235) else Color.rgb(43, 43, 48)
+            text(canvas, label, rect.centerX(), rect.centerY(), 14f, ink, rect.width() - 8 * unit, rect.height() * .75f)
+        }
         else text(canvas,label,key.bounds.centerX(),key.bounds.centerY(),when { emoji->29f; key.value=="TOOLS"->26f; key.value.startsWith("CANDIDATE:")->18f; key.value.length==1->if(sideWidth>0)20f else 22.5f; else->15f },labelColor,key.bounds.width()-6*dp,key.bounds.height()*.72f)
         if(key.value=="RETURN" && compactEmojiShortcut) {
             val x=rect.right-8*unit
@@ -687,6 +695,9 @@ class IosKeyboardView(context: Context) : View(context) {
             return AccessibilityNodeInfo.obtain().apply {
                 setSource(this@IosKeyboardView,virtualViewId);setParent(this@IosKeyboardView)
                 packageName=context.packageName;className="android.widget.Button";text=accessibleLabel(key)
+                if (android.os.Build.VERSION.SDK_INT >= 30 && key.value == "SPACE" && !searching) {
+                    stateDescription = key.label
+                }
                 isEnabled=true;isClickable=true;isFocusable=true;isVisibleToUser=isShown && (!key.value.startsWith("GROUP:") || key.bounds.right>boardLeft && key.bounds.left<boardLeft+boardWidth)
                 isSelected=key.value=="GROUP:$group"
                 setBoundsInParent(Rect(key.bounds.left.toInt(),key.bounds.top.toInt(),key.bounds.right.toInt(),key.bounds.bottom.toInt()))

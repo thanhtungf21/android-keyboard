@@ -40,7 +40,10 @@ class TranslationTest {
     @Test fun supportedCatalogAndSpaceLabelsAreConsistentAcrossLayouts() {
         assertTrue(TranslationLanguages.all.size>=50)
         assertEquals(TranslationLanguages.all.size,TranslationLanguages.all.map {it.code}.distinct().size)
-        assertEquals("dấu cách",InputLanguage.TELEX.spaceLabel);assertEquals("空格",InputLanguage.CHINESE_PINYIN.spaceLabel)
+        assertEquals("Tiếng Việt",InputLanguage.TELEX.spaceLabel)
+        assertEquals("Tiếng Việt",InputLanguage.VNI.spaceLabel)
+        assertEquals("English",InputLanguage.ENGLISH.spaceLabel)
+        assertEquals("简体中文",InputLanguage.CHINESE_PINYIN.spaceLabel)
         InputLanguage.entries.forEach {assertTrue(it.spaceLabel.isNotBlank())}
     }
     private fun fakeEngine(downloaded: Set<String> = setOf("vi","en"))=object: TranslationEngine {

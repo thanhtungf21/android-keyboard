@@ -5,6 +5,8 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 
 ## Phát triển tiếp từ Luma
 
+- [~] Phát hành TKeyboard 0.7.3 với tên ngôn ngữ căn giữa phím cách và cập nhật link tải APK trong README.
+
 - [x] Phát hành TKeyboard 0.7.2 có tên và biểu tượng mới. Đã xác nhận cài đè trên máy ảo, kiểm tra SHA-256 trên GitHub và link tải APK trong README.
 
 - [x] Đổi tên hiển thị thành TKeyboard, dựng biểu tượng chữ T và bàn phím màu vàng kem theo ảnh mẫu, đồng bộ màu màn Cài đặt. Build và kiểm thử trên máy ảo API 37 đạt. Phạm vi kiểm tra các biến thể icon ghi trong STATUS.
@@ -24,6 +26,7 @@ Các mục bên dưới ghi lại phần đã làm và các đầu việc còn m
 - [x] Kiểm thử chạm thật trên Redmi; chỉnh tỷ lệ chữ/phím, bóng, Shift và bỏ header/bánh răng theo phản hồi giao diện chưa giống iPhone (2026-12-05).
 
 ## Giai đoạn 1 — Gõ và giao diện
+- [x] Hiện tên ngôn ngữ đang dùng ở giữa phím cách theo ảnh mẫu, bao gồm Tiếng Việt cho Telex/VNI và English cho tiếng Anh. Build và kiểm tra chuyển ngôn ngữ trong ô Địa chỉ web trên máy ảo API 37 đạt.
 - [x] Theo phản hồi mới: Enter thường cũng nền xanh, icon/chữ trắng trong cả theme; giữ hành vi Return/Search/Send/Done theo ô nhập. Bản0.2.1 build/68tests/lint đạt; Redmi6/6 checks Enter/Search xanh sáng-tối và Enter xuống dòng đúng. Cài đè thành công.
 - [~] Ngôn ngữ tích hợp và phương thức nhập: catalog bật/tắt, Nga/Cyrillic và Latin, Nhật/Kana, Trung/Pinyin decoder thật, viết tay Hanzi bằng model cục bộ; không báo parity Gboard nếu chưa đủ corpus/engine.
 - [x] Xoay ngang: chiều cao gọn, không fullscreen editor, Redmi dọc→ngang→dọc giữ text, cả hai theme live và vùng viết tay ngang; căn giữa một tay đã kiểm tra bounds cục bộ. Phạm vi native fixture, chưa mọi app/tablet.
