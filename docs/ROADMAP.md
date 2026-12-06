@@ -5,7 +5,7 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 
 ## Phát triển tiếp từ Luma
 
-- [~] Phát hành TKeyboard 0.7.2 có tên và biểu tượng mới. Cập nhật link tải APK trong README.
+- [x] Phát hành TKeyboard 0.7.2 có tên và biểu tượng mới. Đã xác nhận cài đè trên máy ảo, kiểm tra SHA-256 trên GitHub và link tải APK trong README.
 
 - [x] Đổi tên hiển thị thành TKeyboard, dựng biểu tượng chữ T và bàn phím màu vàng kem theo ảnh mẫu, đồng bộ màu màn Cài đặt. Build và kiểm thử trên máy ảo API 37 đạt. Phạm vi kiểm tra các biến thể icon ghi trong STATUS.
 

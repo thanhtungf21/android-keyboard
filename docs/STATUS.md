@@ -2,13 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Nhận diện TKeyboard
+## TKeyboard 0.7.2
 
 - Tên TKeyboard dùng cho launcher, màn Cài đặt, trình chọn bàn phím và trình kiểm tra chính tả. Cài đặt dùng bảng màu vàng kem ở chế độ sáng và hổ phách ở chế độ tối. Mã ứng dụng vẫn là `dev.tungnt.keyboard`.
 - Icon chữ T trên bàn phím được dựng lại dạng vector theo ảnh mẫu. APK có icon màu thích ứng từ Android 8.0, lớp đơn sắc cho trình khởi chạy hỗ trợ icon theo chủ đề từ Android 13 và PNG dự phòng ở 5 mật độ. Phiên bản Android tối thiểu là 8.0.
-- `assembleDebug`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 174 test đạt, 1 bỏ qua và 50 cảnh báo lint. Một cảnh báo đến từ qualifier `v26` được giữ để phân biệt icon thích ứng và PNG dự phòng.
-- Máy ảo Android API 37 xác nhận icon màu với mặt nạ tròn, icon đơn sắc theo chủ đề trên màn hình chính, tên trong trình chọn bàn phím và giao diện Cài đặt sáng/tối. Dùng APK debug có mã ứng dụng tạm để giữ bản 0.7.1 đã cài. Các biến thể tài nguyên đã được kiểm tra trong APK. Chưa thử trên điện thoại thật hoặc Android phiên bản cũ.
-- APK cài thử nằm ở `outputs/TKeyboard-debug.apk`, dùng mã ứng dụng chính thức và chữ ký debug. Chưa phát hành bản mới.
+- `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 174 test đạt, 1 bỏ qua và 15 cảnh báo lint. APK dùng chứng thư release hiện có và đạt kiểm tra zipalign 16 KiB.
+- Máy ảo Android API 37 xác nhận bản release cài đè từ 0.7.1, giữ các tùy chọn Giao diện và gõ Telex, Xóa, Nhập trong Gõ thử. Đã kiểm tra bố cục Hàng phím gọn và khôi phục tùy chọn sau khi thử. Bản debug xác nhận icon màu với mặt nạ tròn, icon theo chủ đề trên màn hình chính, tên trong trình chọn bàn phím và Cài đặt sáng/tối. Chưa thử trên điện thoại thật hoặc Android phiên bản cũ.
+- GitHub Release `v0.7.2` (versionCode 27) trỏ tới commit build `0b7de03` và được đặt là Latest. Link tải ở README trả HTTP 200. SHA-256 của APK trên GitHub và tệp checksum công khai khớp bản cục bộ. [Bản phát hành 0.7.2](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.2).
 
 ## tungnt-keyboard 0.7.1
 
