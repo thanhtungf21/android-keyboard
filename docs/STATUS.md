@@ -6,6 +6,7 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 
 - Bản cá nhân đầu tiên mang tên `tungnt-keyboard`, applicationId `dev.tungnt.keyboard`, versionCode 25. Cài song song với Luma. Android quản lý riêng dữ liệu của từng app.
 - APK dùng khóa tungnt-keyboard riêng. Kiểm tra chữ ký, SHA-256 chứng thư và zipalign 16 KiB đều đạt. Xem [quy trình build và phát hành](release-signing.md).
+- GitHub Release `v0.7.0` trỏ tới commit build `6f81e0d`. Đã đối chiếu SHA-256 của cả APK và tệp checksum với asset trên GitHub. [Bản phát hành 0.7.0](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.0).
 - `assembleRelease`, `testReleaseUnitTest` (173 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 13 cảnh báo) đạt. Máy ảo Android API 37 cài song song với Luma, cài đè APK tungnt cùng khóa giữ thời điểm cài ban đầu, bật được IME và gõ Telex, Xóa, Nhập trong Gõ thử. Chưa thử bản này trên điện thoại thật.
 
 ## Lịch sử các bản Luma kế thừa
