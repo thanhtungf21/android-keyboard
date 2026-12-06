@@ -29,7 +29,7 @@ import java.util.Locale
 /** Canvas renderer with explicit per-pointer state. No disk, network or dictionary work in touch/draw. */
 class IosKeyboardView(context: Context) : View(context) {
     var onKey: (String) -> Unit = {}
-    var onFeedback: () -> Unit = {}
+    var onFeedback: (key: String, repeat: Boolean) -> Unit = { _, _ -> }
     var onGlide: (List<StrokePoint>)->Unit = {}
     var preferences = KeyboardPreferences(); private set
     var policy = EditorPolicy(1); private set
@@ -587,7 +587,7 @@ class IosKeyboardView(context: Context) : View(context) {
                 val index=hitTap(event.getX(i),event.getY(i),physical)
                 val p=Press(index,event.getX(i),event.getY(i),event.getX(i),event.getY(i),origin=keys[index].value,physical=keys[physical].value); val id=event.getPointerId(i)
                 glideStroke.clear()
-                presses[id]=p; onFeedback()
+                presses[id]=p; onFeedback(keys[index].value, false)
                 if(keys[index].value=="DELETE") { activate("DELETE");p.handled=true }
                 scheduleLongPress(id,p)
             }
@@ -652,7 +652,7 @@ class IosKeyboardView(context: Context) : View(context) {
             val value=p.selectedValue
             val shortcut=keys.getOrNull(p.index)?.takeIf { it.value==value }?.longPressAction
             when(value) {
-                "DELETE" -> { activate("DELETE");p.handled=true;handler.postDelayed(this,55) }
+                "DELETE" -> { activate("DELETE");onFeedback("DELETE", true);p.handled=true;handler.postDelayed(this,55) }
                 "SPACE" -> { if(!searching) startTrackpad(p) }
                 "LANG" -> { onKey("PICKER");p.handled=true }
                 "EMOJI" -> { onKey("SETTINGS");p.handled=true }
@@ -671,7 +671,7 @@ class IosKeyboardView(context: Context) : View(context) {
     }
     private fun startTrackpad(p: Press) {
         p.job?.let(handler::removeCallbacks)
-        onKey("CURSOR_START");p.cursor=true;p.handled=true;p.motion=TrackpadMotion();p.vertical=TrackpadMotion(26f,2f);p.lastX=p.x;p.lastY=p.y;p.lastTime=android.os.SystemClock.uptimeMillis();onFeedback();announceForAccessibility("Điều khiển con trỏ")
+        onKey("CURSOR_START");p.cursor=true;p.handled=true;p.motion=TrackpadMotion();p.vertical=TrackpadMotion(26f,2f);p.lastX=p.x;p.lastY=p.y;p.lastTime=android.os.SystemClock.uptimeMillis();onFeedback("CURSOR_START", false);announceForAccessibility("Điều khiển con trỏ")
     }
     private var typedInSymbols=false
     private fun activateShortcut(action: String) {
@@ -759,9 +759,9 @@ class IosKeyboardView(context: Context) : View(context) {
         override fun performAction(virtualViewId: Int,action: Int,arguments: Bundle?): Boolean {
             val key=keys.getOrNull(virtualViewId) ?: return false
             when(action) {
-                AccessibilityNodeInfo.ACTION_CLICK -> { activate(key.value);onFeedback();return true }
+                AccessibilityNodeInfo.ACTION_CLICK -> { activate(key.value);onFeedback(key.value, false);return true }
                 AccessibilityNodeInfo.ACTION_LONG_CLICK -> key.longPressAction?.let { shortcut ->
-                    activateShortcut(shortcut);onFeedback();return true
+                    activateShortcut(shortcut);onFeedback(key.value, false);return true
                 }
                 AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> { hovered=virtualViewId;sendVirtualEvent(virtualViewId,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);invalidate();return true }
                 AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> { hovered=-1;sendVirtualEvent(virtualViewId,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED);invalidate();return true }

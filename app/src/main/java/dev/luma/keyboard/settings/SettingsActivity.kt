@@ -62,6 +62,7 @@ import dev.luma.keyboard.engine.HandwritingRecognizer
 import dev.luma.keyboard.engine.HandwritingLanguage
 import dev.luma.keyboard.R
 import dev.luma.keyboard.BuildConfig
+import dev.luma.keyboard.audio.KeyboardSounds
 import dev.luma.keyboard.clipboard.ClipboardHistory
 import dev.luma.keyboard.voice.VoiceModels
 import dev.luma.keyboard.ui.IosKeyboardView
@@ -284,13 +285,33 @@ class SettingsActivity : ComponentActivity() {
                             }
                             Footnote("Thu gọn bàn phím về bên trái hoặc bên phải để gõ bằng một tay.")
                         } else if(screen==4) {
+                            LaunchedEffect(Unit) { keyboardSounds.preload() }
                             Group("") {
-                                Toggle("Âm thanh",prefs.sound) { scope.launch { store.save(prefs.copy(sound=it)) } }
+                                Toggle("Âm thanh",prefs.sound) { scope.launch { store.updateFeedback(sound = it) } }
                                 Separator()
-                                Toggle("Rung khi gõ",prefs.haptics) { scope.launch { store.save(prefs.copy(haptics=it)) } }
+                                Toggle("Rung khi gõ",prefs.haptics) { scope.launch { store.updateFeedback(haptics = it) } }
                             }
-                            if(prefs.haptics) Group("") { Stepper("Cường độ rung",prefs.hapticStrength,5,100,5,"${prefs.hapticStrength}%") { sampleVibration(it);scope.launch { store.save(prefs.copy(hapticStrength=it)) } } }
-                            if(prefs.sound) Group("") { Stepper("Âm lượng",prefs.options.soundVolume,0,100,5,"${prefs.options.soundVolume}%") { sampleClick(it);scope.launch { store.save(prefs.copy(options=prefs.options.copy(soundVolume=it))) } } }
+                            if(prefs.sound) {
+                                val style = prefs.options.keySoundStyle
+                                val volume = prefs.options.soundVolume
+                                Group("KIỂU ÂM THANH") {
+                                    Choices(KeySoundStyle.entries, style, { it.label }) { chosen ->
+                                        keyboardSounds.play(chosen, volume)
+                                        scope.launch { store.updateTypingOptions { it.copy(keySoundStyle = chosen) } }
+                                    }
+                                }
+                                Group("") {
+                                    Stepper("Âm lượng", volume, 0, 100, 5, "$volume%") { chosen ->
+                                        keyboardSounds.play(style, chosen)
+                                        scope.launch { store.updateTypingOptions { it.copy(soundVolume = chosen) } }
+                                    }
+                                    Separator()
+                                    SettingsLink("Nghe thử phím thường", "") { keyboardSounds.play(style, volume) }
+                                    Separator()
+                                    SettingsLink("Nghe thử phím Xóa", "") { keyboardSounds.play(style, volume, delete = true) }
+                                }
+                            }
+                            if(prefs.haptics) Group("") { Stepper("Cường độ rung",prefs.hapticStrength,5,100,5,"${prefs.hapticStrength}%") { sampleVibration(it);scope.launch { store.updateFeedback(strength = it) } } }
                             Footnote("Cường độ rung phụ thuộc phần cứng và cài đặt rung của điện thoại.")
                         } else if(screen==5) {
                             Footnote("Học thói quen mặc định tắt. Khi bạn bật trong Chỉnh sửa và đề xuất, Bàn phím lưu tần suất từ/cặp từ cục bộ, không lưu nguyên câu hoặc gửi model lên mạng; có công tắc dừng và nút Xóa từ đã học. Không học từ ô nhạy cảm, dữ liệu dán hay giọng nói.")
@@ -328,7 +349,11 @@ class SettingsActivity : ComponentActivity() {
         @Suppress("DEPRECATION") val vibrator=getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator
         if(vibrator.hasVibrator())vibrator.vibrate(android.os.VibrationEffect.createOneShot(8,if(vibrator.hasAmplitudeControl())(strength*255/100).coerceIn(1,255) else android.os.VibrationEffect.DEFAULT_AMPLITUDE))
     }
-    private fun sampleClick(volume: Int)=getSystemService(android.media.AudioManager::class.java).playSoundEffect(android.media.AudioManager.FX_KEY_CLICK,volume/100f)
+    private val keyboardSounds = KeyboardSounds(this)
+    override fun onDestroy() {
+        keyboardSounds.close()
+        super.onDestroy()
+    }
     override fun onResume() {
         super.onResume()
         val manager=getSystemService(InputMethodManager::class.java)

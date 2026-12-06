@@ -294,13 +294,17 @@ class KeyboardViewTest {
     }
     @Test fun holdDeleteRepeatsAndStopsAfterRelease() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
+        val feedback = mutableListOf<Pair<String, Boolean>>()
+        view.onFeedback = { key, repeat -> feedback.add(key to repeat) }
         val (x,y)=center(view,"Xóa")
         event(view,MotionEvent.ACTION_DOWN,x,y)
+        assertEquals(listOf("DELETE" to false), feedback)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
         event(view,MotionEvent.ACTION_UP,x,y)
         val count=keys.count { it=="DELETE" };assertTrue(count>=3)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
         assertEquals(count,keys.count { it=="DELETE" })
+        assertEquals(List(count) { "DELETE" to (it > 0) }, feedback)
     }
     @Test fun passwordLongPressNeverShowsAlternateGlyph() {
         val view=create();view.updateState(KeyboardPreferences(),EditorPolicy(0x81),false,false)

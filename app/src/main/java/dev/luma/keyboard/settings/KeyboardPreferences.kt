@@ -16,6 +16,7 @@ enum class OneHand { OFF, LEFT, RIGHT }
 
 internal const val MAX_BOTTOM_SPACING_DP = 32
 private val bottomSpacingKey = intPreferencesKey("bottomSpacingDp")
+private val typingOptionsKey = stringPreferencesKey("options")
 
 data class KeyboardPreferences(
     val language: InputLanguage = InputLanguage.TELEX,
@@ -61,7 +62,7 @@ class SettingsStore(context: Context) {
             recentEmoji = p[stringPreferencesKey("recent")]?.split('|')?.filter { it.isNotBlank() }?.take(32) ?: emptyList(),
             glide=p[booleanPreferencesKey("glide")] ?: true,
             handwritingTag=p[stringPreferencesKey("handwritingTag")] ?: "zh-Hans",
-            options=OptionsCodec.decode(p[stringPreferencesKey("options")]),
+            options=OptionsCodec.decode(p[typingOptionsKey]),
             bottomSpacingDp = (p[bottomSpacingKey] ?: 0).coerceIn(0, MAX_BOTTOM_SPACING_DP),
         )
     }
@@ -82,11 +83,23 @@ class SettingsStore(context: Context) {
         it[stringPreferencesKey("oneHand")] = p.oneHand.name
         it[booleanPreferencesKey("glide")]=p.glide
         it[stringPreferencesKey("handwritingTag")]=p.handwritingTag
-        it[stringPreferencesKey("options")]=OptionsCodec.encode(p.options)
+        it[typingOptionsKey]=OptionsCodec.encode(p.options)
         it[bottomSpacingKey] = p.bottomSpacingDp.coerceIn(0, MAX_BOTTOM_SPACING_DP)
     } }
     suspend fun setBottomSpacing(dp: Int) {
         store.edit { it[bottomSpacingKey] = dp.coerceIn(0, MAX_BOTTOM_SPACING_DP) }
+    }
+    suspend fun updateTypingOptions(update: (TypingOptions) -> TypingOptions) {
+        store.edit { preferences ->
+            preferences[typingOptionsKey] = OptionsCodec.encode(update(OptionsCodec.decode(preferences[typingOptionsKey])))
+        }
+    }
+    suspend fun updateFeedback(sound: Boolean? = null, haptics: Boolean? = null, strength: Int? = null) {
+        store.edit { preferences ->
+            sound?.let { preferences[booleanPreferencesKey("sound")] = it }
+            haptics?.let { preferences[booleanPreferencesKey("haptics")] = it }
+            strength?.let { preferences[intPreferencesKey("strength")] = it }
+        }
     }
     suspend fun setLanguage(language: InputLanguage) { store.edit {
         val key=stringPreferencesKey("enabledLanguages")
@@ -113,6 +126,7 @@ class SettingsStore(context: Context) {
 
 internal object OptionsCodec {
     fun encode(o: TypingOptions)=JSONObject().apply {
+        put("keySoundStyle", o.keySoundStyle.name)
         put("restoreInvalidVietnamese", o.restoreInvalidVietnamese)
         put("layoutVersion",4);put("numberRow",o.numberRow);put("passwordNumberRow",o.passwordNumberRow);put("emojiKey",o.emojiKey);put("languageKey",o.languageKey)
         put("commaKey",o.commaKey);put("periodKey",o.periodKey);put("font",o.font);put("systemFontSize",o.systemFontSize);put("fontSize",o.fontSize);put("emojiSize",o.emojiSize)
@@ -131,7 +145,9 @@ internal object OptionsCodec {
             j.optBoolean("systemFontSize",true),j.optInt("fontSize",100).coerceIn(80,140),j.optInt("emojiSize",100).coerceIn(80,150),j.optBoolean("suggestionStrip",d.suggestionStrip),
             j.optBoolean("autoSpacePunctuation",false),j.optBoolean("apostropheReturn",true),j.optBoolean("longPressSymbols",false),j.optBoolean("flickSymbols",false),
             j.optInt("flickThreshold",24).coerceIn(12,48),j.optInt("soundVolume",25).coerceIn(0,100),j.optInt("longPressDelay",420).coerceIn(200,800),j.optBoolean("capsLock",true),j.optBoolean("deleteGlideWord",true),j.optBoolean("autoCorrection",false),j.optBoolean("checkSpelling",false),j.optBoolean("checkGrammar",false),j.optBoolean("blockOffensive",true),j.optBoolean("suggestWords",true))
-    }.map { o -> val j=JSONObject(raw ?: "{}");o.copy(clipboardEnabled=j.optBoolean("clipboardEnabled",false),clipboardSuggestions=j.optBoolean("clipboardSuggestions",true),clipboardEntities=j.optBoolean("clipboardEntities",true),clipboardScreenshots=j.optBoolean("clipboardScreenshots",false),voiceEnabled=j.optBoolean("voiceEnabled",o.voiceEnabled),smartTouch=j.optBoolean("smartTouch",true),trackpadDelay=j.optInt("trackpadDelay",350).coerceIn(150,800),directTyping=j.optBoolean("directTyping",true),restoreInvalidVietnamese=j.optBoolean("restoreInvalidVietnamese",o.restoreInvalidVietnamese),ios26Style=j.optBoolean("ios26Style",true),smartPunctuation=j.optBoolean("smartPunctuation",true),glassBackground=j.optBoolean("glassBackground",true),recentEmojiStrip=j.optBoolean("recentEmojiStrip",false),layoutStyle=decodeLayoutStyle(j),translationEnabled=j.optBoolean("translationEnabled",o.translationEnabled)).let { if(j.optInt("layoutVersion",1)<4) it.copy(commaKey=false,periodKey=false) else it } }.getOrDefault(TypingOptions())
+    }.map { o -> val j=JSONObject(raw ?: "{}");o.copy(clipboardEnabled=j.optBoolean("clipboardEnabled",false),clipboardSuggestions=j.optBoolean("clipboardSuggestions",true),clipboardEntities=j.optBoolean("clipboardEntities",true),clipboardScreenshots=j.optBoolean("clipboardScreenshots",false),voiceEnabled=j.optBoolean("voiceEnabled",o.voiceEnabled),smartTouch=j.optBoolean("smartTouch",true),trackpadDelay=j.optInt("trackpadDelay",350).coerceIn(150,800),directTyping=j.optBoolean("directTyping",true),restoreInvalidVietnamese=j.optBoolean("restoreInvalidVietnamese",o.restoreInvalidVietnamese),ios26Style=j.optBoolean("ios26Style",true),smartPunctuation=j.optBoolean("smartPunctuation",true),glassBackground=j.optBoolean("glassBackground",true),recentEmojiStrip=j.optBoolean("recentEmojiStrip",false),layoutStyle=decodeLayoutStyle(j),translationEnabled=j.optBoolean("translationEnabled",o.translationEnabled),
+        keySoundStyle=KeySoundStyle.entries.firstOrNull { it.name == j.optString("keySoundStyle") } ?: o.keySoundStyle,
+    ).let { if(j.optInt("layoutVersion",1)<4) it.copy(commaKey=false,periodKey=false) else it } }.getOrDefault(TypingOptions())
 
     private fun decodeLayoutStyle(json: JSONObject): KeyboardLayoutStyle =
         KeyboardLayoutStyle.entries.firstOrNull { it.name == json.optString("layoutStyle") }

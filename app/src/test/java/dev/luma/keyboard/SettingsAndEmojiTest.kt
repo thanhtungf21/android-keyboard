@@ -22,6 +22,7 @@ class SettingsAndEmojiTest {
         assertFalse(prefs.options.voiceEnabled)
         assertFalse(prefs.options.translationEnabled)
         assertFalse(prefs.options.suggestionStrip)
+        assertEquals(KeySoundStyle.LIGHT, prefs.options.keySoundStyle)
     }
 
     @Test fun settingsAndEmojiRecentsPersistThroughDatastore() = runBlocking {
@@ -29,6 +30,12 @@ class SettingsAndEmojiTest {
         val expected=KeyboardPreferences(language=InputLanguage.VNI,enabledLanguages=listOf(InputLanguage.TELEX,InputLanguage.VNI,InputLanguage.ENGLISH),theme=KeyboardTheme.DARK,rowHeight=60,keyScale=95,options=TypingOptions(smartTouch=false,layoutStyle=KeyboardLayoutStyle.LABAN,voiceEnabled=true,translationEnabled=true,suggestionStrip=true),sound=true,haptics=false,hapticStrength=60,autoCap=false,doubleSpace=false,preview=false,oneHand=OneHand.LEFT)
         store.save(expected)
         assertEquals(expected,store.preferences.first())
+        store.updateTypingOptions { it.copy(keySoundStyle = KeySoundStyle.DEEP) }
+        store.updateFeedback(sound = false)
+        store.updateTypingOptions { it.copy(soundVolume = 60) }
+        assertEquals(expected.copy(sound = false, options = expected.options.copy(
+            keySoundStyle = KeySoundStyle.DEEP, soundVolume = 60,
+        )), SettingsStore(RuntimeEnvironment.getApplication()).preferences.first())
         store.rememberEmoji("😀");store.rememberEmoji("🇻🇳");store.rememberEmoji("😀")
         assertEquals(listOf("😀","🇻🇳"),store.preferences.first().recentEmoji)
         store.clearRecent();assertTrue(store.preferences.first().recentEmoji.isEmpty())
@@ -51,6 +58,7 @@ class SettingsAndEmojiTest {
         assertFalse(OptionsCodec.decode("{}").restoreInvalidVietnamese)
         assertEquals(TypingOptions(),OptionsCodec.decode("broken"))
         assertEquals(KeyboardLayoutStyle.IOS, OptionsCodec.decode("{\"layoutVersion\":4}").layoutStyle)
+        assertEquals(KeySoundStyle.LIGHT, OptionsCodec.decode("""{"keySoundStyle":"unknown"}""").keySoundStyle)
         val clamped=OptionsCodec.decode("{\"fontSize\":9999,\"longPressDelay\":-5,\"font\":\"bad\"}")
         assertEquals(140,clamped.fontSize);assertEquals(200,clamped.longPressDelay);assertEquals("Inter",clamped.font)
     }

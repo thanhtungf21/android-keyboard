@@ -2,6 +2,12 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Hai kiểu âm phản hồi bàn phím
+
+- **Phản hồi bàn phím → Âm thanh** cho chọn **Tiếng nhẹ** hoặc **Tiếng trầm**. Mỗi kiểu dùng hai mẫu tổng hợp riêng cho phím thường và phím Xóa, có nút nghe thử và dùng mức âm lượng chung. Âm thanh mặc định tắt. Cài đặt cũ chưa chọn kiểu sẽ dùng Tiếng nhẹ.
+- IME nạp trước mẫu bằng `SoundPool`. Giữ phím Xóa phát âm theo nhịp lặp của phím. Máy ảo Android API 37 xác nhận lựa chọn Tiếng trầm được lưu sau khi đóng và mở lại, phát sinh luồng âm khi nghe thử và khi gõ, đồng thời chạm và giữ Xóa sửa nội dung đúng trong Gõ thử.
+- `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 186 unit test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. Cả 6 ca kiểm thử IME chạy đạt trên máy ảo Android API 37. Chưa nghe thử trên điện thoại thật.
+
 ## TKeyboard 0.7.6
 
 - Bản release (versionCode 31) cập nhật sửa dấu Telex/VNI trong từ đang gõ và thêm tùy chọn khôi phục phím khi chốt âm tiết sai. Tùy chọn mặc định tắt.

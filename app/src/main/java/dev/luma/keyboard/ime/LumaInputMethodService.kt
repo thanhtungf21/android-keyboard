@@ -3,7 +3,6 @@ package dev.luma.keyboard.ime
 import android.content.Intent
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
-import android.media.AudioManager
 import android.os.*
 import android.view.KeyEvent
 import android.view.View
@@ -12,6 +11,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.Toast
 import dev.luma.keyboard.emoji.EmojiRepository
+import dev.luma.keyboard.audio.KeyboardSounds
 import dev.luma.keyboard.engine.*
 import dev.luma.keyboard.settings.*
 import dev.luma.keyboard.ui.IosKeyboardView
@@ -112,6 +112,7 @@ class LumaInputMethodService : InputMethodService() {
         scope.launch { while(isActive) { delay(60000);withContext(Dispatchers.IO){clipboardHistory.prune()} } }
         scope.launch { PersonalDictionary(this@LumaInputMethodService).entries.collect { personalWords=it } }
         scope.launch { store.preferences.collect { p ->
+            if (p.sound && !preferences.sound) keyboardSounds.preload()
             val changed=p.language!=preferences.language
             if(changed) { learningContext.reset();session.finish();clearConversion();showLetters();session.language=p.language;generation++ }
             val inkChanged=p.handwritingTag!=preferences.handwritingTag
@@ -742,14 +743,14 @@ class LumaInputMethodService : InputMethodService() {
         keyboard?.requestLayout();updateUi()
     }
     // Resolved once: feedback runs on every key-down, before the key is processed.
-    private val audio by lazy { getSystemService(AudioManager::class.java) }
+    private val keyboardSounds = KeyboardSounds(this)
     @Suppress("DEPRECATION") private val vibrator by lazy { (getSystemService(VIBRATOR_SERVICE) as Vibrator).takeIf { it.hasVibrator() } }
     private val amplitudeControl by lazy { vibrator?.hasAmplitudeControl()==true }
     private var tick: VibrationEffect?=null
     private var tickStrength=-1
-    private fun feedback() {
-        if(preferences.sound) audio.playSoundEffect(AudioManager.FX_KEY_CLICK,preferences.options.soundVolume/100f)
-        if(preferences.haptics) {
+    private fun feedback(key: String, repeat: Boolean) {
+        if (preferences.sound) keyboardSounds.play(preferences.options.keySoundStyle, preferences.options.soundVolume, delete = key == "DELETE")
+        if(preferences.haptics && !repeat) {
             val device=vibrator ?: return
             if(tick==null || tickStrength!=preferences.hapticStrength) {
                 tickStrength=preferences.hapticStrength
@@ -758,5 +759,5 @@ class LumaInputMethodService : InputMethodService() {
             device.vibrate(tick)
         }
     }
-    override fun onDestroy() { captureAllowed=false;translator?.close();translator=null;voice?.close();voice=null;if(::clipboardMonitor.isInitialized)clipboardMonitor.close();scope.cancel();handwriting?.close();worker.close();keyboard=null;inkPanel=null;clipPanel=null;rootView=null;super.onDestroy() }
+    override fun onDestroy() { captureAllowed=false;translator?.close();translator=null;voice?.close();voice=null;if(::clipboardMonitor.isInitialized)clipboardMonitor.close();scope.cancel();keyboardSounds.close();handwriting?.close();worker.close();keyboard=null;inkPanel=null;clipPanel=null;rootView=null;super.onDestroy() }
 }

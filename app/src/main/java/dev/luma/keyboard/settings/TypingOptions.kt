@@ -6,6 +6,11 @@ enum class KeyboardLayoutStyle(val label: String) {
     GBOARD("Gboard style")
 }
 
+enum class KeySoundStyle(val label: String) {
+    LIGHT("Tiếng nhẹ"),
+    DEEP("Tiếng trầm")
+}
+
 /** Independent switches; defaults preserve the existing iPhone-like layout. */
 data class TypingOptions(
     val numberRow: Boolean=false,
@@ -51,7 +56,8 @@ data class TypingOptions(
     /** Recent emoji in an empty suggestion strip (iOS 26 style). Off by default. */
     val recentEmojiStrip: Boolean=false,
     val layoutStyle: KeyboardLayoutStyle=KeyboardLayoutStyle.IOS,
-    val translationEnabled: Boolean=false
+    val translationEnabled: Boolean=false,
+    val keySoundStyle: KeySoundStyle = KeySoundStyle.LIGHT,
 ) {
     val roundedIos get() = layoutStyle == KeyboardLayoutStyle.IOS && ios26Style
     val usesGlass get() = layoutStyle == KeyboardLayoutStyle.IOS && glassBackground

@@ -5,6 +5,8 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 
 ## Phát triển tiếp từ Luma
 
+- [x] Thêm hai kiểu âm phản hồi cho phím thường và phím Xóa, có nghe thử và lưu lựa chọn. Build, unit test, lint và kiểm tra trên máy ảo Android API 37 đạt. Chưa nghe thử trên điện thoại thật.
+
 - [x] Phát hành TKeyboard 0.7.5 với vị trí bàn phím kéo trực tiếp, quả cầu neo ở đáy, ba lựa chọn bố cục và chữ nổi phía trên phím. Đã kiểm tra cài đè trên máy ảo, SHA-256 trên GitHub và link tải trong README.
 
 - [x] Bỏ thanh công cụ phía trên của Gboard style và vẽ mặt cười nhỏ, căn giữa phía trên dấu phẩy. Build debug, unit test, lint và kiểm tra chạm/giữ trên máy ảo Android API 37 đạt.
