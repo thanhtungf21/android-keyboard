@@ -2,6 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## TKeyboard 0.7.6
+
+- Bản release (versionCode 31) cập nhật sửa dấu Telex/VNI trong từ đang gõ và thêm tùy chọn khôi phục phím khi chốt âm tiết sai. Tùy chọn mặc định tắt.
+- `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 186 test đạt, 1 bỏ qua, lint 0 lỗi và 15 cảnh báo. APK dùng chứng thư release đã đăng ký và đạt kiểm tra zipalign 16 KiB.
+- Máy ảo Android API 37 cài đè APK đã ký từ 0.7.5, giữ thời điểm cài ban đầu và giữ TKeyboard làm IME được chọn. Màn Gõ thử xác nhận **tuổi**, hai cách gõ `thuongw`, **gôgle** → **google** khi bật tùy chọn, cùng Dấu cách, Xóa và Nhập. Chưa thử trên điện thoại thật.
+- GitHub Release `v0.7.6` là bản Latest. Tag và metadata APK cùng trỏ tới commit `a11d7a7`. Link README trả HTTP 200. SHA-256 của APK và tệp kiểm tổng công khai khớp với bản cục bộ. [Bản phát hành 0.7.6](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.6).
+
 ## Sửa dấu tiếng Việt trong từ đang gõ
 
 - Telex/VNI đổi cả cụm `ươ` ↔ `uô` và giữ dấu thanh. Ví dụ, `tuoiwr` thành **tưởi**, thêm `o` thành **tuổi**. Sau phụ âm cuối hoặc nguyên âm lướt, lặp `w` hoặc `7` gỡ móc nhất quán dù móc được gõ sớm hay muộn. `thuwongw` và `thuowngw` cùng cho `thuongw`. Phím Xóa hoàn tác lần gõ gần nhất.
