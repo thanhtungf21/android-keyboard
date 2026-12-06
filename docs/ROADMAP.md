@@ -26,6 +26,7 @@ Các mục bên dưới ghi lại phần đã làm và các đầu việc còn m
 - [x] Kiểm thử chạm thật trên Redmi; chỉnh tỷ lệ chữ/phím, bóng, Shift và bỏ header/bánh răng theo phản hồi giao diện chưa giống iPhone (2026-12-05).
 
 ## Giai đoạn 1 — Gõ và giao diện
+- [x] Gộp phím dấu phẩy và emoji khi bật cả hai tùy chọn. Chạm để gõ dấu phẩy, giữ để mở bảng emoji. Build debug, unit test, lint và kiểm thử bố cục thường/Hàng phím gọn trên máy ảo Android API 37 đạt.
 - [x] Hiện tên ngôn ngữ đang dùng ở giữa phím cách theo ảnh mẫu, bao gồm Tiếng Việt cho Telex/VNI và English cho tiếng Anh. Build và kiểm tra chuyển ngôn ngữ trong ô Địa chỉ web trên máy ảo API 37 đạt.
 - [x] Theo phản hồi mới: Enter thường cũng nền xanh, icon/chữ trắng trong cả theme; giữ hành vi Return/Search/Send/Done theo ô nhập. Bản0.2.1 build/68tests/lint đạt; Redmi6/6 checks Enter/Search xanh sáng-tối và Enter xuống dòng đúng. Cài đè thành công.
 - [~] Ngôn ngữ tích hợp và phương thức nhập: catalog bật/tắt, Nga/Cyrillic và Latin, Nhật/Kana, Trung/Pinyin decoder thật, viết tay Hanzi bằng model cục bộ; không báo parity Gboard nếu chưa đủ corpus/engine.
@@ -109,6 +110,7 @@ Các mục bên dưới ghi lại phần đã làm và các đầu việc còn m
 ## Tùy chỉnh kích thước — user yêu cầu làm kỹ sau bộ gõ/gợi ý
 116tests/build/lint release đạt. Mới kiểm tra tự động dọc/ngang min/max/một tay/giới hạn parent/persistence, native còn ở gói tích hợp.
 - [x] Tách chiều cao dọc/ngang, kích thước/độ thoáng mặt phím và cỡ chữ; UI live preview/reset, lưu DataStore và áp dụng ngay không đổi nhầm hitbox/phím đặc biệt.
+- [x] Khoảng cách dưới bàn phím 0–32 dp. Kéo trong bản xem trước, xác nhận để lưu hoặc hủy. IME chừa vùng nút hệ thống và giảm khoảng đệm khi thiếu chỗ. Build, kiểm thử JVM và máy ảo API 37 đạt. Kiểm thử điện thoại thật và xoay ngang thuộc mục bên dưới.
 - [~] Kiểm tra min/max trên điện thoại nhỏ/lớn, dọc/ngang/một tay, fontScale lớn và insets/camera/caption: không chồng phím, không che editor, không mất globe/mic/ABC/Return. Nativegraphics unit min/max/dọc-ngang/một tay/parentheight/persistence đạt, Redmi nút tăng→103%/105%/105%/7 rồi giảm về100/100/100/6 và preview đã kiểm. Còn nhiều kích thước/máy và fontScale thực.
 
 ## Dịch ngay trên bàn phím — user yêu cầu làm lần lượt

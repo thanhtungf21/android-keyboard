@@ -16,6 +16,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -26,14 +27,17 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,6 +50,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import dev.luma.keyboard.engine.InputLanguage
 import dev.luma.keyboard.engine.HandwritingRecognizer
 import dev.luma.keyboard.engine.HandwritingLanguage
@@ -54,6 +59,7 @@ import dev.luma.keyboard.BuildConfig
 import dev.luma.keyboard.clipboard.ClipboardHistory
 import dev.luma.keyboard.voice.VoiceModels
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private data class Palette(
     val background: Color,
@@ -94,7 +100,7 @@ class SettingsActivity : ComponentActivity() {
                 val style=if(dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT,android.graphics.Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle=style,navigationBarStyle=style)
             }
-            var screen by remember { mutableIntStateOf(0) }
+            var screen by rememberSaveable { mutableIntStateOf(0) }
             val scrollStates=remember { mutableMapOf<Int,ScrollState>() }
             BackHandler(enabled=screen!=0) { screen=0 }
             CompositionLocalProvider(LocalPalette provides palette) {
@@ -203,10 +209,23 @@ class SettingsActivity : ComponentActivity() {
                                 Stepper("Độ rộng mặt phím",prefs.keyScale,70,115,5,"${prefs.keyScale}%") { scope.launch { store.save(prefs.copy(keyScale=it)) } }
                                 Separator()
                                 Stepper("Khoảng cách giữa các hàng",prefs.verticalGap,2,12,1,"${prefs.verticalGap}") { scope.launch { store.save(prefs.copy(verticalGap=it)) } }
+                                Separator()
+                                var editBottomSpacing by rememberSaveable { mutableStateOf(false) }
+                                SettingsLink("Khoảng cách dưới bàn phím", "${prefs.bottomSpacingDp} dp") {
+                                    editBottomSpacing = true
+                                }
+                                if (editBottomSpacing) {
+                                    BottomSpacingDialog(prefs, onDismiss = { editBottomSpacing = false }) { spacing ->
+                                        scope.launch {
+                                            store.setBottomSpacing(spacing)
+                                            editBottomSpacing = false
+                                        }
+                                    }
+                                }
                             }
                             KeyboardSizePreview(prefs)
                             Footnote("Chiều cao dọc và ngang được lưu riêng. Mặt phím lớn làm khe hở nhỏ hơn; vùng chạm vẫn liền nhau. Nếu màn hình không đủ chỗ, Bàn phím tự thu chiều cao để giữ các nút ở đáy.")
-                            Group("") {SettingsLink("Khôi phục kích thước mặc định","") {scope.launch {store.save(prefs.copy(rowHeight=54,landscapeRowHeight=36,keyScale=100,verticalGap=6,options=prefs.options.copy(systemFontSize=true,fontSize=100)))}}}
+                            Group("") {SettingsLink("Khôi phục kích thước mặc định","") {scope.launch {store.save(prefs.copy(rowHeight=54,landscapeRowHeight=36,keyScale=100,verticalGap=6,bottomSpacingDp=0,options=prefs.options.copy(systemFontSize=true,fontSize=100)))}}}
                             FontOptions(prefs.options) { scope.launch { store.save(prefs.copy(options=it)) } }
                         } else if(screen==9) {
                             KeyOptions(prefs.options) { scope.launch { store.save(prefs.copy(options=it)) } }
@@ -311,17 +330,82 @@ class SettingsActivity : ComponentActivity() {
     val p=LocalPalette.current
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Group("XEM TRƯỚC") {Choices(listOf(false,true),horizontal,{if(it)"Xoay ngang" else "Dựng dọc"}) {horizontal=it}}
-        key(horizontal) {
-            AndroidView(factory={context ->
-                val config=android.content.res.Configuration(context.resources.configuration)
-                config.orientation=if(horizontal)android.content.res.Configuration.ORIENTATION_LANDSCAPE else android.content.res.Configuration.ORIENTATION_PORTRAIT
-                dev.luma.keyboard.ui.IosKeyboardView(context.createConfigurationContext(config)).apply {
-                    importantForAccessibility=android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                    setOnTouchListener {_,_->true}
-                }
-            },update={it.updateState(prefs,dev.luma.keyboard.engine.EditorPolicy(1),false,false)},modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.surface))
+        Column(Modifier.clip(RoundedCornerShape(12.dp)).background(p.surface)) {
+            KeyboardPreview(prefs, horizontal)
+            BottomSpacingPreview(prefs.bottomSpacingDp.toFloat())
         }
         Footnote("Thay đổi được áp dụng ngay. Dùng Gõ thử ở màn hình chính để thử cảm giác chạm.")
+    }
+}
+
+@Composable private fun KeyboardPreview(prefs: KeyboardPreferences, horizontal: Boolean) {
+    key(horizontal) {
+        AndroidView(factory = { context ->
+            val config = android.content.res.Configuration(context.resources.configuration)
+            config.orientation = if (horizontal) android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                else android.content.res.Configuration.ORIENTATION_PORTRAIT
+            dev.luma.keyboard.ui.IosKeyboardView(context.createConfigurationContext(config)).apply {
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                setOnTouchListener { _, _ -> true }
+            }
+        }, update = { it.updateState(prefs, dev.luma.keyboard.engine.EditorPolicy(1), false, false) },
+            modifier = Modifier.fillMaxWidth().clipToBounds())
+    }
+}
+
+@Composable private fun BottomSpacingPreview(spacing: Float) {
+    val p = LocalPalette.current
+    Spacer(Modifier.height(spacing.dp))
+    Box(Modifier.fillMaxWidth().height(20.dp).background(p.line), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 64.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(p.secondary))
+    }
+}
+
+@Composable private fun BottomSpacingDialog(
+    prefs: KeyboardPreferences,
+    onDismiss: () -> Unit,
+    onConfirm: (Int) -> Unit,
+) {
+    var spacing by rememberSaveable { mutableFloatStateOf(prefs.bottomSpacingDp.toFloat()) }
+    val p = LocalPalette.current
+    val horizontal = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+        android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val spacingLabel = "Khoảng cách dưới bàn phím"
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(16.dp)) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Label(spacingLabel, 18, true)
+                Label("Kéo tay nắm lên hoặc xuống để chỉnh khoảng cách.", 14, color = p.secondary)
+                Column(Modifier.clip(RoundedCornerShape(10.dp)).background(p.background)) {
+                    Box(Modifier.fillMaxWidth().height((MAX_BOTTOM_SPACING_DP - spacing + 48).dp)
+                        .pointerInput(Unit) {
+                            detectVerticalDragGestures { change, dragAmount ->
+                                change.consume()
+                                spacing = (spacing - dragAmount / density).coerceIn(0f, MAX_BOTTOM_SPACING_DP.toFloat())
+                            }
+                        }, contentAlignment = Alignment.BottomCenter) {
+                        Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(width = 40.dp, height = 5.dp).clip(RoundedCornerShape(3.dp)).background(p.accent))
+                        }
+                    }
+                    KeyboardPreview(prefs, horizontal)
+                    BottomSpacingPreview(spacing)
+                }
+                Stepper("Khoảng cách", spacing.roundToInt(), 0, MAX_BOTTOM_SPACING_DP, 4, "${spacing.roundToInt()} dp") {
+                    spacing = it.toFloat()
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                Box(Modifier.clickable(role = Role.Button, onClick = onDismiss).padding(12.dp)) {
+                    Label("Hủy", 16, color = p.accent)
+                }
+                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(p.accent)
+                    .clickable(role = Role.Button) { onConfirm(spacing.roundToInt()) }.padding(12.dp)) {
+                    Label("Xác nhận", 16, true, p.onAccent)
+                }
+            }
+        }
     }
 }
 
@@ -459,6 +543,7 @@ class SettingsActivity : ComponentActivity() {
         Toggle("Phím dấu phẩy",o.commaKey){change(o.copy(commaKey=it))};Separator()
         Toggle("Phím dấu chấm",o.periodKey){change(o.copy(periodKey=it))}
     }
+    if(o.emojiKey && o.commaKey) Footnote("Chạm phím dấu phẩy để gõ dấu phẩy. Giữ phím để mở bảng emoji.")
     if(o.compactRows) Footnote("Bố cục Hàng phím gọn luôn có dấu phẩy và dấu chấm ở hàng cuối trong ô văn bản thường.")
     Group("BỐ CỤC") {
         Toggle("Cho phép khóa chữ hoa",o.capsLock){change(o.copy(capsLock=it))};Separator()

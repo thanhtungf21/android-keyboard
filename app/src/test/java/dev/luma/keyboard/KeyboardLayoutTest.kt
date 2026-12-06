@@ -8,6 +8,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class KeyboardLayoutTest {
+    @Test fun emojiAndCommaShareTheBottomKeyOnlyWhenBothOptionsAreEnabled() {
+        for (mode in listOf(LayoutMode.LETTERS, LayoutMode.NUMBERS, LayoutMode.SYMBOLS)) {
+            for (compact in listOf(false, true)) {
+                for (comma in listOf(false, true)) {
+                    for (emoji in listOf(false, true)) {
+                        val prefs = KeyboardPreferences(options = TypingOptions(
+                            commaKey = comma, emojiKey = emoji, compactRows = compact
+                        ))
+                        val rows = KeyboardLayout.rows(mode, EditorPolicy(1), prefs = prefs)
+                        val bottom = rows.last()
+                        val merged = comma && emoji
+                        assertEquals(comma || compact, bottom.any { it.value == "," })
+                        assertEquals(emoji && !compact && !merged, bottom.any { it.value == "EMOJI" })
+                        assertEquals(if (merged) "EMOJI" else null, bottom.find { it.value == "," }?.longPressAction)
+                        assertEquals(if (compact && emoji && !merged) "EMOJI" else null, bottom.last().longPressAction)
+                        assertTrue(rows.dropLast(1).flatten().none { it.longPressAction == "EMOJI" })
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun compactRowsSizeBottomAndEdgeKeysAcrossTextPages() {
         val prefs = KeyboardPreferences(options = TypingOptions(compactRows = true, numberRow = true))
         for (mode in listOf(LayoutMode.LETTERS, LayoutMode.NUMBERS, LayoutMode.SYMBOLS)) {

@@ -31,7 +31,7 @@ class LumaInputMethodService : InputMethodService() {
     private var preferences=KeyboardPreferences()
     private var keyboard: IosKeyboardView? = null
     private var inkPanel: HandwritingPanel?=null
-    private var rootView: FrameLayout?=null
+    private var rootView: ImeInsetFrame?=null
     private var handwriting: HandwritingRecognizer?=null
     private var inkShowing=false
     private var inkReady=false
@@ -710,6 +710,7 @@ class LumaInputMethodService : InputMethodService() {
         inkPanel?.setBackgroundColor(Color.TRANSPARENT);clipPanel?.setBackgroundColor(Color.TRANSPARENT);voice?.view?.setBackgroundColor(Color.TRANSPARENT)
     }
     private fun applyUi() {
+        rootView?.bottomSpacingDp = preferences.bottomSpacingDp
         captureAllowed=translator==null && isInputViewShown && !session.policy.noLearning && preferences.options.clipboardEnabled
         if(translator!=null)translator?.updatePreferences(preferences)
         else keyboard?.updateState(if(session.policy.noLearning) preferences.copy(recentEmoji=emptyList()) else preferences,session.policy,session.shifted,session.capsLock)

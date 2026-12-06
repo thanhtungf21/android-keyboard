@@ -2,6 +2,23 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## TKeyboard 0.7.4
+
+- Bản release (versionCode 29) gồm tùy chọn khoảng cách dưới bàn phím và phím dấu phẩy kiêm emoji.
+- `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 178 test đạt, 1 bỏ qua, lint 0 lỗi và 15 cảnh báo. APK dùng chứng thư release đã đăng ký và đạt kiểm tra zipalign 16 KiB.
+- Trên máy ảo Android API 37, APK release cài đè từ 0.7.3 và giữ thiết lập Giao diện. Màn Gõ thử xác nhận gõ Telex, Dấu cách, Xóa, Nhập và mở Hàng phím gọn. Kéo, lưu và mở lại ở 32 dp nâng bàn phím 84 px. Kéo về 0 dp đưa bàn phím về vị trí ban đầu. Chưa thử trên điện thoại thật.
+
+## Khoảng cách dưới bàn phím
+
+- **Giao diện → Kích thước → Khoảng cách dưới bàn phím** mở bản xem trước để kéo tay nắm hoặc dùng nút −/+. **Xác nhận** lưu mức 0–32 dp qua DataStore, **Hủy** bỏ bản chỉnh. Mặc định là 0 dp. IME đặt khoảng đệm phía trên vùng điều hướng của Android và giảm khoảng đệm khi thiếu chiều cao.
+- Máy ảo Android API 37 xác nhận kéo lên/xuống, hủy, lưu qua mở lại và gõ Telex. Ở mức 32 dp, mép trên IME dời từ y=1571 lên y=1487 (84 px ở mật độ 420 dpi). Khôi phục mặc định đưa bàn phím về vị trí ban đầu. Chưa thử trên điện thoại thật, khi xoay ngang hoặc với thanh điều hướng ba nút.
+- `assembleDebug`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 178 test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. APK debug ở `outputs/TKeyboard-bottom-spacing-debug.apk`.
+
+## Phím dấu phẩy kiêm emoji
+
+- Bật **Phím dấu phẩy** và **Phím biểu tượng cảm xúc** để dùng một phím ở hàng cuối của trang chữ, số và ký hiệu. Chạm gõ dấu phẩy, giữ mở bảng emoji. Phím có biểu tượng emoji nhỏ và thao tác **Mở emoji** cho TalkBack. Trong **Hàng phím gọn**, thao tác mở emoji chuyển từ Nhập sang dấu phẩy khi bật cả hai tùy chọn.
+- `assembleDebug`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 177 test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. Ba test thiết bị đạt trên máy ảo Android API 37 với bản debug cài riêng, gồm chạm và giữ dấu phẩy trong bố cục thường và Hàng phím gọn, cùng kiểm tra gõ Telex. Chưa thử trên điện thoại thật. APK debug ở `outputs/TKeyboard-comma-emoji-debug.apk`.
+
 ## TKeyboard 0.7.3
 
 - Tên ngôn ngữ căn giữa phím cách trên các bố cục có phím này. Telex và VNI dùng **Tiếng Việt**, tiếng Anh dùng **English**. Đổi ngôn ngữ bằng phím địa cầu cập nhật nhãn theo bố cục đang dùng. Chế độ tìm emoji vẫn hiện nhãn tìm kiếm.

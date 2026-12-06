@@ -5,7 +5,7 @@ import dev.luma.keyboard.engine.InputLanguage
 import dev.luma.keyboard.settings.KeyboardPreferences
 
 enum class LayoutMode { LETTERS, NUMBERS, SYMBOLS, NUMBER_PAD, EMOJI }
-data class KeySpec(val value: String, val weight: Float = 1f, val label: String = value)
+data class KeySpec(val value: String, val weight: Float = 1f, val label: String = value, val longPressAction: String? = null)
 object KeyboardLayout {
     fun usesCompactRows(policy: EditorPolicy, prefs: KeyboardPreferences, emojiSearch: Boolean = false): Boolean =
         prefs.options.compactRows && !emojiSearch && !policy.password && !policy.numeric && !policy.email && !policy.url
@@ -15,17 +15,22 @@ object KeyboardLayout {
         val alphabet=(if(policy.email || policy.url || policy.password) InputLanguage.ENGLISH else language).letterRows
         val o=prefs.options
         val compact = usesCompactRows(policy, prefs, emojiSearch)
+        val mergeCommaAndEmoji = o.commaKey && o.emojiKey && !emojiSearch
+        val commaHold = if (mergeCommaAndEmoji) "EMOJI" else null
         val bottom = if(compact) listOf(
-            KeySpec("MODE", 1.5f, "123"),
-            KeySpec(","),
+            KeySpec("MODE", 1.5f, "123", longPressAction = if (o.emojiKey) "SETTINGS" else null),
+            KeySpec(",", longPressAction = commaHold),
             KeySpec("SPACE", 4.75f, "space"),
             KeySpec("."),
-            KeySpec("RETURN", 1.75f, policy.actionLabel)
+            KeySpec("RETURN", 1.75f, policy.actionLabel, longPressAction = if (o.emojiKey && !mergeCommaAndEmoji) "EMOJI" else null)
         ) else if(policy.password) listOf(KeySpec("MODE",1.5f,"123"),KeySpec("SPACE",6f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else buildList {
             add(KeySpec("MODE",1.25f,"123"))
-            if(o.emojiKey)add(KeySpec("EMOJI",1.25f,"Emoji"))
-            if(o.commaKey)add(KeySpec(",",.8f))
-            add(KeySpec("SPACE",5f+(if(o.emojiKey)0f else 1.25f)-(if(o.commaKey).8f else 0f)-(if(o.periodKey).8f else 0f),"space"))
+            val emojiWeight = if (o.emojiKey && !mergeCommaAndEmoji) 1.25f else 0f
+            val commaWeight = if (mergeCommaAndEmoji) 1.25f else if (o.commaKey) .8f else 0f
+            val periodWeight = if (o.periodKey) .8f else 0f
+            if (emojiWeight > 0f) add(KeySpec("EMOJI", emojiWeight, "Emoji"))
+            if (commaWeight > 0f) add(KeySpec(",", commaWeight, longPressAction = commaHold))
+            add(KeySpec("SPACE", 6.25f - emojiWeight - commaWeight - periodWeight, "space"))
             if(o.periodKey)add(KeySpec(".",.8f))
             add(KeySpec("RETURN",2.5f,policy.actionLabel))
         }

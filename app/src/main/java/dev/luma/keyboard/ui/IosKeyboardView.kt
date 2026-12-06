@@ -62,7 +62,7 @@ class IosKeyboardView(context: Context) : View(context) {
     private var renderConfiguration=resources.configuration.hashCode()
     private val glideStroke=ArrayList<StrokePoint>()
     private val keys = ArrayList<DrawKey>(64)
-    private data class DrawKey(val value: String, val label: String, val bounds: RectF, val special: Boolean = false) {
+    private data class DrawKey(val value: String, val label: String, val bounds: RectF, val special: Boolean = false, val longPressAction: String? = null) {
         val upperLabel=label.uppercase(Locale.ROOT)
     }
     private data class Press(var index: Int, val startX: Float, val startY: Float,
@@ -102,7 +102,6 @@ class IosKeyboardView(context: Context) : View(context) {
     private val ios26 get() = preferences.options.ios26Style
     private val compactRows get() = mode != LayoutMode.EMOJI && mode != LayoutMode.NUMBER_PAD &&
         KeyboardLayout.usesCompactRows(policy, preferences, searching)
-    private val compactEmojiShortcut get() = compactRows && preferences.options.emojiKey
     private val backgroundColor get() = if(ios26) (if(dark) Color.rgb(36,36,38) else Color.rgb(222,224,230)) else if(dark) Color.rgb(51,51,51) else Color.rgb(213,215,223)
     private val foregroundColor get() = if(dark) Color.WHITE else Color.rgb(18,18,20)
     private val specialColor get() = if(ios26) keyColor else if(dark) Color.rgb(79,79,79) else Color.rgb(232,234,240)
@@ -232,7 +231,7 @@ class IosKeyboardView(context: Context) : View(context) {
         referenceWidth=MeasureSpec.getSize(widthMeasureSpec)
         val rows = if(mode==LayoutMode.EMOJI)4 else KeyboardLayout.rows(mode,policy,preferences.language,preferences).size
         val count=rows+if(searching)1 else 0
-        val screenLimit=resources.configuration.screenHeightDp*dp*(if(landscape).72f else .62f)
+        val screenLimit=resources.keyboardHeightLimitPx
         val parentLimit=if(MeasureSpec.getMode(heightMeasureSpec)==MeasureSpec.UNSPECIFIED)screenLimit else min(MeasureSpec.getSize(heightMeasureSpec).toFloat(),screenLimit)
         val previous=rowHeight
         measuredRowLimit=((parentLimit-topHeight-footerHeight)/count/unit).coerceAtLeast(20f)
@@ -253,8 +252,8 @@ class IosKeyboardView(context: Context) : View(context) {
         boardWidth = if(sideTools)width-2*sideWidth else if(landscape && resources.configuration.smallestScreenWidthDp<600)width.toFloat()else min(width.toFloat(), 620f*dp)
         if(preferences.oneHand != OneHand.OFF && resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) boardWidth *= .82f
         boardLeft = when(if(landscape) OneHand.OFF else preferences.oneHand) { OneHand.LEFT -> 0f; OneHand.RIGHT -> width-boardWidth; else -> (width-boardWidth)/2 }
-        fun add(value: String, label: String, x: Float, y: Float, w: Float, h: Float, special: Boolean = false) {
-            keys.add(DrawKey(value,label,RectF(x,y,x+w,y+h),special))
+        fun add(value: String, label: String, x: Float, y: Float, w: Float, h: Float, special: Boolean = false, longPressAction: String? = null) {
+            keys.add(DrawKey(value,label,RectF(x,y,x+w,y+h),special,longPressAction))
         }
         if(mode == LayoutMode.EMOJI) {
             add("SEARCH","Tìm emoji",boardLeft,0f,boardWidth,48f*dp,true)
@@ -311,7 +310,7 @@ class IosKeyboardView(context: Context) : View(context) {
                     searching -> "tìm emoji"
                     else -> preferences.language.spaceLabel
                 }
-                if(spec.value!="EMPTY") add(spec.value,label,left,offset+row*rowHeight,keyWidth,rowHeight,spec.value in setOf("SHIFT","DELETE","RETURN","MODE","SYMBOLS","EMOJI","LANG","VOICE","CLOSE_TRANSLATION"))
+                if(spec.value!="EMPTY") add(spec.value,label,left,offset+row*rowHeight,keyWidth,rowHeight,spec.value in setOf("SHIFT","DELETE","RETURN","MODE","SYMBOLS","EMOJI","LANG","VOICE","CLOSE_TRANSLATION"),spec.longPressAction)
                 left+=keyWidth
             }
         }
@@ -477,7 +476,7 @@ class IosKeyboardView(context: Context) : View(context) {
             text(canvas, label, rect.centerX(), rect.centerY(), 14f, ink, rect.width() - 8 * unit, rect.height() * .75f)
         }
         else text(canvas,label,key.bounds.centerX(),key.bounds.centerY(),when { emoji->29f; key.value=="TOOLS"->26f; key.value.startsWith("CANDIDATE:")->18f; key.value.length==1->if(sideWidth>0)20f else 22.5f; else->15f },labelColor,key.bounds.width()-6*dp,key.bounds.height()*.72f)
-        if(key.value=="RETURN" && compactEmojiShortcut) {
+        if(key.longPressAction=="EMOJI") {
             val x=rect.right-8*unit
             val y=rect.top+8*unit
             canvas.save()
@@ -619,16 +618,16 @@ class IosKeyboardView(context: Context) : View(context) {
         val job=object: Runnable { override fun run() {
             if(presses[id]!==p) return
             val value=p.selectedValue
+            val shortcut=keys.getOrNull(p.index)?.takeIf { it.value==value }?.longPressAction
             when(value) {
                 "DELETE" -> { activate("DELETE");p.handled=true;handler.postDelayed(this,55) }
                 "SPACE" -> { if(!searching) startTrackpad(p) }
                 "LANG" -> { onKey("PICKER");p.handled=true }
                 "EMOJI" -> { onKey("SETTINGS");p.handled=true }
-                "RETURN", "MODE" -> if(compactEmojiShortcut) {
+                else -> if(shortcut!=null) {
                     p.handled=true
-                    activateCompactShortcut(value)
-                }
-                else -> if(!policy.password && !searching) { p.alternatives=(if(preferences.options.longPressSymbols)listOfNotNull(KeyboardLayout.symbolFor(value))else emptyList())+KeyboardLayout.alternativeCharacters(value) }
+                    activateShortcut(shortcut)
+                } else if(!policy.password && !searching) { p.alternatives=(if(preferences.options.longPressSymbols)listOfNotNull(KeyboardLayout.symbolFor(value))else emptyList())+KeyboardLayout.alternativeCharacters(value) }
             }
             invalidate()
         } }
@@ -639,8 +638,8 @@ class IosKeyboardView(context: Context) : View(context) {
         onKey("CURSOR_START");p.cursor=true;p.handled=true;p.motion=TrackpadMotion();p.vertical=TrackpadMotion(26f,2f);p.lastX=p.x;p.lastY=p.y;p.lastTime=android.os.SystemClock.uptimeMillis();onFeedback();announceForAccessibility("Điều khiển con trỏ")
     }
     private var typedInSymbols=false
-    private fun activateCompactShortcut(value: String) {
-        if (value == "RETURN") activate("EMOJI") else onKey("SETTINGS")
+    private fun activateShortcut(action: String) {
+        if (action == "EMOJI") activate(action) else onKey(action)
     }
 
     private fun activate(value: String) {
@@ -704,11 +703,11 @@ class IosKeyboardView(context: Context) : View(context) {
                 val location=IntArray(2);getLocationOnScreen(location)
                 setBoundsInScreen(Rect((location[0]+key.bounds.left).toInt(),(location[1]+key.bounds.top).toInt(),(location[0]+key.bounds.right).toInt(),(location[1]+key.bounds.bottom).toInt()))
                 addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
-                if(compactEmojiShortcut && (key.value=="RETURN" || key.value=="MODE")) {
+                key.longPressAction?.let { shortcut ->
                     isLongClickable=true
                     addAction(AccessibilityNodeInfo.AccessibilityAction(
                         AccessibilityNodeInfo.ACTION_LONG_CLICK,
-                        if(key.value=="RETURN") "Mở emoji" else "Mở Cài đặt"
+                        if(shortcut=="EMOJI") "Mở emoji" else "Mở Cài đặt"
                     ))
                 }
                 addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS)
@@ -720,8 +719,8 @@ class IosKeyboardView(context: Context) : View(context) {
             val key=keys.getOrNull(virtualViewId) ?: return false
             when(action) {
                 AccessibilityNodeInfo.ACTION_CLICK -> { activate(key.value);onFeedback();return true }
-                AccessibilityNodeInfo.ACTION_LONG_CLICK -> if(compactEmojiShortcut && (key.value=="RETURN" || key.value=="MODE")) {
-                    activateCompactShortcut(key.value);onFeedback();return true
+                AccessibilityNodeInfo.ACTION_LONG_CLICK -> key.longPressAction?.let { shortcut ->
+                    activateShortcut(shortcut);onFeedback();return true
                 }
                 AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> { hovered=virtualViewId;sendVirtualEvent(virtualViewId,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);invalidate();return true }
                 AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> { hovered=-1;sendVirtualEvent(virtualViewId,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED);invalidate();return true }

@@ -4,9 +4,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.Insets
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import dev.luma.keyboard.engine.EditorPolicy
 import dev.luma.keyboard.engine.InputLanguage
 import dev.luma.keyboard.settings.KeyboardPreferences
@@ -14,6 +16,7 @@ import dev.luma.keyboard.settings.KeyboardTheme
 import dev.luma.keyboard.settings.OneHand
 import dev.luma.keyboard.settings.TypingOptions
 import dev.luma.keyboard.ui.IosKeyboardView
+import dev.luma.keyboard.ui.ImeInsetFrame
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +32,36 @@ import java.time.Duration
 @Config(sdk=[35],qualifiers="w393dp-h873dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class KeyboardViewTest {
+    @Test fun bottomSpacingAddsToSystemInsetWithoutResizingKeys() {
+        val context = RuntimeEnvironment.getApplication()
+        val frame = ImeInsetFrame(context)
+        val keyboard = create()
+        frame.addView(keyboard, android.widget.FrameLayout.LayoutParams(-1, -2))
+        frame.onApplyWindowInsets(WindowInsets.Builder()
+            .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, 24))
+            .setInsets(WindowInsets.Type.captionBar(), Insets.of(0, 0, 0, 48))
+            .build())
+        fun measureFrame(height: Int) {
+            frame.measure(View.MeasureSpec.makeMeasureSpec(786, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST))
+            frame.layout(0, 0, frame.measuredWidth, frame.measuredHeight)
+        }
+
+        measureFrame(1200)
+        val originalHeight = frame.measuredHeight
+        val keysHeight = keyboard.height
+        assertEquals(48, originalHeight - keysHeight)
+        frame.bottomSpacingDp = 32
+        measureFrame(1200)
+        assertEquals(originalHeight + 64, frame.measuredHeight)
+        assertEquals(keysHeight, keyboard.height)
+        assertEquals(0, keyboard.top)
+
+        measureFrame(originalHeight + 10)
+        assertEquals(originalHeight + 10, frame.measuredHeight)
+        assertEquals(keysHeight, keyboard.height)
+    }
+
     private fun create(width: Int=786, options: TypingOptions=TypingOptions()): IosKeyboardView {
         val c: Context=RuntimeEnvironment.getApplication()
         return IosKeyboardView(c).apply {
@@ -146,6 +179,35 @@ class KeyboardViewTest {
         event(view, MotionEvent.ACTION_UP, x, y)
         assertEquals(listOf("RETURN", "SETTINGS", "RETURN", "FINISH"), actions)
         center(view, "Tìm emoji")
+    }
+    @Test fun sharedCommaTapsNormallyAndOpensEmojiOnHoldOrAccessibleLongClick() {
+        for (compact in listOf(false, true)) {
+            val view = create(options = TypingOptions(
+                commaKey = true, emojiKey = true, compactRows = compact, longPressSymbols = false
+            ))
+            val actions = mutableListOf<String>()
+            view.onKey = { actions.add(it) }
+            val (x, y) = center(view, ",")
+            event(view, MotionEvent.ACTION_DOWN, x, y)
+            event(view, MotionEvent.ACTION_UP, x, y)
+            assertEquals(listOf(","), actions)
+            event(view, MotionEvent.ACTION_DOWN, x, y)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+            center(view, "Tìm emoji")
+            event(view, MotionEvent.ACTION_UP, x, y)
+            assertEquals(listOf(",", "FINISH"), actions)
+
+            view.resetTouchState()
+            val provider = view.accessibilityNodeProvider
+            val commaId = (0..100).first { provider.createAccessibilityNodeInfo(it)?.text?.toString() == "," }
+            val comma = checkNotNull(provider.createAccessibilityNodeInfo(commaId))
+            val longClick = android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK
+            assertTrue(comma.isLongClickable)
+            assertEquals("Mở emoji", comma.actionList.single { it.id == longClick }.label.toString())
+            assertTrue(provider.performAction(commaId, longClick, null))
+            center(view, "Tìm emoji")
+            assertEquals(listOf(",", "FINISH", "FINISH"), actions)
+        }
     }
     @Test fun slidingOnSpaceEntersTrackpadImmediatelyAndEndsOnRelease() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}

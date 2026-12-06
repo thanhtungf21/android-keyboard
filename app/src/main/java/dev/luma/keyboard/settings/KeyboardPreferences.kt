@@ -14,6 +14,9 @@ private val Context.keyboardStore by preferencesDataStore(name = "keyboard_setti
 enum class KeyboardTheme { SYSTEM, LIGHT, DARK }
 enum class OneHand { OFF, LEFT, RIGHT }
 
+internal const val MAX_BOTTOM_SPACING_DP = 32
+private val bottomSpacingKey = intPreferencesKey("bottomSpacingDp")
+
 data class KeyboardPreferences(
     val language: InputLanguage = InputLanguage.TELEX,
     val enabledLanguages: List<InputLanguage> = EnabledLanguages.defaults,
@@ -32,7 +35,8 @@ data class KeyboardPreferences(
     val recentEmoji: List<String> = emptyList(),
     val glide: Boolean = true,
     val handwritingTag: String = "zh-Hans",
-    val options: TypingOptions=TypingOptions()
+    val options: TypingOptions=TypingOptions(),
+    val bottomSpacingDp: Int = 0,
 )
 
 class SettingsStore(context: Context) {
@@ -57,7 +61,8 @@ class SettingsStore(context: Context) {
             recentEmoji = p[stringPreferencesKey("recent")]?.split('|')?.filter { it.isNotBlank() }?.take(32) ?: emptyList(),
             glide=p[booleanPreferencesKey("glide")] ?: true,
             handwritingTag=p[stringPreferencesKey("handwritingTag")] ?: "zh-Hans",
-            options=OptionsCodec.decode(p[stringPreferencesKey("options")])
+            options=OptionsCodec.decode(p[stringPreferencesKey("options")]),
+            bottomSpacingDp = (p[bottomSpacingKey] ?: 0).coerceIn(0, MAX_BOTTOM_SPACING_DP),
         )
     }
     suspend fun save(p: KeyboardPreferences) { store.edit {
@@ -78,7 +83,11 @@ class SettingsStore(context: Context) {
         it[booleanPreferencesKey("glide")]=p.glide
         it[stringPreferencesKey("handwritingTag")]=p.handwritingTag
         it[stringPreferencesKey("options")]=OptionsCodec.encode(p.options)
+        it[bottomSpacingKey] = p.bottomSpacingDp.coerceIn(0, MAX_BOTTOM_SPACING_DP)
     } }
+    suspend fun setBottomSpacing(dp: Int) {
+        store.edit { it[bottomSpacingKey] = dp.coerceIn(0, MAX_BOTTOM_SPACING_DP) }
+    }
     suspend fun setLanguage(language: InputLanguage) { store.edit {
         val key=stringPreferencesKey("enabledLanguages")
         val enabled=EnabledLanguages.normalize(it[key]?.split('|')?.mapNotNull { name -> InputLanguage.entries.find { l -> l.name==name } } ?: EnabledLanguages.defaults)
