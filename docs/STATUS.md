@@ -2,6 +2,24 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Chuẩn bị release 0.7.8
+
+- Build release, unit test và lint đạt với JBR 21: 191 test đạt, 1 bỏ qua. APK đã ký khớp chứng thư đăng ký và kiểm tra căn chỉnh 16 KiB đạt.
+- Máy ảo cài đè bản 0.7.7 lên 0.7.8 thành công, giữ thời điểm cài ban đầu và IME đang chọn. Chưa kiểm tra lại thao tác gõ trên APK release hoặc trên điện thoại thật. Chưa xác nhận phát hành GitHub.
+
+## default TKeyboard sound
+
+- **Cài đặt → Phản hồi bàn phím → Âm thanh** có bộ **default TKeyboard sound** đã duyệt với mẫu tổng hợp riêng cho phím thường, Dấu cách và Xóa. Có nút nghe thử cho cả ba. Giữ Xóa phát âm theo nhịp lặp hiện có.
+- Dùng bộ âm mới khi chưa có kiểu âm lưu. Các lựa chọn **Tiếng nhẹ** và **Tiếng trầm** đã lưu vẫn được đọc từ DataStore. Công tắc âm thanh mặc định tắt.
+- Build debug và APK kiểm thử đạt với JBR 21, đích Java 17. Có 191 unit test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. Máy ảo Android API 37 xác nhận chọn và lưu kiểu âm sau khi mở lại, ba mục nghe thử, phát âm và thao tác phím thường, Dấu cách, chạm và giữ Xóa trong Gõ thử. Sáu ca kiểm thử IME đều đạt. APK thử ở `outputs/TKeyboard-0.7.8-default-sound-debug.apk`. Chưa nghe thử trên điện thoại thật.
+
+## Lịch sử cập nhật
+
+- Bản đang phát triển 0.7.8 (versionCode 33) có **Cài đặt → Lịch sử cập nhật**. Ghi chú từ 0.7.0 đến bản đang cài được đóng gói cùng APK và sắp từ mới đến cũ.
+- Sau khi cài đè, thẻ **Có gì mới** trong Cài đặt mở thẳng lịch sử. DataStore lưu mã phiên bản đã xem để ẩn thẻ sau khi mở. Lần cài mới ghi nhận phiên bản ban đầu khi mở Cài đặt và vẫn cho phép xem lịch sử.
+- `assembleDebug` và `assembleDebugAndroidTest` đạt với JBR 21, đích Java 17. Năm unit test của Lịch sử cập nhật đạt. `lintDebug` có 0 lỗi và 50 cảnh báo. Build dùng cache trong workspace và cấu hình Gradle cục bộ cho các lớp Java `BuildConfig` sinh tự động do giới hạn quyền của môi trường. Bộ unit test đầy đủ chưa đạt vì Robolectric không đọc được các JAR Android trong cache Maven.
+- Máy ảo Android API 37 cài đè 0.7.6 debug lên 0.7.8 debug và giữ thời điểm cài ban đầu. Đã kiểm tra thẻ sau cập nhật, lịch sử đến 0.7.0, ẩn thẻ khi quay lại và mở lại ứng dụng, và mở lịch sử từ mục cố định trong Cài đặt. Cả 6 ca kiểm thử IME đạt. APK thử ở `outputs/TKeyboard-0.7.8-update-history-debug.apk`. Chưa thử trên điện thoại thật hoặc build release.
+
 ## TKeyboard 0.7.7
 
 - Release `v0.7.7` (versionCode 32) phát hành hai kiểu âm phản hồi bàn phím. `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 186 unit test đạt, 1 bỏ qua, lint 0 lỗi và 15 cảnh báo. APK dùng chứng thư release đã đăng ký và đạt kiểm tra zipalign 16 KiB.

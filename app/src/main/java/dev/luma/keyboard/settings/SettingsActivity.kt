@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -63,6 +64,7 @@ import dev.luma.keyboard.engine.HandwritingLanguage
 import dev.luma.keyboard.R
 import dev.luma.keyboard.BuildConfig
 import dev.luma.keyboard.audio.KeyboardSounds
+import dev.luma.keyboard.audio.KeySound
 import dev.luma.keyboard.clipboard.ClipboardHistory
 import dev.luma.keyboard.voice.VoiceModels
 import dev.luma.keyboard.ui.IosKeyboardView
@@ -89,6 +91,8 @@ private val DarkPalette = Palette(
 )
 private val LocalPalette = staticCompositionLocalOf { LightPalette }
 private val LumaFont=FontFamily(Font(R.font.inter_keyboard,FontWeight.Normal))
+private const val UPDATE_HISTORY_SCREEN = 15
+
 class SettingsActivity : ComponentActivity() {
     private var enabled by mutableStateOf(false)
     private var selected by mutableStateOf(false)
@@ -97,9 +101,13 @@ class SettingsActivity : ComponentActivity() {
         val store=SettingsStore(this)
         val learningStore=LearningStore(this)
         val translation=dev.luma.keyboard.translation.TranslationSettings(this)
+        val packageInfo = packageManager.getPackageInfo(packageName, 0)
+        val wasUpdated = packageInfo.lastUpdateTime > packageInfo.firstInstallTime
         setContent {
             val prefs by store.preferences.collectAsState(initial=KeyboardPreferences())
             val learning by learningStore.state.collectAsState(initial=LearningState())
+            val seenVersion by store.updateHistorySeenVersion.collectAsState<Int, Int?>(initial = null)
+            val update = unreadRelease(BuildConfig.VERSION_CODE, seenVersion, wasUpdated)
             val scope=rememberCoroutineScope()
             val dark=when(prefs.theme) { KeyboardTheme.DARK->true;KeyboardTheme.LIGHT->false;else->isSystemInDarkTheme() }
             val palette = if (dark) DarkPalette else LightPalette
@@ -109,11 +117,20 @@ class SettingsActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle=style,navigationBarStyle=style)
             }
             var screen by rememberSaveable { mutableIntStateOf(0) }
+            LaunchedEffect(seenVersion) {
+                if (!wasUpdated && seenVersion == 0) {
+                    store.markUpdateHistorySeen(BuildConfig.VERSION_CODE)
+                }
+            }
+            val openHistory: () -> Unit = {
+                screen = UPDATE_HISTORY_SCREEN
+                scope.launch { store.markUpdateHistorySeen(BuildConfig.VERSION_CODE) }
+            }
             val scrollStates=remember { mutableMapOf<Int,ScrollState>() }
             BackHandler(enabled=screen!=0) { screen=0 }
             CompositionLocalProvider(LocalPalette provides palette) {
                 Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
-                    val title=when(screen) { 1->"Gõ thử";2->"Ngôn ngữ";3->"Giao diện";4->"Phản hồi bàn phím";5->"Quyền riêng tư";6->"Bàn phím một tay";7->"Nguồn và giấy phép";8->"Viết tay";9->"Lựa chọn ưu tiên";10->"Chỉnh sửa và đề xuất";11->"Từ điển cá nhân";12->"Bảng nhớ tạm";13->"Nhập bằng giọng nói";14->"Dịch";else->appName }
+                    val title=when(screen) { 1->"Gõ thử";2->"Ngôn ngữ";3->"Giao diện";4->"Phản hồi bàn phím";5->"Quyền riêng tư";6->"Bàn phím một tay";7->"Nguồn và giấy phép";8->"Viết tay";9->"Lựa chọn ưu tiên";10->"Chỉnh sửa và đề xuất";11->"Từ điển cá nhân";12->"Bảng nhớ tạm";13->"Nhập bằng giọng nói";14->"Dịch";UPDATE_HISTORY_SCREEN->"Lịch sử cập nhật";else->appName }
                     Box(Modifier.fillMaxWidth().heightIn(min=54.dp).padding(horizontal=8.dp)) {
                         Row(
                             Modifier.align(Alignment.Center).padding(horizontal = 72.dp, vertical = 12.dp),
@@ -136,6 +153,9 @@ class SettingsActivity : ComponentActivity() {
                     Column(Modifier.weight(1f).verticalScroll(scrollStates.getOrPut(screen){ScrollState(0)}).padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
                         Spacer(Modifier.height(0.dp))
                         if(screen==0) {
+                            if (update != null) {
+                                UpdateNotice(update, openHistory)
+                            }
                             if(!selected) Group("THIẾT LẬP") {
                                 SettingsLink("Bật bàn phím",if(enabled) "Đã bật" else "") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
                                 Separator()
@@ -183,8 +203,12 @@ class SettingsActivity : ComponentActivity() {
                             }
                             Group("") {
                                 SettingsLink("Quyền riêng tư","") { screen=5 }
+                                Separator()
+                                SettingsLink("Lịch sử cập nhật", BuildConfig.VERSION_NAME, openHistory)
                             }
                             Footnote("Giữ dấu cách để di chuyển con trỏ. Chạm Shift hai lần để khóa chữ hoa. Vuốt để gõ hỗ trợ Việt, Anh, Nga, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha và Ý.\n\n$appName ${BuildConfig.VERSION_NAME} · ${if(BuildConfig.DEBUG) "Bản phát triển" else "Bản release"}. Giọng nói xử lý ngoại tuyến; tiếng Việt có sẵn trong app. Độ chính xác gợi ý, tự sửa, vuốt và nhận giọng nói cần tiếp tục cải thiện.")
+                        } else if (screen == UPDATE_HISTORY_SCREEN) {
+                            UpdateHistoryScreen()
                         } else if(screen==2) {
                             Group("ĐANG SỬ DỤNG") {
                                 Choices(prefs.enabledLanguages,prefs.language,{ it.label }) { scope.launch { store.setLanguage(it) } }
@@ -307,8 +331,12 @@ class SettingsActivity : ComponentActivity() {
                                     }
                                     Separator()
                                     SettingsLink("Nghe thử phím thường", "") { keyboardSounds.play(style, volume) }
+                                    if (style == KeySoundStyle.TKEYBOARD) {
+                                        Separator()
+                                        SettingsLink("Nghe thử Dấu cách", "") { keyboardSounds.play(style, volume, KeySound.SPACE) }
+                                    }
                                     Separator()
-                                    SettingsLink("Nghe thử phím Xóa", "") { keyboardSounds.play(style, volume, delete = true) }
+                                    SettingsLink("Nghe thử phím Xóa", "") { keyboardSounds.play(style, volume, KeySound.DELETE) }
                                 }
                             }
                             if(prefs.haptics) Group("") { Stepper("Cường độ rung",prefs.hapticStrength,5,100,5,"${prefs.hapticStrength}%") { sampleVibration(it);scope.launch { store.updateFeedback(strength = it) } } }
@@ -362,6 +390,46 @@ class SettingsActivity : ComponentActivity() {
     }
 }
 
+@Composable
+private fun UpdateNotice(release: KeyboardRelease, open: () -> Unit) {
+    val palette = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp))
+            .background(palette.accent.copy(alpha = 0.12f))
+            .clickable(role = Role.Button, onClick = open)
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Label("Có gì mới trong ${release.versionName}?", bold = true, color = palette.accent)
+            Label(release.changes.first(), 14)
+        }
+        Chevron(true, palette.accent)
+    }
+}
+
+@Composable
+private fun UpdateHistoryScreen() {
+    val history = remember { updateHistory(BuildConfig.VERSION_CODE) }
+    for (release in history) {
+        Group("") {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Label(
+                    "Phiên bản ${release.versionName}",
+                    bold = true,
+                    modifier = Modifier.semantics { heading() },
+                )
+                for (change in release.changes) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Label("•", 14)
+                        Label(change, 14)
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable private fun KeyboardSizePreview(prefs: KeyboardPreferences) {
     var horizontal by remember {mutableStateOf(false)}
     val p=LocalPalette.current

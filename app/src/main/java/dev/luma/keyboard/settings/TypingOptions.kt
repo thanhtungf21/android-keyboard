@@ -7,6 +7,7 @@ enum class KeyboardLayoutStyle(val label: String) {
 }
 
 enum class KeySoundStyle(val label: String) {
+    TKEYBOARD("default TKeyboard sound"),
     LIGHT("Tiếng nhẹ"),
     DEEP("Tiếng trầm")
 }
@@ -57,7 +58,7 @@ data class TypingOptions(
     val recentEmojiStrip: Boolean=false,
     val layoutStyle: KeyboardLayoutStyle=KeyboardLayoutStyle.IOS,
     val translationEnabled: Boolean=false,
-    val keySoundStyle: KeySoundStyle = KeySoundStyle.LIGHT,
+    val keySoundStyle: KeySoundStyle = KeySoundStyle.TKEYBOARD,
 ) {
     val roundedIos get() = layoutStyle == KeyboardLayoutStyle.IOS && ios26Style
     val usesGlass get() = layoutStyle == KeyboardLayoutStyle.IOS && glassBackground

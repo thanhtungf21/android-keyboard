@@ -6,6 +6,10 @@
 - Giữ ghi công nguồn Luma và các thành phần bên thứ ba. Các ghi chép bên dưới lưu lại bối cảnh kỹ thuật của nền tảng kế thừa.
 - Từ 0.7.0, tên dự án và nhãn ứng dụng là `tungnt-keyboard`. Android nhận diện bằng applicationId `dev.tungnt.keyboard`, với khóa release riêng. Bản Luma `dev.luma.keyboard` có thể cài song song và giữ dữ liệu riêng. Namespace Kotlin/JNI mang tên Luma để duy trì tên lớp và liên kết native. Các lần cập nhật tungnt-keyboard giữ applicationId và chứng thư của chính nó.
 
+## Lịch sử cập nhật
+
+- Ghi chú phiên bản đi cùng APK để đọc ngoại tuyến. Thẻ **Có gì mới** hiển thị trong Cài đặt. DataStore ghi nhớ mã phiên bản đã xem. Với bản cài có trước tính năng, lần đầu dùng thời điểm cài và cập nhật do Android cung cấp để nhận biết cài đè.
+
 ## 2026-12-05
 - Tên làm việc: Luma Keyboard, package `dev.luma.keyboard`; có thể đổi trước phát hành.
 - Native Kotlin; IME dùng Custom View để kiểm soát hitbox và không tái tạo Compose theo từng lần chạm.

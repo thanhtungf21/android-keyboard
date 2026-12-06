@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import dev.luma.keyboard.emoji.EmojiRepository
 import dev.luma.keyboard.audio.KeyboardSounds
+import dev.luma.keyboard.audio.KeySound
 import dev.luma.keyboard.engine.*
 import dev.luma.keyboard.settings.*
 import dev.luma.keyboard.ui.IosKeyboardView
@@ -749,7 +750,14 @@ class LumaInputMethodService : InputMethodService() {
     private var tick: VibrationEffect?=null
     private var tickStrength=-1
     private fun feedback(key: String, repeat: Boolean) {
-        if (preferences.sound) keyboardSounds.play(preferences.options.keySoundStyle, preferences.options.soundVolume, delete = key == "DELETE")
+        if (preferences.sound) {
+            val sound = when (key) {
+                "SPACE" -> KeySound.SPACE
+                "DELETE" -> KeySound.DELETE
+                else -> KeySound.PRESS
+            }
+            keyboardSounds.play(preferences.options.keySoundStyle, preferences.options.soundVolume, sound)
+        }
         if(preferences.haptics && !repeat) {
             val device=vibrator ?: return
             if(tick==null || tickStrength!=preferences.hapticStrength) {

@@ -10,7 +10,7 @@ Dùng JDK 17, Android SDK 35, Build Tools 36.0.0, NDK 27.0.12077973 và CMake 3.
 .\gradlew.bat :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
 ```
 
-Gradle tạo APK chưa ký tại `app/build/outputs/apk/release/app-release-unsigned.apk`. Khi phát hành bản kế tiếp, tăng `versionCode` và cập nhật `versionName` trong `app/build.gradle.kts`.
+Gradle tạo APK chưa ký tại `app/build/outputs/apk/release/app-release-unsigned.apk`. Khi chuẩn bị bản kế tiếp, tăng `versionCode` và cập nhật `versionName` trong `app/build.gradle.kts`. Thêm ghi chú cùng mã và tên phiên bản vào đầu danh sách trong `app/src/main/java/dev/luma/keyboard/settings/UpdateHistory.kt` để Cài đặt hiển thị nội dung Có gì mới.
 
 ## Ký APK release trên Windows
 

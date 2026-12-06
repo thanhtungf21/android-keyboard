@@ -1,0 +1,59 @@
+package dev.luma.keyboard.settings
+
+internal data class KeyboardRelease(
+    val versionCode: Int,
+    val versionName: String,
+    val changes: List<String>,
+)
+
+// Add release notes in descending versionCode order when preparing a new build.
+private val releases = listOf(
+    KeyboardRelease(33, "0.7.8", listOf(
+        "Xem tính năng mới và các bản sửa lỗi trong Cài đặt › Lịch sử cập nhật.",
+        "Sau khi cập nhật, thẻ Có gì mới xuất hiện khi bạn mở Cài đặt.",
+    )),
+    KeyboardRelease(32, "0.7.7", listOf(
+        "Chọn Tiếng nhẹ hoặc Tiếng trầm cho phím thường và phím Xóa trong Phản hồi bàn phím › Âm thanh.",
+        "Nghe thử từng loại phím và chỉnh âm lượng ngay trong Cài đặt.",
+    )),
+    KeyboardRelease(31, "0.7.6", listOf(
+        "Sửa cách đổi dấu mũ, dấu móc và dấu thanh trong từ đang gõ bằng Telex và VNI.",
+        "Thêm tùy chọn Khôi phục phím khi âm tiết sai trong Lựa chọn ưu tiên › Tiếng Việt.",
+    )),
+    KeyboardRelease(30, "0.7.5", listOf(
+        "Chọn bố cục Laban Key, iOS hoặc Gboard style trong Giao diện.",
+        "Kéo chỉnh vị trí bàn phím trong mục Khoảng cách dưới bàn phím. Nút quả cầu giữ nguyên ở đáy.",
+        "Chữ nổi khi gõ hiển thị phía trên phím.",
+    )),
+    KeyboardRelease(29, "0.7.4", listOf(
+        "Thêm thanh chỉnh khoảng cách dưới bàn phím và bản xem trước trong Giao diện.",
+        "Khi bật cả phím dấu phẩy và emoji, chạm để gõ dấu phẩy và giữ để mở bảng emoji.",
+    )),
+    KeyboardRelease(28, "0.7.3", listOf(
+        "Tên ngôn ngữ đang dùng hiển thị giữa phím cách và cập nhật khi chuyển bằng phím quả cầu.",
+    )),
+    KeyboardRelease(27, "0.7.2", listOf(
+        "Đổi tên ứng dụng thành TKeyboard và cập nhật biểu tượng chữ T.",
+        "Cài đặt dùng bảng màu vàng kem ở chế độ sáng và hổ phách ở chế độ tối.",
+    )),
+    KeyboardRelease(26, "0.7.1", listOf(
+        "Đưa Giao diện lên đầu nhóm Tùy chỉnh và sắp xếp lại các mục.",
+        "Chữ nổi khi gõ có viền và tự đổi vị trí khi thiếu chỗ.",
+    )),
+    KeyboardRelease(25, "0.7.0", listOf(
+        "Bản tungnt-keyboard đầu tiên có thể cài song song với Luma.",
+    )),
+)
+
+internal fun updateHistory(installedVersion: Int): List<KeyboardRelease> =
+    releases.filter { it.versionCode <= installedVersion }
+
+internal fun unreadRelease(
+    installedVersion: Int,
+    seenVersion: Int?,
+    wasUpdated: Boolean,
+): KeyboardRelease? {
+    val previousVersion = seenVersion ?: return null
+    val hasUpdate = if (previousVersion == 0) wasUpdated else previousVersion < installedVersion
+    return releases.firstOrNull { hasUpdate && it.versionCode == installedVersion }
+}

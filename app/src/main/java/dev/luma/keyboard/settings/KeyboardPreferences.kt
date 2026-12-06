@@ -1,6 +1,7 @@
 package dev.luma.keyboard.settings
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import dev.luma.keyboard.engine.InputLanguage
@@ -17,6 +18,7 @@ enum class OneHand { OFF, LEFT, RIGHT }
 internal const val MAX_BOTTOM_SPACING_DP = 32
 private val bottomSpacingKey = intPreferencesKey("bottomSpacingDp")
 private val typingOptionsKey = stringPreferencesKey("options")
+private val updateHistorySeenKey = intPreferencesKey("updateHistorySeenVersion")
 
 data class KeyboardPreferences(
     val language: InputLanguage = InputLanguage.TELEX,
@@ -42,6 +44,22 @@ data class KeyboardPreferences(
 
 class SettingsStore(context: Context) {
     private val store = context.applicationContext.keyboardStore
+    internal val updateHistorySeenVersion = store.data
+        .catch { if (it !is IOException) throw it }
+        .map { it[updateHistorySeenKey] ?: 0 }
+
+    internal suspend fun markUpdateHistorySeen(versionCode: Int) {
+        try {
+            store.edit { prefs ->
+                if ((prefs[updateHistorySeenKey] ?: 0) < versionCode) {
+                    prefs[updateHistorySeenKey] = versionCode
+                }
+            }
+        } catch (error: IOException) {
+            Log.w("SettingsStore", "Could not save update history version", error)
+        }
+    }
+
     val preferences = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }.map { p ->
         val enabled=EnabledLanguages.normalize(p[stringPreferencesKey("enabledLanguages")]?.split('|')?.mapNotNull { name -> InputLanguage.entries.find { it.name==name } } ?: EnabledLanguages.defaults)
         KeyboardPreferences(

@@ -5,6 +5,10 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 
 ## Phát triển tiếp từ Luma
 
+- [x] Tích hợp bộ âm đã duyệt **default TKeyboard sound** cho phím thường, Dấu cách và Xóa. Build, unit test, lint và Gõ thử trên máy ảo Android API 37 đạt. Chưa nghe thử trên điện thoại thật.
+
+- [x] Thêm Lịch sử cập nhật và thẻ Có gì mới trong Cài đặt sau khi cài đè. Build debug, lint, 5 unit test của tính năng và luồng cài đè trên máy ảo Android API 37 đạt. Bộ test Robolectric đầy đủ còn vướng quyền đọc cache.
+
 - [x] Phát hành TKeyboard 0.7.7 với hai kiểu âm phản hồi. Đã kiểm tra cài đè 0.7.6 trên máy ảo, SHA-256 trên GitHub và link tải trong README. Chưa nghe thử trên điện thoại thật.
 
 - [x] Thêm hai kiểu âm phản hồi cho phím thường và phím Xóa, có nghe thử và lưu lựa chọn. Build, unit test, lint và kiểm tra trên máy ảo Android API 37 đạt. Chưa nghe thử trên điện thoại thật.

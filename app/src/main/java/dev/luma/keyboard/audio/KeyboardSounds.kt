@@ -7,9 +7,11 @@ import android.media.SoundPool
 import dev.luma.keyboard.R
 import dev.luma.keyboard.settings.KeySoundStyle
 
+internal enum class KeySound { PRESS, SPACE, DELETE }
+
 /** Owned by the IME or settings screen and called on the main thread. */
 internal class KeyboardSounds(private val context: Context) {
-    private data class Samples(val press: Int, val delete: Int)
+    private data class Samples(val press: Int, val delete: Int, val space: Int = press)
 
     private val audio by lazy { context.getSystemService(AudioManager::class.java) }
     private val samples = mutableMapOf<KeySoundStyle, Samples>()
@@ -29,6 +31,11 @@ internal class KeyboardSounds(private val context: Context) {
         player.setOnLoadCompleteListener { source, sample, status ->
             if (source === pool && status == 0) loaded.add(sample)
         }
+        samples[KeySoundStyle.TKEYBOARD] = Samples(
+            press = player.load(context, R.raw.key_tkeyboard_press, 1),
+            delete = player.load(context, R.raw.key_tkeyboard_delete, 1),
+            space = player.load(context, R.raw.key_tkeyboard_space, 1),
+        )
         samples[KeySoundStyle.LIGHT] = Samples(
             player.load(context, R.raw.key_light_press, 1),
             player.load(context, R.raw.key_light_delete, 1),
@@ -39,10 +46,14 @@ internal class KeyboardSounds(private val context: Context) {
         )
     }
 
-    fun play(style: KeySoundStyle, volume: Int, delete: Boolean = false) {
+    fun play(style: KeySoundStyle, volume: Int, key: KeySound = KeySound.PRESS) {
         if (volume == 0 || audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
-        val pair = samples[style] ?: return
-        val sample = if (delete) pair.delete else pair.press
+        val styleSamples = samples[style] ?: return
+        val sample = when (key) {
+            KeySound.PRESS -> styleSamples.press
+            KeySound.SPACE -> styleSamples.space
+            KeySound.DELETE -> styleSamples.delete
+        }
         if (sample in loaded) {
             val gain = volume / 100f
             pool?.play(sample, gain, gain, 1, 0, 1f)

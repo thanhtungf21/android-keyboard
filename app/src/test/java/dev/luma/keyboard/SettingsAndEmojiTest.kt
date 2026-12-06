@@ -22,7 +22,7 @@ class SettingsAndEmojiTest {
         assertFalse(prefs.options.voiceEnabled)
         assertFalse(prefs.options.translationEnabled)
         assertFalse(prefs.options.suggestionStrip)
-        assertEquals(KeySoundStyle.LIGHT, prefs.options.keySoundStyle)
+        assertEquals(KeySoundStyle.TKEYBOARD, prefs.options.keySoundStyle)
     }
 
     @Test fun settingsAndEmojiRecentsPersistThroughDatastore() = runBlocking {
@@ -58,7 +58,12 @@ class SettingsAndEmojiTest {
         assertFalse(OptionsCodec.decode("{}").restoreInvalidVietnamese)
         assertEquals(TypingOptions(),OptionsCodec.decode("broken"))
         assertEquals(KeyboardLayoutStyle.IOS, OptionsCodec.decode("{\"layoutVersion\":4}").layoutStyle)
-        assertEquals(KeySoundStyle.LIGHT, OptionsCodec.decode("""{"keySoundStyle":"unknown"}""").keySoundStyle)
+        assertEquals(KeySoundStyle.TKEYBOARD, OptionsCodec.decode("""{"layoutVersion":4}""").keySoundStyle)
+        assertEquals(KeySoundStyle.TKEYBOARD, OptionsCodec.decode("""{"keySoundStyle":"unknown"}""").keySoundStyle)
+        for (style in KeySoundStyle.entries) {
+            val options = o.copy(keySoundStyle = style)
+            assertEquals(options, OptionsCodec.decode(OptionsCodec.encode(options)))
+        }
         val clamped=OptionsCodec.decode("{\"fontSize\":9999,\"longPressDelay\":-5,\"font\":\"bad\"}")
         assertEquals(140,clamped.fontSize);assertEquals(200,clamped.longPressDelay);assertEquals("Inter",clamped.font)
     }
