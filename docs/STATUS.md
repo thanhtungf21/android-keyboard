@@ -7,6 +7,7 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 - Bản release (versionCode 29) gồm tùy chọn khoảng cách dưới bàn phím và phím dấu phẩy kiêm emoji.
 - `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 178 test đạt, 1 bỏ qua, lint 0 lỗi và 15 cảnh báo. APK dùng chứng thư release đã đăng ký và đạt kiểm tra zipalign 16 KiB.
 - Trên máy ảo Android API 37, APK release cài đè từ 0.7.3 và giữ thiết lập Giao diện. Màn Gõ thử xác nhận gõ Telex, Dấu cách, Xóa, Nhập và mở Hàng phím gọn. Kéo, lưu và mở lại ở 32 dp nâng bàn phím 84 px. Kéo về 0 dp đưa bàn phím về vị trí ban đầu. Chưa thử trên điện thoại thật.
+- GitHub Release `v0.7.4` trỏ tới commit build `b29cf9e` và được đặt là Latest. Link APK trong README trả HTTP 200. SHA-256 của APK trên GitHub và tệp checksum công khai khớp với bản cục bộ. [Bản phát hành 0.7.4](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.4).
 
 ## Khoảng cách dưới bàn phím
 
