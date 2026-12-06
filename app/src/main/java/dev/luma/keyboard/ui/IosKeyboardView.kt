@@ -388,9 +388,7 @@ class IosKeyboardView(context: Context) : View(context) {
                     text(canvas,if(shifted) s.uppercase() else s,bubble.left+(i+.5f)*cell,bubble.centerY(),23f,if(i==p.alternativeIndex) Color.WHITE else foregroundColor)
                 }
             } else if(preferences.preview && !policy.password && key.value.length==1 && !p.cursor && !p.gliding) {
-                rect.set(key.bounds.centerX()-25*dp,max(0f,key.bounds.top-48*dp),key.bounds.centerX()+25*dp,key.bounds.top+6*dp)
-                paint.color=keyColor; canvas.drawRoundRect(rect,8*dp,8*dp,paint)
-                text(canvas,if(shifted) key.upperLabel else key.label,rect.centerX(),rect.centerY(),30f,foregroundColor)
+                drawCharacterPreview(canvas,key,keyColor,foregroundColor,dark)
             }
         }
         if(glideStroke.size>1) {
@@ -398,6 +396,22 @@ class IosKeyboardView(context: Context) : View(context) {
             iconPath.reset();glideStroke.forEachIndexed { i,p -> val x=boardLeft+p.x*boardWidth/10;val y=topHeight+alphabetOffset+(p.y+.5f)*rowHeight;if(i==0)iconPath.moveTo(x,y)else iconPath.lineTo(x,y) }
             canvas.drawPath(iconPath,paint);paint.style=Paint.Style.FILL
         }
+    }
+    private fun drawCharacterPreview(canvas: Canvas,key: DrawKey,fill: Int,ink: Int,dark: Boolean) {
+        val margin = dp
+        val bubbleWidth = min(50*dp,width-2*margin)
+        val bubbleHeight = min(48*dp,height-2*margin)
+        if(bubbleWidth<=0 || bubbleHeight<=0)return
+        val left = (key.bounds.centerX()-bubbleWidth/2).coerceIn(margin,width-margin-bubbleWidth)
+        val above = key.bounds.top+6*dp-bubbleHeight
+        val preferredTop = if(above>=margin) above else key.bounds.bottom-6*dp
+        val top = preferredTop.coerceIn(margin,height-margin-bubbleHeight)
+        rect.set(left,top,left+bubbleWidth,top+bubbleHeight)
+        paint.color=fill;canvas.drawRoundRect(rect,8*dp,8*dp,paint)
+        paint.style=Paint.Style.STROKE;paint.strokeWidth=dp
+        paint.color=if(dark) Color.argb(150,255,255,255) else Color.argb(115,0,0,0)
+        canvas.drawRoundRect(rect,8*dp,8*dp,paint);paint.style=Paint.Style.FILL
+        text(canvas,if(shifted) key.upperLabel else key.label,rect.centerX(),rect.centerY(),30f,ink)
     }
     private fun drawKey(canvas: Canvas,key: DrawKey,pressed: Boolean,cursor: Boolean,shadow: Boolean=true) {
         val unit=frameUnit;val dark=dark;val foregroundColor=foregroundColor

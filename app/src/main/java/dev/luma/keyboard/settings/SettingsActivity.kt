@@ -93,13 +93,20 @@ class SettingsActivity : ComponentActivity() {
                                 Separator()
                                 SettingsLink("Chọn bàn phím","") { getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
                             }
-                            Group("") {
-                                SettingsLink("Bàn phím",prefs.enabledLanguages.map { it.tag }.distinct().size.toString()) { screen=2 }
+                            Group("TÙY CHỈNH") {
+                                SettingsLink("Giao diện",when(prefs.theme) { KeyboardTheme.SYSTEM->"Tự động";KeyboardTheme.LIGHT->"Sáng";KeyboardTheme.DARK->"Tối" }) { screen=3 }
+                                Separator()
+                                SettingsLink("Ngôn ngữ",prefs.enabledLanguages.map { it.tag }.distinct().size.toString()) { screen=2 }
                                 Separator()
                                 SettingsLink("Lựa chọn ưu tiên","") { screen=9 }
                                 Separator()
                                 SettingsLink("Chỉnh sửa và đề xuất","") { screen=10 }
                                 Separator()
+                                SettingsLink("Bàn phím một tay",when(prefs.oneHand) { OneHand.OFF->"Tắt";OneHand.LEFT->"Trái";OneHand.RIGHT->"Phải" }) { screen=6 }
+                                Separator()
+                                SettingsLink("Phản hồi bàn phím","") { screen=4 }
+                            }
+                            Group("CÔNG CỤ") {
                                 SettingsLink("Từ điển cá nhân","") { screen=11 }
                                 Separator()
                                 SettingsLink("Bảng nhớ tạm",if(prefs.options.clipboardEnabled)"Bật"else"Tắt") { screen=12 }
@@ -111,20 +118,14 @@ class SettingsActivity : ComponentActivity() {
                                     translation.onlineReady -> "Trực tuyến"
                                     else -> "Trên máy"
                                 }) { screen=14 }
-                                Separator()
-                                SettingsLink("Giao diện",when(prefs.theme) { KeyboardTheme.SYSTEM->"Tự động";KeyboardTheme.LIGHT->"Sáng";KeyboardTheme.DARK->"Tối" }) { screen=3 }
-                                Separator()
-                                SettingsLink("Bàn phím một tay",when(prefs.oneHand) { OneHand.OFF->"Tắt";OneHand.LEFT->"Trái";OneHand.RIGHT->"Phải" }) { screen=6 }
                                 if(prefs.language==InputLanguage.CHINESE_PINYIN) {
                                     Separator()
                                     SettingsLink("Viết tay tiếng Trung",prefs.handwritingTag) { screen=8 }
                                 }
                             }
                             Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                                Group("TẤT CẢ BÀN PHÍM") {
+                                Group("THAO TÁC GÕ") {
                                     Toggle("Tự động viết hoa đầu câu",prefs.autoCap) { scope.launch { store.save(prefs.copy(autoCap=it)) } }
-                                    Separator()
-                                    Toggle("Xem trước ký tự",prefs.preview) { scope.launch { store.save(prefs.copy(preview=it)) } }
                                     Separator()
                                     Toggle("Chạm hai lần dấu cách để thêm dấu chấm",prefs.doubleSpace) { scope.launch { store.save(prefs.copy(doubleSpace=it)) } }
                                     Separator()
@@ -133,8 +134,6 @@ class SettingsActivity : ComponentActivity() {
                                 Footnote("Chạm hai lần vào dấu cách để chèn dấu chấm, theo sau là một dấu cách.")
                             }
                             Group("") {
-                                SettingsLink("Phản hồi bàn phím","") { screen=4 }
-                                Separator()
                                 SettingsLink("Quyền riêng tư","") { screen=5 }
                             }
                             Footnote("Giữ dấu cách để di chuyển con trỏ. Chạm Shift hai lần để khóa chữ hoa. Vuốt để gõ hỗ trợ Việt, Anh, Nga, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha và Ý.\n\n${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME} · ${if(BuildConfig.DEBUG) "Bản phát triển" else "Bản release"}. Giọng nói xử lý ngoại tuyến; tiếng Việt có sẵn trong app. Độ chính xác gợi ý, tự sửa, vuốt và nhận giọng nói cần tiếp tục cải thiện.")
@@ -150,18 +149,18 @@ class SettingsActivity : ComponentActivity() {
                             }
                             Footnote("Bật các bàn phím bạn muốn dùng. Chạm địa cầu để chuyển giữa các bàn phím đã bật. Tiếng Nhật Romaji→Kana; chuyển Kana→Kanji cần bộ máy riêng.")
                         } else if(screen==3) {
-                            Group("GIAO DIỆN") {
-                                Choices(KeyboardTheme.entries,prefs.theme,{ when(it) { KeyboardTheme.SYSTEM->"Tự động";KeyboardTheme.LIGHT->"Sáng";KeyboardTheme.DARK->"Tối" } }) { scope.launch { store.save(prefs.copy(theme=it)) } }
-                            }
-                            Group("") {
+                            Group("KIỂU PHÍM VÀ BỐ CỤC") {
                                 Toggle("Kiểu iOS 26",prefs.options.ios26Style) { scope.launch { store.save(prefs.copy(options=prefs.options.copy(ios26Style=it))) } }
                                 Separator();Toggle("Nền kính mờ (Liquid Glass)",prefs.options.glassBackground) { scope.launch { store.save(prefs.copy(options=prefs.options.copy(glassBackground=it))) } }
-                            }
-                            Footnote("Kiểu iOS 26: khung bo góc, phím bo tròn không bóng, phím cách trống, Return dạng ↵. Nền kính mờ cho thấy mờ mờ nội dung phía sau bàn phím (Android 12+ nếu máy hỗ trợ); tắt để nền đặc, dễ nhìn hơn khi chơi game hoặc nền nhiều màu.")
-                            Group("BỐ CỤC") {
+                                Separator()
                                 Toggle("Hàng phím gọn",prefs.options.compactRows) { scope.launch { store.save(prefs.copy(options=prefs.options.copy(compactRows=it))) } }
                             }
-                            Footnote("Dấu phẩy và dấu chấm nằm hai bên phím cách. Khi bật phím biểu tượng cảm xúc, giữ phím Nhập để mở emoji hoặc giữ 123 / ABC để mở Cài đặt.")
+                            Group("KHI GÕ") {
+                                Toggle("Chữ nổi khi gõ",prefs.preview) { scope.launch { store.save(prefs.copy(preview=it)) } }
+                            }
+                            Group("MÀU GIAO DIỆN") {
+                                Choices(KeyboardTheme.entries,prefs.theme,{ when(it) { KeyboardTheme.SYSTEM->"Tự động";KeyboardTheme.LIGHT->"Sáng";KeyboardTheme.DARK->"Tối" } }) { scope.launch { store.save(prefs.copy(theme=it)) } }
+                            }
                             Group("KÍCH THƯỚC") {
                                 Stepper("Chiều cao khi dựng dọc",prefs.rowHeight,42,76,2,"${prefs.rowHeight*100/54}%") { scope.launch { store.save(prefs.copy(rowHeight=it)) } }
                                 Separator()
@@ -175,7 +174,6 @@ class SettingsActivity : ComponentActivity() {
                             Footnote("Chiều cao dọc và ngang được lưu riêng. Mặt phím lớn làm khe hở nhỏ hơn; vùng chạm vẫn liền nhau. Nếu màn hình không đủ chỗ, Bàn phím tự thu chiều cao để giữ các nút ở đáy.")
                             Group("") {SettingsLink("Khôi phục kích thước mặc định","") {scope.launch {store.save(prefs.copy(rowHeight=54,landscapeRowHeight=36,keyScale=100,verticalGap=6,options=prefs.options.copy(systemFontSize=true,fontSize=100)))}}}
                             FontOptions(prefs.options) { scope.launch { store.save(prefs.copy(options=it)) } }
-                            Footnote("Tự động thay đổi giao diện sáng hoặc tối theo cài đặt của điện thoại.")
                         } else if(screen==9) {
                             KeyOptions(prefs.options) { scope.launch { store.save(prefs.copy(options=it)) } }
                         } else if(screen==10) {

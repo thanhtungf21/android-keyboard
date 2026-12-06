@@ -10,7 +10,12 @@ Dự án bàn phím Android của **tungnt**, phát triển tiếp từ mã ngu�
 
 Xem [lộ trình](docs/ROADMAP.md) và [trạng thái hiện tại](docs/STATUS.md).
 
-## Thay đổi trong 0.7.0
+## Thay đổi trong 0.7.1
+
+- Mục **Giao diện** nằm ở đầu nhóm **Tùy chỉnh**. Kiểu iOS 26, Liquid Glass và Hàng phím gọn nằm cùng nhóm **Kiểu phím và bố cục**.
+- Bật **Giao diện → Khi gõ → Chữ nổi khi gõ** để xem ký tự khi chạm phím. Ô chữ nổi có viền và hiện bên dưới phím khi thiếu chỗ ở phía trên.
+
+## Từ bản 0.7.0
 
 - tungnt-keyboard có mã ứng dụng và chữ ký release riêng. Cài song song với Luma, sau đó bật và chọn tungnt-keyboard trong cài đặt Android. Dữ liệu và tùy chọn của Luma ở lại trong Luma.
 - Sửa lỗi bàn phím trống sau khi thoát bảng Emoji hoặc Dịch.

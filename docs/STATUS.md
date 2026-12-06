@@ -2,6 +2,17 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## tungnt-keyboard 0.7.1
+
+- Đưa Giao diện lên đầu nhóm Tùy chỉnh. Trang Giao diện chia thành Kiểu phím và bố cục, Khi gõ, Màu giao diện và Kích thước. **Chữ nổi khi gõ** dùng lại tùy chọn đã lưu của **Xem trước ký tự**.
+- Khi thiếu khoảng trống phía trên, ô chữ nổi hiển thị phía dưới phím. Ô có viền dùng được với nền sáng, tối và nền kính, đồng thời được giữ trong vùng bàn phím.
+- Build release, 174 unit test đạt (1 bỏ qua), lint 0 lỗi và 13 cảnh báo. Test hồi quy vẽ phím hàng đầu với iOS 26 và nền kính. Máy ảo Android API 37 xác nhận thứ tự cài đặt và lưu tùy chọn chữ nổi. Chưa thử trên điện thoại thật.
+
+## Vị trí Hàng phím gọn trong Cài đặt
+
+- Trong Giao diện, Hàng phím gọn nằm ngay dưới Nền kính mờ (Liquid Glass), cùng nhóm với Kiểu iOS 26. Ba tùy chọn lưu độc lập.
+- Build release, 173 unit test đạt (1 bỏ qua), lint 0 lỗi và 13 cảnh báo. Máy ảo Android API 37 xác nhận đúng thứ tự và trạng thái ba công tắc sau khi mở lại Cài đặt. Chưa thử trên điện thoại thật.
+
 ## tungnt-keyboard 0.7.0
 
 - Bản cá nhân đầu tiên mang tên `tungnt-keyboard`, applicationId `dev.tungnt.keyboard`, versionCode 25. Cài song song với Luma. Android quản lý riêng dữ liệu của từng app.

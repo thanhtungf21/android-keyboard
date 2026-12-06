@@ -70,6 +70,23 @@ class KeyboardViewTest {
         event(view,MotionEvent.ACTION_DOWN,x,y);event(view,MotionEvent.ACTION_CANCEL,x,y)
         assertEquals(listOf("q"),keys)
     }
+    @Test fun characterPreviewIsVisibleBelowTopRowWithIosStyleAndGlass() {
+        val view = create(options = TypingOptions(ios26Style = true, compactRows = true, suggestionStrip = false))
+        view.glass = true
+        val (x, y) = center(view,"q")
+        val bitmap = Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+        fun drawPreview(enabled: Boolean): Int {
+            view.updateState(view.preferences.copy(preview = enabled),view.policy,false,false)
+            event(view,MotionEvent.ACTION_DOWN,x,y)
+            bitmap.eraseColor(android.graphics.Color.BLACK)
+            view.draw(Canvas(bitmap))
+            val pixel = bitmap.getPixel(6,(y*2+16).toInt())
+            event(view,MotionEvent.ACTION_CANCEL,x,y)
+            return pixel
+        }
+        assertNotEquals(drawPreview(false),drawPreview(true))
+        bitmap.recycle()
+    }
     @Test fun spaceLongPressEntersCursorModeWithoutInsertingSpace() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
         val (x,y)=center(view,"Dấu cách. Giữ để di chuyển con trỏ")

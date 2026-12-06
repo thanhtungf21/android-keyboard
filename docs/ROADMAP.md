@@ -188,6 +188,10 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 
 ## Hàng phím gọn
 
+- [x] Sắp xếp lại Cài đặt và chuyển **Chữ nổi khi gõ** vào Giao diện. Sửa ô chữ nổi bị cắt khi thiếu chỗ phía trên. Build release, test vẽ và kiểm tra lưu tùy chọn trên máy ảo đạt.
+
+- [x] Đặt **Hàng phím gọn** ngay dưới **Nền kính mờ (Liquid Glass)** trong cùng nhóm với **Kiểu iOS 26**. Build release và máy ảo xác nhận vị trí mới và việc lưu độc lập của ba tùy chọn.
+
 - [x] Thêm **Giao diện → Hàng phím gọn** (mặc định tắt). Hàng cuối theo tỷ lệ 15 / 10 / 47,5 / 10 / 17,5% cho 123 hoặc ABC, phẩy, cách, chấm, Nhập. Shift hoặc đổi trang ký hiệu và Xóa ở hai mép hàng áp chót. Giữ Nhập mở emoji nếu bật phím emoji. Build debug, 172 unit test đạt (1 bỏ qua), lint 0 lỗi. Đã thử trong ô văn bản thường trên máy ảo Android API 37. Chưa thử máy thật.
 
 ## Cập nhật theo yêu cầu sau0.5.1
