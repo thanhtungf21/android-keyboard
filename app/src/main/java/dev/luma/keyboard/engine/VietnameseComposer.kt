@@ -5,19 +5,33 @@ import java.text.Normalizer
 /** Owns only the active, uncommitted word. Backspace undoes a keystroke, including a tone. */
 class VietnameseComposer {
     private val raw = StringBuilder()
+    private var reopened = false
     val isEmpty get() = raw.isEmpty()
     val length get() = raw.length
     val rawText get() = raw.toString()
-    fun clear() { raw.setLength(0) }
+    fun clear() {
+        raw.setLength(0)
+        reopened = false
+    }
     fun append(char: Char, language: InputLanguage): String {
         raw.append(char)
         return render(raw.toString(), language)
     }
     fun backspace(language: InputLanguage): String {
         if (raw.isNotEmpty()) raw.deleteCharAt(raw.lastIndex)
+        if (raw.isEmpty()) reopened = false
         return render(raw.toString(), language)
     }
     fun text(language: InputLanguage) = render(raw.toString(), language)
+    /** Only restore real keystrokes, and respect an explicit escape or mark removal. */
+    fun foreignKeys(language: InputLanguage, rendered: String): String? {
+        if (reopened || isEmpty) return null
+        val keys = rawText
+        if (keys == rendered || VietnameseSpelling.valid(rendered)) return null
+        var explicitlyEdited = false
+        render(keys, language) { explicitlyEdited = true }
+        return keys.takeUnless { explicitlyEdited }
+    }
     /** Reconstruct editing state from an existing word; never accepts a lossy Latin/modifier conversion. */
     fun restore(text: String,language: InputLanguage): Boolean {
         if(!language.vietnamese || text.isEmpty() || text.length>64)return false
@@ -47,7 +61,7 @@ class VietnameseComposer {
         val candidate=encoded.toString();val rendered=render(candidate,language)
         fun withoutTone(value: String)=Normalizer.normalize(Normalizer.normalize(value,Normalizer.Form.NFD).filterNot {it in tones},Normalizer.Form.NFC)
         if(withoutTone(rendered)!=withoutTone(text))return false
-        raw.setLength(0);raw.append(candidate);return true
+        raw.setLength(0);raw.append(candidate);reopened=true;return true
     }
 
     companion object {
@@ -58,7 +72,9 @@ class VietnameseComposer {
         private fun vowel(c: Char) = base(c) in "aeiouy"
         private fun matchCase(original: Char, replacement: Char) = if (original.isUpperCase()) replacement.uppercaseChar() else replacement
 
-        fun render(raw: String, language: InputLanguage): String {
+        fun render(raw: String, language: InputLanguage): String = render(raw, language) {}
+
+        private fun render(raw: String, language: InputLanguage, onExplicitEdit: () -> Unit): String {
             if (!language.vietnamese) return raw
             val word = StringBuilder()
             var tone = 0
@@ -68,10 +84,11 @@ class VietnameseComposer {
                     's' -> 1; 'f' -> 2; 'r' -> 3; 'x' -> 4; 'j' -> 5; else -> 0
                 } else if (key in '1'..'5') key - '0' else 0
                 if (wantedTone != 0 && word.any { vowel(it) }) {
-                    if (tone == wantedTone) { tone = 0; word.append(key) } else tone = wantedTone
+                    if (tone == wantedTone) { tone = 0; word.append(key); onExplicitEdit() } else tone = wantedTone
                     continue
                 }
                 if (((language == InputLanguage.TELEX && lower == 'z') || (language == InputLanguage.VNI && key == '0')) && word.any { vowel(it) }) {
+                    onExplicitEdit()
                     tone = 0
                     if (language == InputLanguage.TELEX) for (i in word.indices) word.setCharAt(i, matchCase(word[i], base(word[i])))
                     continue
@@ -82,10 +99,28 @@ class VietnameseComposer {
                     val ch = word[index]
                     if (ch.lowercaseChar() == to) {
                         word.setCharAt(index, matchCase(ch, from)); word.append(escaped); consumed = true
+                        onExplicitEdit()
                     } else if (base(ch) == from) {
                         // Swap shapes within the same vowel family, retaining the separately stored tone.
                         word.setCharAt(index, matchCase(ch, to)); consumed = true
+                        if (to == 'ô' && index > 0 && word[index - 1].lowercaseChar() == 'ư') {
+                            word.setCharAt(index - 1, matchCase(word[index - 1], 'u'))
+                        }
                     }
+                }
+                fun changeHornPair(end: Int) {
+                    // An immediate second modifier in thuwow/ng still belongs to the original ươ.
+                    // After a glide or a final consonant, ưo already displays as ươ.
+                    val hasHorn = word[end - 1].lowercaseChar() == 'ư'
+                    val revert = hasHorn && (word[end].lowercaseChar() == 'ơ' ||
+                        word[end].lowercaseChar() == 'o' && end < word.lastIndex)
+                    word.setCharAt(end - 1, matchCase(word[end - 1], if (revert) 'u' else 'ư'))
+                    word.setCharAt(end, matchCase(word[end], if (revert) 'o' else 'ơ'))
+                    if (revert) {
+                        word.append(key)
+                        onExplicitEdit()
+                    }
+                    consumed = true
                 }
                 if (language == InputLanguage.TELEX) {
                     when(lower) {
@@ -99,11 +134,7 @@ class VietnameseComposer {
                         'w' -> {
                             val end = hornTarget(word)
                             if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
-                                val revert = word[end-1].lowercaseChar() == 'ư' && word[end].lowercaseChar() == 'ơ'
-                                word.setCharAt(end - 1, matchCase(word[end - 1], if (revert) 'u' else 'ư'))
-                                word.setCharAt(end, matchCase(word[end], if (revert) 'o' else 'ơ'))
-                                if (revert) word.append(key)
-                                consumed = true
+                                changeHornPair(end)
                             } else if (end >= 0) when(base(word[end])) {
                                 'a' -> change(end, 'a', 'ă'); 'o' -> change(end, 'o', 'ơ'); 'u' -> change(end, 'u', 'ư')
                             }
@@ -118,11 +149,7 @@ class VietnameseComposer {
                         '7' -> {
                             val end = hornTarget(word,false)
                             if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
-                                val revert = word[end-1].lowercaseChar() == 'ư' && word[end].lowercaseChar() == 'ơ'
-                                word.setCharAt(end - 1, matchCase(word[end - 1], if (revert) 'u' else 'ư'))
-                                word.setCharAt(end, matchCase(word[end], if (revert) 'o' else 'ơ'))
-                                if (revert) word.append(key)
-                                consumed = true
+                                changeHornPair(end)
                             } else if (end >= 0) change(end, base(word[end]), if (base(word[end]) == 'u') 'ư' else 'ơ')
                         }
                         '8' -> change(word.indexOfLast { base(it) == 'a' }, 'a', 'ă')

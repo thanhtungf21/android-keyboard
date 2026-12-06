@@ -2,6 +2,21 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Sửa dấu tiếng Việt trong từ đang gõ
+
+- Telex/VNI đổi cả cụm `ươ` ↔ `uô` và giữ dấu thanh. Ví dụ, `tuoiwr` thành **tưởi**, thêm `o` thành **tuổi**. Sau phụ âm cuối hoặc nguyên âm lướt, lặp `w` hoặc `7` gỡ móc nhất quán dù móc được gõ sớm hay muộn. `thuwongw` và `thuowngw` cùng cho `thuongw`. Phím Xóa hoàn tác lần gõ gần nhất.
+- **Lựa chọn ưu tiên → Tiếng Việt → Khôi phục phím khi âm tiết sai** mặc định tắt. Khi bật, Dấu cách, dấu câu hoặc Nhập có thể trả lại phím đã gõ nếu đầu ra sai cấu trúc âm tiết, ví dụ **gôgle** → **google**. Tùy chọn tôn trọng thao tác gỡ dấu và thoát dấu chủ động, chỉ dùng các phím thật của từ đang gõ và chỉ áp dụng ở ô văn bản thường ngoài chế độ riêng tư.
+- `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 186 unit test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. APK ở `outputs/TKeyboard-vietnamese-editing-debug.apk`. Chưa thử trên điện thoại thật.
+- Máy ảo Android API 37 chạy đạt cả 6 ca IME. Ca sửa dấu mới kiểm tra **tuổi**, hai cách gõ `thuongw`, và **gôgle** → **google** sau Dấu cách trong cả kiểu có và không có gạch chân. Bốn ca gõ nhanh cũ vẫn khớp toàn bộ ký tự. VNI được kiểm ở JVM.
+
+## Benchmark gõ nhanh Telex
+
+- [FastTypingBenchmarkTest](../app/src/androidTest/java/dev/luma/keyboard/FastTypingBenchmarkTest.kt) bơm sự kiện chạm qua Android vào TKeyboard 0.7.5 debug và so nguyên văn đầu ra trong `EditText`. Mỗi ca có 240 lần chạm và 176 ký tự kỳ vọng, tính cả dấu cách. Tốc độ đích 120 WPM quy theo 5 ký tự mỗi từ, tương đương khoảng 13,66 lần chạm mỗi giây với mẫu Telex này. Ca chạm chồng đặt hai lần chạm xuống cách nhau 30 ms và nhấc ngón thứ hai trước. [Cách tính WPM của Scott MacKenzie](https://www.yorku.ca/mack/RN-TextEntrySpeed)
+- Máy ảo Android API 37 khớp 176/176 ký tự ở cả ba ca 120 WPM gồm gõ trực tiếp chạm đều, gõ trực tiếp chạm chồng và gõ có gạch chân chạm chồng. Mỗi ca chạy 17,5 giây từ lần chạm xuống đầu đến cuối. P95 độ lệch so với lịch bơm sự kiện là 1–2 ms. Ca đối chiếu khoảng 10 lần chạm/giây (87,9 WPM đầu ra) cũng khớp 176/176.
+- Khi ngón thứ hai chạm xuống, bàn phím ghi nhận phím đang giữ trước rồi đánh dấu đã xử lý để lần nhấc ngón thứ nhất không nhập thêm phím. Nhịp chạm chồng kiểm tra đúng tình huống có thể đảo hoặc lặp ký tự này.
+- Build debug và APK kiểm thử đạt với JBR 21, đích Java 17. Có 181 unit test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. Script kiểm thử thiết bị chạy đạt 5 ca, gồm 4 ca benchmark và 1 ca Telex có sẵn.
+- Benchmark dùng bố cục iOS mặc định, chạm giữa phím, tắt tự viết hoa, tự sửa và học cá nhân. Chưa đo chạm lệch mép phím, độ trễ chạm đến khi chữ xuất hiện, điện thoại thật, VNI hoặc các ô nhập trong ứng dụng khác. Báo cáo EVKey về mất/lặp/đảo chữ cũng ghi nhận hành vi khác nhau theo ô nhập. [EVKey #85](https://github.com/lamquangminh/EVKey/issues/85)
+
 ## TKeyboard 0.7.5
 
 - Bản release (versionCode 30) gồm kéo chỉnh vị trí bàn phím với quả cầu cố định, bộ chọn bố cục Laban Key, iOS và Gboard style, cùng chữ nổi phía trên phím.

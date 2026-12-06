@@ -41,6 +41,7 @@ class InputSession(private val port: EditorPort) {
     var composeWords=false
     /** Laban-style typing: the current word is committed directly and rewritten in place, so hosts draw no composing underline. */
     var directWrite=false
+    var restoreInvalidVietnamese = false
     var capsLock = false
     var shifted = false
     private var lastSpaceAt = 0L
@@ -79,6 +80,7 @@ class InputSession(private val port: EditorPort) {
         if (doubleTap) { capsLock = true; shifted = true } else { capsLock = false; shifted = !shifted }
     }
     private val urlMarks=".:/@?=&#_"
+    private val wordPunctuation = ".,!?;:"
     /** Address bars: Telex for search words, but domains/paths stay exactly as typed ("google.com", not "gôgle.com"). */
     private fun urlLiteral(value: String): Boolean {
         if(value.length!=1)return false
@@ -117,9 +119,10 @@ class InputSession(private val port: EditorPort) {
                 else if(wasDirect) { compositionText=composer.append(char,language);if(!port.compose(compositionText)) { composer.clear(); compositionText = "" } }
             }
         } else {
+            if (value.length == 1 && value[0] in wordPunctuation) restoreVietnameseBoundary()
             finish()
             port.commit(if (shifted && value.length == 1 && value[0].isLetter()) value.uppercase() else punctuate(value))
-            if(autoSpacePunctuation && policy.smartTyping && value in listOf(".",",","!","?",":",";")) { port.commit(" ");punctuationSpace=true }
+            if(autoSpacePunctuation && policy.smartTyping && value.length == 1 && value[0] in wordPunctuation) { port.commit(" ");punctuationSpace=true }
         }
         if (!capsLock) shifted = false
         if (!value.any { it.isLetterOrDigit() }) refreshCaps()
@@ -140,8 +143,17 @@ class InputSession(private val port: EditorPort) {
         if(composer.isEmpty || composer.rawText==compositionText || VietnameseSpelling.valid(compositionText))return
         compositionText=composer.rawText;show(compositionText)
     }
+    fun foreignKeysAtBoundary(): String? {
+        if (!restoreInvalidVietnamese || !language.vietnamese || !policy.compose || policy.noLearning) return null
+        return composer.foreignKeys(language, compositionText)
+    }
+    private fun restoreVietnameseBoundary() {
+        val keys = foreignKeysAtBoundary() ?: return
+        offerWord(keys)
+    }
     private fun space(now: Long) {
         if(policy.vietnameseInUrl)restoreForeign()
+        else restoreVietnameseBoundary()
         finish()
         if(punctuationSpace) { punctuationSpace=false;return }
         if (doubleSpace && policy.smartTyping && now > 0 && lastSpaceAt > 0 && now - lastSpaceAt in 1..450) {
@@ -184,7 +196,7 @@ class InputSession(private val port: EditorPort) {
     fun rememberCorrection(original: String,replacement: String) { correctionUndo=(replacement+" ") to original }
     fun selectionChanged() { finish();mayReopen=true; lastSpaceAt = 0;punctuationSpace=false;correctionUndo=null; refreshCaps() }
     fun move(direction: Int) { finish();mayReopen=true; lastSpaceAt = 0;punctuationSpace=false; port.moveCursor(direction); refreshCaps() }
-    fun enter() { finish(); lastSpaceAt = 0;punctuationSpace=false; port.enter(); refreshCaps() }
+    fun enter() { restoreVietnameseBoundary(); finish(); lastSpaceAt = 0;punctuationSpace=false; port.enter(); refreshCaps() }
     fun insertEmoji(emoji: String) { finish(); lastSpaceAt = 0;punctuationSpace=false; if (!policy.password && !policy.numeric) port.commit(emoji) }
     fun insertLiteral(text: String) { finish(); lastSpaceAt = 0;punctuationSpace=false; port.commit(text); if(!capsLock) shifted=false }
 }

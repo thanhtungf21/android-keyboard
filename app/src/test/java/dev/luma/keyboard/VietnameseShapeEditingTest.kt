@@ -39,4 +39,39 @@ class VietnameseShapeEditingTest {
             "cuuww" to "cuuw","laamswz" to "lam","lowmsoz" to "lom","duongdfwz" to "duong")
         for((raw,expected)in pairs)assertEquals(raw,expected,VietnameseComposer.render(raw,InputLanguage.TELEX))
     }
+    @Test fun changingHornToCircumflexUpdatesTheWholeVowelCluster() {
+        val cases = listOf(
+            Triple(InputLanguage.TELEX, "tuoiwr", 'o'),
+            Triple(InputLanguage.TELEX, "tuwoir", 'o'),
+            Triple(InputLanguage.VNI, "tuoi73", '6'),
+            Triple(InputLanguage.VNI, "tu7oi3", '6'),
+        )
+        for ((language, keys, correction) in cases) for (uppercase in listOf(false, true)) {
+            fun text(value: String) = if (uppercase) value.uppercase() else value
+            val composer = VietnameseComposer()
+            text(keys).forEach { composer.append(it, language) }
+            assertEquals(keys, text("tưởi"), composer.text(language))
+            assertEquals(keys, text("tuổi"), composer.append(text(correction.toString()).single(), language))
+            assertEquals(keys, text("tưởi"), composer.backspace(language))
+        }
+        for ((language, key) in listOf(InputLanguage.TELEX to 'o', InputLanguage.VNI to '6')) {
+            val composer = VietnameseComposer()
+            assertTrue(composer.restore("tưởi", language))
+            assertEquals("tuổi", composer.append(key, language))
+        }
+    }
+    @Test fun repeatingHornAfterTheFinalConsonantOrGlideEscapesInEitherOrder() {
+        val cases = listOf(
+            Triple(InputLanguage.TELEX, 'w', listOf("thuwong", "thuowng", "thuwowng", "tuwoi", "tuoiw")),
+            Triple(InputLanguage.VNI, '7', listOf("thu7ong", "thuo7ng", "thu7o7ng", "tu7oi", "tuoi7")),
+        )
+        for ((language, horn, inputs) in cases) for (keys in inputs) {
+            val composer = VietnameseComposer()
+            val (before, after) = if (keys.contains("ng")) "thương" to "thuong" else "tươi" to "tuoi"
+            keys.forEach { composer.append(it, language) }
+            assertEquals(keys, before, composer.text(language))
+            assertEquals(keys, after + horn, composer.append(horn, language))
+            assertEquals(keys, before, composer.backspace(language))
+        }
+    }
 }

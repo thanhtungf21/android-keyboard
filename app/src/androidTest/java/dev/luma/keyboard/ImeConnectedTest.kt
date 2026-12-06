@@ -9,6 +9,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.luma.keyboard.debug.EditorFixtureActivity
+import dev.luma.keyboard.engine.InputLanguage
+import dev.luma.keyboard.settings.SettingsStore
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +50,37 @@ class ImeConnectedTest {
             waitForKey("Dấu cách. Giữ để di chuyển con trỏ").performAction(AccessibilityNodeInfo.ACTION_CLICK)
             instrumentation.waitForIdleSync()
             scenario.onActivity { assertEquals("tiếng ",it.editor.text.toString().lowercase(java.util.Locale.ROOT)) }
+        }
+    }
+    @Test fun telexEditsAndRestoresForeignKeysInNativeEditor() {
+        val store = SettingsStore(context)
+        val original = runBlocking { store.preferences.first() }
+        try {
+            for (direct in listOf(false, true)) {
+                runBlocking {
+                    store.save(original.copy(
+                        language = InputLanguage.TELEX,
+                        autoCap = false,
+                        options = original.options.copy(directTyping = direct, restoreInvalidVietnamese = true, autoCorrection = false),
+                    ))
+                }
+                val intent = Intent(context, EditorFixtureActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ActivityScenario.launch<EditorFixtureActivity>(intent).use { scenario ->
+                    fun type(keys: String) {
+                        for (key in keys) {
+                            val label = if (key == ' ') "Dấu cách. Giữ để di chuyển con trỏ" else key.toString()
+                            assertTrue(waitForKey(label).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                            instrumentation.waitForIdleSync()
+                        }
+                    }
+                    type("tuoiwro thuwongw thuowngw google")
+                    scenario.onActivity { assertEquals("tuổi thuongw thuongw gôgle", it.editor.text.toString()) }
+                    type(" ")
+                    scenario.onActivity { assertEquals("tuổi thuongw thuongw google ", it.editor.text.toString()) }
+                }
+            }
+        } finally {
+            runBlocking { store.save(original) }
         }
     }
 }

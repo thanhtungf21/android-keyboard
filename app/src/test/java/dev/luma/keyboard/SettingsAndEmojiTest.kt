@@ -46,7 +46,9 @@ class SettingsAndEmojiTest {
     }
     @Test fun extendedOptionsRoundtripAndMalformedOrOutOfRangeValuesAreSafe() {
         val o=TypingOptions(numberRow=true,passwordNumberRow=true,emojiKey=false,languageKey=false,commaKey=true,periodKey=true,font="Serif",systemFontSize=false,fontSize=120,emojiSize=130,suggestionStrip=false,autoSpacePunctuation=true,apostropheReturn=false,longPressSymbols=true,flickSymbols=true,flickThreshold=36,soundVolume=70,longPressDelay=300,capsLock=false,deleteGlideWord=false)
-        assertEquals(o,OptionsCodec.decode(OptionsCodec.encode(o)))
+        val enabled = o.copy(restoreInvalidVietnamese = true)
+        assertEquals(enabled,OptionsCodec.decode(OptionsCodec.encode(enabled)))
+        assertFalse(OptionsCodec.decode("{}").restoreInvalidVietnamese)
         assertEquals(TypingOptions(),OptionsCodec.decode("broken"))
         assertEquals(KeyboardLayoutStyle.IOS, OptionsCodec.decode("{\"layoutVersion\":4}").layoutStyle)
         val clamped=OptionsCodec.decode("{\"fontSize\":9999,\"longPressDelay\":-5,\"font\":\"bad\"}")

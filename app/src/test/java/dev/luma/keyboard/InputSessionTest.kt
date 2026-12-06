@@ -5,7 +5,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class InputSessionTest {
-    private class FakePort : EditorPort {
+    private class FakePort(private val allowRecompose: Boolean = false) : EditorPort {
         var text = ""; var composing = ""; var cursor = 0; var reads = 0
         override fun commit(text: String): Boolean { this.text = this.text.substring(0,cursor) + text + this.text.substring(cursor); cursor += text.length; return true }
         override fun compose(text: String): Boolean { composing = text; return true }
@@ -19,11 +19,65 @@ class InputSessionTest {
             if(!text.take(cursor).endsWith(expected))return false
             text=text.removeRange(cursor-expected.length,cursor);cursor-=expected.length;commit(replacement);return true
         }
+        override fun rewriteBefore(expected: String, replacement: String) = replaceBefore(expected, replacement)
+        override fun recomposeBefore(expected: String): Boolean =
+            (allowRecompose && replaceBefore(expected, "")).also { if (it) composing = expected }
     }
     @Test fun incrementalCompositionIsNotAppendedTwice() {
         val p = FakePort(); val s = InputSession(p); s.autoCap = false; s.reset(EditorPolicy(1))
         "tieengs".forEach { s.type(it.toString()) }; assertEquals("tiếng", p.composing)
         s.type(" "); assertEquals("tiếng ", p.text); assertEquals("", p.composing)
+    }
+    @Test fun optionalForeignRestoreWaitsForAWordBoundary() {
+        for (direct in listOf(false, true)) for (boundary in listOf(" ", ",", "\n")) {
+            val port = FakePort()
+            val session = InputSession(port)
+            session.autoCap = false
+            session.directWrite = direct
+            session.restoreInvalidVietnamese = true
+            session.reset(EditorPolicy(1))
+            "google".forEach { session.type(it.toString()) }
+            assertEquals("gôgle", session.compositionText)
+            assertEquals("google", session.foreignKeysAtBoundary())
+            if (boundary == "\n") session.enter() else session.type(boundary)
+            assertEquals("google$boundary", port.text)
+        }
+    }
+    @Test fun foreignRestoreRespectsLanguagePolicyAndExplicitEdits() {
+        fun commit(keys: String, enabled: Boolean = true, policy: EditorPolicy = EditorPolicy(1), language: InputLanguage = InputLanguage.TELEX): String {
+            val port = FakePort()
+            val session = InputSession(port)
+            session.autoCap = false
+            session.restoreInvalidVietnamese = enabled
+            session.language = language
+            session.reset(policy)
+            keys.forEach { session.type(it.toString()) }
+            session.type(" ")
+            return port.text
+        }
+        assertEquals("gôgle ", commit("google", enabled = false))
+        assertEquals("gôgle ", commit("google", policy = EditorPolicy(1, 0x1000000)))
+        assertEquals("google ", commit("google", policy = EditorPolicy(0x81)))
+        assertEquals("google ", commit("google", policy = EditorPolicy(0x21)))
+        assertEquals("google ", commit("google", language = InputLanguage.ENGLISH))
+        assertEquals("facebook ", commit("facebook"))
+        assertEquals("go6gle ", commit("go6gle", language = InputLanguage.VNI))
+        assertEquals("tiếng ", commit("tieengs"))
+        assertEquals("gogle ", commit("googlez"))
+        assertEquals("guitar ", commit("guitarr"))
+        assertEquals("thuongw ", commit("thuwongw"))
+    }
+    @Test fun foreignRestoreDoesNotUseSyntheticKeysOfReopenedWords() {
+        val port = FakePort(allowRecompose = true)
+        val session = InputSession(port)
+        session.autoCap = false
+        session.restoreInvalidVietnamese = true
+        session.reset(EditorPolicy(1))
+        port.commit("gôgle")
+        session.type("s")
+        assertEquals("gốgle", session.compositionText)
+        session.type(" ")
+        assertEquals("gốgle ", port.text)
     }
     @Test fun passwordAllVariantsRemainLiteralAndNeverReadContext() {
         for (type in listOf(0x81, 0x91, 0xe1, 0x12)) {

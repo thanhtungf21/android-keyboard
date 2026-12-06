@@ -116,6 +116,7 @@ class LumaInputMethodService : InputMethodService() {
             if(changed) { learningContext.reset();session.finish();clearConversion();showLetters();session.language=p.language;generation++ }
             val inkChanged=p.handwritingTag!=preferences.handwritingTag
             preferences=p;session.autoCap=p.autoCap && !p.language.kana && p.language!=InputLanguage.CHINESE_PINYIN;session.doubleSpace=p.doubleSpace;session.autoSpacePunctuation=p.options.autoSpacePunctuation;session.smartPunctuation=p.options.smartPunctuation;session.deleteOfferedWord=p.options.deleteGlideWord;session.composeWords=p.language.glideTag!=null;session.directWrite=p.options.directTyping
+            session.restoreInvalidVietnamese=p.options.restoreInvalidVietnamese
             clipboardMonitor.update(p.options.clipboardEnabled,p.options.clipboardScreenshots)
             if(!p.options.voiceEnabled && voice?.showing==true)showLetters()
             if(!p.options.translationEnabled && translator!=null)showLetters()
@@ -295,6 +296,11 @@ class LumaInputMethodService : InputMethodService() {
     private fun acceptBoundary(now: Long): Boolean {
         val original=session.compositionText
         val shortcut=if(session.policy.smartTyping && original.isNotEmpty())matchingPersonal().firstOrNull { it.shortcut.isNotBlank() && it.shortcut.equals(original,true) }?.word else null
+        val foreignKeys=if(shortcut==null)session.foreignKeysAtBoundary()else null
+        if(foreignKeys!=null) {
+            commitBoundary(original,foreignKeys,now)
+            return true
+        }
         val correct=preferences.options.autoCorrection && session.policy.smartTyping && original.length>=4 && preferences.language.glideTag!=null
         if(shortcut==null && correct && adviceRaw!=original) {
             val token=conversionRequest;val field=generation;val language=preferences.language;val personal=matchingPersonal();val blocked=preferences.options.blockOffensive

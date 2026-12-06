@@ -42,6 +42,7 @@ Các mục bên dưới ghi lại phần đã làm và các đầu việc còn m
 - [~] Bám ảnh iPhone do người dùng gửi: đã nền sáng/Inter/tỷ lệ375pt/Shift-Delete spacers/Return icon/function sáng, chụp trực tiếp Redmi; còn thanh gợi ý/mic và feedback visual trước khi kết luận giống.
 - [~] Custom View QWERTY/số/ký hiệu, sáng/tối, shift/caps lock, hit testing và popup (Caps/popup đã test Redmi; theme/một tay còn cần mở rộng).
 - [x] Engine Telex/VNI: dấu thanh, nguyên âm, hoàn tác, xóa, kiểm thử tổ hợp và dữ liệu sai (JVM; mở rộng corpus còn ở nghiệm thu thiết bị).
+- [x] Sửa dấu ngay trong từ Telex/VNI: đổi cả cụm ươ ↔ uô, thống nhất thao tác lặp w/7 sau vần và thêm tùy chọn khôi phục phím khi chốt âm tiết sai. Build, JVM và lint đạt. Máy ảo Android API 37 kiểm tra Telex trong hai chế độ viết của IME và chạy lại bốn ca gõ nhanh. Chưa thử máy thật. [Chi tiết](STATUS.md#sửa-dấu-tiếng-việt-trong-từ-đang-gõ)
 - [~] Nhập liệu an toàn: selection/composition, mật khẩu, email/URL, số/điện thoại, enter/search (password/PIN/email/URL/decimal/multiline đã test Redmi; còn selection/search/phone).
 - [~] Giữ Space di chuyển con trỏ, giữ Delete lặp, double-space period, viết hoa, âm/rung (gesture/delete/caps đã test Redmi; cảm giác rung/âm chưa nghiệm thu).
 - [x] Compose settings + DataStore: chiều cao, cỡ phím, theme, ngôn ngữ, feedback, một tay; navigation/grouped lists/công tắc phong cách iPhone. Build/render và điều hướng thật trên Redmi; lưu scroll riêng từng trang. Độ giống/cảm giác còn cần người dùng đánh giá.
@@ -159,6 +160,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [ ] Giao diện thanh gợi ý "không hay lắm": làm lại kiểu iOS/Laban (3 ô, ô giữa đậm, vạch ngăn, từ đang gõ trong ngoặc kép).
 
 ## Hỏi thêm của user (2026-12-06)
+- [x] Benchmark Telex ở 120 WPM trên máy ảo Android API 37. Khớp 528/528 ký tự qua ba ca gõ đều và chạm chồng. Ca đối chiếu khoảng 10 lần chạm/giây khớp 176/176. Build/test/lint đạt. Chưa đo chạm lệch, điện thoại thật hoặc ô nhập ứng dụng khác. [Kết quả benchmark](STATUS.md#benchmark-gõ-nhanh-telex)
 - [x] Kiểm tra một lượt độ nhạy/phản hồi: độ trễ chạm→vẽ/commit, rung/âm, jank khi gõ nhanh, glide, gợi ý; so ngưỡng iOS/Gboard và sửa điểm chậm. Đo 0.6.1 Redmi 120Hz gõ nhanh trong Brave: IME 200 khung, 0 jank, p50/p90/p99 5/5/6ms; jank chỉ ở màn Gõ thử Compose. Rung/âm phát trên key-down; đã cache Vibrator/AudioManager/VibrationEffect. Chưa đo độ trễ chạm→commit (cần bản debug probe).
 - [x] Tự động viết hoa đầu câu: tùy chọn đã có, đổi tên "Tự động viết hoa đầu câu". "Cảm ứng" → "Rung khi gõ"/"Cường độ rung".
 

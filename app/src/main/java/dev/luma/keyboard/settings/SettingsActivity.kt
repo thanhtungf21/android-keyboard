@@ -629,6 +629,10 @@ class SettingsActivity : ComponentActivity() {
         Toggle("Gõ không gạch chân",o.directTyping){change(o.copy(directTyping=it))}
     }
     Footnote("Gõ không gạch chân ghi chữ thẳng vào ô và sửa dấu tại chỗ như Laban Key. Nếu ô nhập không cho sửa an toàn, Bàn phím tự quay lại cách gõ có gạch chân. Tiếng Trung/Nhật và bản dịch luôn dùng gạch chân.")
+    Group("TIẾNG VIỆT") {
+        Toggle("Khôi phục phím khi âm tiết sai",o.restoreInvalidVietnamese){change(o.copy(restoreInvalidVietnamese=it))}
+    }
+    Footnote("Khi chốt một âm tiết Telex hoặc VNI sai cấu trúc, bàn phím trả lại các phím đã gõ. Ví dụ: gôgle trở về google khi nhấn Dấu cách.")
 }
 
 @Composable private fun FontOptions(o: TypingOptions,change: (TypingOptions)->Unit) {
