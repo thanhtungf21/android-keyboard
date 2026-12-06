@@ -1,12 +1,24 @@
-# Luma Keyboard
+# Bàn phím Android cá nhân của tungnt
 
-Bàn phím Android cá nhân lấy cảm hứng từ trải nghiệm iPhone, triển khai bằng Kotlin, Custom View cho IME và Compose cho cài đặt. Không sử dụng mã nguồn, font hoặc hình emoji độc quyền của Apple.
+Dự án bàn phím Android của **tungnt**, phát triển tiếp từ mã nguồn **Luma Keyboard**. Mã nguồn được duy trì trên nhánh `main` của [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard).
 
-Phiên bản mã nguồn **0.6.9**. Tùy chọn **Hàng phím gọn** đặt dấu phẩy và dấu chấm hai bên phím cách. Thiết lập mới bật Telex và tiếng Anh. VNI, giọng nói, Dịch và dải gợi ý có thể bật trong Cài đặt.
+## Định hướng phát triển
+
+- Sửa lỗi ảnh hưởng đến việc gõ hằng ngày.
+- Bổ sung tính năng theo nhu cầu sử dụng của tungnt.
+- Tùy biến bố cục phím, cử chỉ và thiết lập mặc định cho tungnt.
+
+Xem [lộ trình](docs/ROADMAP.md) và [trạng thái hiện tại](docs/STATUS.md).
+
+## Thay đổi trong 0.6.9
+
+- Sửa lỗi bàn phím trống sau khi thoát bảng Emoji hoặc Dịch.
+- Bật **Cài đặt → Giao diện → Hàng phím gọn** để đặt dấu phẩy và dấu chấm hai bên phím cách. Hai mép hàng áp chót dành cho Shift hoặc đổi trang ký hiệu ở bên trái và Xóa ở bên phải.
+- Thiết lập mới bật Telex và tiếng Anh. VNI, nhập bằng giọng nói, nút Dịch và dải gợi ý mặc định tắt. Các lựa chọn đã lưu vẫn được ưu tiên khi cập nhật.
 
 ## Tải bản cài
 
-Các bản cài cho Android 8.0+ trên ARM 64-bit hoặc x86_64 được đăng tại [GitHub Releases của android-keyboard](https://github.com/thanhtungf21/android-keyboard/releases). Khi có bản phát hành, mục Assets chứa tệp `.apk` và mã kiểm tra SHA-256.
+Bản 0.6.9 đã build và đang chờ ký bằng khóa release hiện có. Khi phát hành, mục **Assets** trên GitHub sẽ có tệp APK cho Android 8.0+ (ARM64 hoặc x86_64) và mã kiểm tra SHA-256. [GitHub Releases](https://github.com/thanhtungf21/android-keyboard/releases).
 
 ## Chức năng đã triển khai
 
@@ -48,7 +60,7 @@ Repository có mã Kotlin/C++, resources, tests, từ điển, model Việt và 
 
 ## Kiểm thử
 
-Bản0.4.1 đạt99 bài `testReleaseUnitTest`, `assembleRelease`, `lintRelease` với0 lỗi/13 cảnh báo. Đã chạy10 kiểm tra gõ/UI và3 kiểm tra/quan sát voice trên release trong màn Gõ thử sản phẩm. Không suy ra mọi app/máy đều ổn định hoặc độ chính xác ngang iPhone. [Phạm vi kiểm chứng](docs/VALIDATION.md).
+Bản 0.6.9 đã qua `assembleRelease`, `testReleaseUnitTest` (173 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 13 cảnh báo). Việc ký bản cài trên GitHub đang chờ khóa release hiện có. Xem [trạng thái bản 0.6.9](docs/STATUS.md#repo-github-của-workspace) và [kết quả kiểm thử các bản Luma trước đây](docs/VALIDATION.md).
 
 Script ADB cần `--serial <serial>`, dùng dữ liệu tổng hợp; một số script hình học dành riêng OPPO/Redmi được ghi trong docstring. Không dùng UTP/`connectedDebugAndroidTest` trên điện thoại cá nhân: cleanup có thể gỡ ứng dụng khi cài test APK thất bại. Ưu tiên máy thử nghiệm và đọc script trước khi chạy.
 
@@ -61,6 +73,8 @@ Không gửi văn bản/nét viết/âm thanh lên dịch vụ nhận dạng. In
 Khóa ký, password/DPAPI, cấu hình SDK cá nhân, ảnh đính kèm, log kiểm thử máy riêng và thư mục build không thuộc repository công khai.
 
 ## Thành phần bên thứ ba và giấy phép
+
+Nền tảng mã nguồn và lịch sử phát triển đến từ Luma Keyboard. Xem [repo Luma gốc](https://github.com/daitn02/luma-keyboard).
 
 Xem [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md), [docs/licenses](docs/licenses) và [notices đóng gói](app/src/main/assets/licenses). Giữ attribution khi phân phối lại dữ liệu/thành phần bên thứ ba.
 

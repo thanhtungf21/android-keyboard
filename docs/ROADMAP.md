@@ -1,8 +1,15 @@
-# Lộ trình Luma Keyboard
+# Lộ trình bàn phím Android cá nhân của tungnt
 
-Nguồn: hai bản yêu cầu tại `docs/requirements/`; bản master bổ sung được ưu tiên.
 `[ ]` chưa làm · `[~]` đang làm · `[x]` đã build và kiểm chứng theo phạm vi ghi trong STATUS.
 Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Tiến độ bản 0.6.9 ở [STATUS](STATUS.md#repo-github-của-workspace).
+
+## Phát triển tiếp từ Luma
+
+- **Sửa lỗi** gặp khi gõ hằng ngày. Ghi cách tái hiện và kiểm tra lại trên thiết bị hoặc cấu hình gặp lỗi.
+- **Phát triển tính năng mới** theo nhu cầu sử dụng của tungnt, ưu tiên các thao tác gõ và chỉnh sửa thường dùng.
+- **Tùy biến cho tungnt** theo phản hồi thực tế về bố cục, cử chỉ và thiết lập mặc định. Tôn trọng các lựa chọn đã lưu khi cập nhật.
+
+Các mục bên dưới ghi lại phần đã làm và các đầu việc còn mở từ nền tảng Luma. Kết quả kiểm thử được ghi theo từng bản và thiết bị.
 
 Đã chạy chạm thật trên Redmi, theme live và xoay dọc/ngang trong fixture; lượt0.2 bổ sung các nhóm chức năng từ8ảnh Gboard. Ma trận ứng dụng, micro câu nói thật, quyền screenshot, hiệu năng, một tay trên máy và accessibility vẫn cần nghiệm thu riêng.
 

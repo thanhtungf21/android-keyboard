@@ -1,6 +1,8 @@
-# Trạng thái Luma Keyboard
+# Trạng thái bàn phím Android cá nhân của tungnt
 
-Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Xem mục [Repo GitHub của workspace](#repo-github-của-workspace) cho bản 0.6.9.
+Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Xem [tình trạng bản 0.6.9](#repo-github-của-workspace) và [định hướng phát triển](ROADMAP.md#phát-triển-tiếp-từ-luma).
+
+## Lịch sử các bản Luma kế thừa
 
 ## Luma 0.6.3/code18 — tìm emoji tối ưu; đã cài Redmi
 Ngày 2026-12-06. Chưa commit/push. APK outputs/LumaKeyboard-0.6.3-release.apk SHA 4A0C20E921739556DC234D9331FA65EE8A0A630E987B5B1098DA9F8A8D9F515C, khóa release, install -r Redmi (giữ dữ liệu). 0.6.2 (bảng nhớ tạm mới, rà Cài đặt, dấu câu thông minh) đã commit local dd9e583.

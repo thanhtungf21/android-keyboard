@@ -1,5 +1,11 @@
 # Quyết định kỹ thuật
 
+## Định hướng dự án cá nhân của tungnt
+
+- Duy trì dự án bàn phím Android của tungnt tại `thanhtungf21/android-keyboard`, nhánh `main`, dựa trên mã nguồn Luma Keyboard. Phạm vi phát triển gồm sửa lỗi, tính năng mới và tùy biến theo nhu cầu sử dụng của tungnt.
+- Giữ ghi công nguồn Luma và các thành phần bên thứ ba. Các ghi chép bên dưới lưu lại bối cảnh kỹ thuật của nền tảng kế thừa.
+- Giữ applicationId `dev.luma.keyboard` và cùng khóa release để hỗ trợ cập nhật tại chỗ và giữ dữ liệu trên thiết bị.
+
 ## 2026-12-05
 - Tên làm việc: Luma Keyboard, package `dev.luma.keyboard`; có thể đổi trước phát hành.
 - Native Kotlin; IME dùng Custom View để kiểm soát hitbox và không tái tạo Compose theo từng lần chạm.
