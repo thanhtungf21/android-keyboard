@@ -6,6 +6,8 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 
 - Bản release (versionCode 30) gồm kéo chỉnh vị trí bàn phím với quả cầu cố định, bộ chọn bố cục Laban Key, iOS và Gboard style, cùng chữ nổi phía trên phím.
 - `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 181 test đạt, 1 bỏ qua, lint 0 lỗi và 15 cảnh báo. APK dùng chứng thư release đã đăng ký và đạt kiểm tra zipalign 16 KiB.
+- Máy ảo Android API 37 xác nhận cài đè từ 0.7.4, chuyển **Hàng phím gọn** sang Laban Key và giữ khoảng cách đã lưu 12 dp. Đã chọn Gboard style và thử kéo lên 32 dp. Cụm phím nâng 84 px, quả cầu giữ nguyên vị trí. Gõ thử xác nhận Telex, Dấu cách, Xóa và Nhập. Chưa thử trên điện thoại thật.
+- GitHub Release `v0.7.5` là bản Latest. Tag và metadata trong APK trỏ cùng commit `3be065a`. Link tải trong README trả HTTP 200. SHA-256 của APK và tệp checksum công khai khớp với bản cục bộ. [Bản phát hành 0.7.5](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.5).
 
 ## Kéo chỉnh vị trí bàn phím
 
