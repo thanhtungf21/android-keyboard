@@ -5,7 +5,7 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 ## Chuẩn bị release 0.7.8
 
 - Build release, unit test và lint đạt với JBR 21: 191 test đạt, 1 bỏ qua. APK đã ký khớp chứng thư đăng ký và kiểm tra căn chỉnh 16 KiB đạt.
-- Máy ảo cài đè bản 0.7.7 lên 0.7.8 thành công, giữ thời điểm cài ban đầu và IME đang chọn. Chưa kiểm tra lại thao tác gõ trên APK release hoặc trên điện thoại thật. Chưa xác nhận phát hành GitHub.
+- Máy ảo cài đè bản 0.7.7 lên 0.7.8 thành công, giữ thời điểm cài ban đầu và IME đang chọn. Chưa kiểm tra lại thao tác gõ trên APK release hoặc trên điện thoại thật. GitHub Release [v0.7.8](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.8) là bản Latest; tag trỏ commit 9e3a2ed, link README trả HTTP 200 và SHA-256 APK trên GitHub khớp tệp cục bộ.
 
 ## default TKeyboard sound
 
