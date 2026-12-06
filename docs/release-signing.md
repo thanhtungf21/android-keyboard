@@ -1,15 +1,33 @@
-# Ký và cập nhật bản release cá nhân của tungnt
+# Build và phát hành tungnt-keyboard
 
-Bản cá nhân phát triển từ Luma Keyboard được phát hành theo yêu cầu tại [GitHub Releases của android-keyboard](https://github.com/thanhtungf21/android-keyboard/releases). Giữ applicationId `dev.luma.keyboard` và dùng cùng khóa release qua các lần cập nhật. Quy trình ký và chuyển khóa dưới đây bắt đầu từ bản Luma 0.4.1 (code 9).
+Repo phát hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Từ 0.7.0, Android nhận diện app là `dev.tungnt.keyboard`. Cài tungnt-keyboard song song với Luma (`dev.luma.keyboard`), rồi bật và chọn tungnt-keyboard trong cài đặt Android. Mỗi app có dữ liệu riêng. Tùy chọn, từ điển và clipboard của Luma ở lại trong Luma.
 
-Khóa PKCS12/RSA3072 và password DPAPI nằm trong .signing, chỉ SID người dùng Windows hiện tại và SYSTEM có quyền. Chứng thư công khai ghi trong release-signing-certificate.json. Không đưa .signing hoặc mật khẩu vào source zip/Git/APK. Giữ bản sao khóa và xuất password an toàn từ tài khoản Windows hiện tại trước khi chuyển PC; DPAPI không tự giải mã được bằng tài khoản/máy khác. Script từ chối tạo khóa thay thế nếu dự án đã đăng ký chứng thư.
+## Build và kiểm thử
 
-- Build và kiểm tra: gradlew.bat :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
-- Ký bằng khóa release hiện có với `scripts/sign-personal-release.ps1`. Tham chiếu chứng thư trong `docs/release-signing-certificate.json` khi xác minh chữ ký APK.
-- Chỉ lần chuyển debug→release đầu tiên: thêm -CreateMigration. Script dùng debug certificate cũ để chứng minh rotation trên API28+, giữ installed-data và signature-permission continuity (quyền receiver AndroidX yêu cầu), không bật rollback/sharedUid/auth. Cài migration APK trong work rồi APK release chính trong outputs. OPPO đã hoàn tất cả hai, firstInstallTime không đổi và APK đang cài khớp SHA256 với gói giao.
-- Các lần sau: tăng versionCode, ký bằng cùng khóa release và adb install -r APK release. Không dùng debug key cũ hoặc tự gỡ app. Không chạy lại migration cho máy đã chuyển xong.
-- Đóng gói: python scripts/package-personal-release.py --serial <serial>. Tool kiểm tra signature,16KiBzipalign, debuggable/DEX,99testReleaseUnitTest/lintRelease, native reports và SHA APK trên máy trước đóng gói; không đưa khóa vào zip.
+Dùng JDK 17, Android SDK 35, Build Tools 36.0.0, NDK 27.0.12077973 và CMake 3.22.1. Đặt `JAVA_HOME` và trỏ `sdk.dir` trong `local.properties` đến SDK trên máy. Chạy từ thư mục gốc trên Windows.
 
-Release giữ JNI/engine không minify để tránh thay đổi cơ chế nhận dạng; không đánh đồng build release với chứng nhận chất lượng toàn bộ thiết bị/tính năng. Kết quả trong docs/qa/release-0.4.1-contract.json và báo cáo outputs.
+```powershell
+.\gradlew.bat :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
+```
 
-Nguồn: https://developer.android.com/tools/apksigner ; https://developer.android.com/studio/publish/app-signing
+Gradle tạo APK chưa ký tại `app/build/outputs/apk/release/app-release-unsigned.apk`. Khi phát hành bản kế tiếp, tăng `versionCode` và cập nhật `versionName` trong `app/build.gradle.kts`.
+
+## Ký APK release trên Windows
+
+Khóa xác nhận danh tính nhà phát hành APK. Tên dự án và địa chỉ GitHub có thể đổi độc lập với khóa. Để cài đè lên tungnt-keyboard, bản kế tiếp phải dùng cùng applicationId và khóa đã đăng ký.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\sign-tungnt-release.ps1 -SdkRoot "$env:LOCALAPPDATA/Android/Sdk"
+```
+
+Lần thiết lập khóa đầu tiên dùng thêm `-InitializeKey` để tạo khóa và đăng ký vân tay SHA-256 của chứng thư trong `docs/tungnt-release-certificate.json`. Sau khi đã đăng ký, các lần ký tiếp theo dùng lệnh trên. Script kiểm tra mã ứng dụng, chữ ký, vân tay chứng thư và căn chỉnh 16 KiB trước khi ghi APK cùng tệp `.sha256` vào `outputs/`.
+
+Khóa PKCS#12 và mật khẩu DPAPI nằm trong `.signing/tungnt-keyboard/`. Sao lưu khóa và lưu mật khẩu riêng bằng phương thức có thể khôi phục trước khi chuyển máy hoặc tài khoản Windows. DPAPI bảo vệ mật khẩu trong ngữ cảnh Windows hiện tại. Chỉ đưa vân tay chứng thư công khai vào Git. Giữ thư mục `.signing` và mật khẩu ngoài GitHub.
+
+## Cài thử và phát hành
+
+1. Cài APK đã ký trên máy thử. Khi cập nhật bản tungnt-keyboard đã cài, dùng `adb -s <serial> install -r outputs/tungnt-keyboard-0.7.0-release.apk` và kiểm tra tùy chọn đã lưu.
+2. Bật và chọn tungnt-keyboard, mở **Gõ thử**, kiểm tra Telex, Xóa, Nhập và **Hàng phím gọn**. Ghi rõ kiểm thử trên máy ảo hay điện thoại thật trong STATUS.
+3. Khi tungnt yêu cầu phát hành, tạo GitHub Release với tag phiên bản (ví dụ `v0.7.0`) trỏ đúng commit đã build. Đính kèm APK đã ký và tệp `.sha256`, ghi các thay đổi và hướng dẫn cài song song với Luma. Đối chiếu SHA-256 của asset trên GitHub với tệp cục bộ.
+
+Tham khảo [cách Android định danh ứng dụng](https://developer.android.com/build/configure-app-module) và [quy trình ký APK](https://developer.android.com/studio/publish/app-signing).

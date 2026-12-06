@@ -8,11 +8,11 @@ android {
     compileSdk = 35
     ndkVersion = "27.0.12077973"
     defaultConfig {
-        applicationId = "dev.luma.keyboard"
+        applicationId = "dev.tungnt.keyboard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 24
-        versionName = "0.6.9"
+        versionCode = 25
+        versionName = "0.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a","x86_64") }
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }

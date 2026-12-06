@@ -123,7 +123,7 @@ class ClipboardPanel(context: Context): LinearLayout(context) {
         items=entries;grid.removeAllViews();refreshClear()
         if(entries.isEmpty()) {
             grid.addView(TextView(context).apply {
-                text="Chưa có mục nào.\nNội dung bạn sao chép khi dùng Luma sẽ hiện ở đây. Mục thường tự xóa sau 1 giờ, mục đã ghim được giữ lại."
+                text="Chưa có mục nào.\nNội dung bạn sao chép khi dùng bàn phím sẽ hiện ở đây. Mục thường tự xóa sau 1 giờ, mục đã ghim được giữ lại."
                 textSize=14f;typeface=font;setTextColor(secondary);gravity=Gravity.CENTER;setPadding(dp(24),dp(28),dp(24),dp(12))
             },LayoutParams(-1,-2))
             return

@@ -88,7 +88,7 @@ class SettingsActivity : ComponentActivity() {
                     Column(Modifier.weight(1f).verticalScroll(scrollStates.getOrPut(screen){ScrollState(0)}).padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
                         Spacer(Modifier.height(0.dp))
                         if(screen==0) {
-                            if(!selected) Group("THIẾT LẬP LUMA") {
+                            if(!selected) Group("THIẾT LẬP TUNGNT-KEYBOARD") {
                                 SettingsLink("Bật bàn phím",if(enabled) "Đã bật" else "") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
                                 Separator()
                                 SettingsLink("Chọn bàn phím","") { getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
@@ -137,7 +137,7 @@ class SettingsActivity : ComponentActivity() {
                                 Separator()
                                 SettingsLink("Quyền riêng tư","") { screen=5 }
                             }
-                            Footnote("Giữ dấu cách để di chuyển con trỏ. Chạm Shift hai lần để khóa chữ hoa. Vuốt để gõ hỗ trợ Việt, Anh, Nga, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha và Ý.\n\nLuma ${BuildConfig.VERSION_NAME} · ${if(BuildConfig.DEBUG) "Bản phát triển" else "Bản release"}. Giọng nói xử lý ngoại tuyến; tiếng Việt có sẵn trong app. Độ chính xác gợi ý, tự sửa, vuốt và nhận giọng nói cần tiếp tục cải thiện.")
+                            Footnote("Giữ dấu cách để di chuyển con trỏ. Chạm Shift hai lần để khóa chữ hoa. Vuốt để gõ hỗ trợ Việt, Anh, Nga, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha và Ý.\n\n${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME} · ${if(BuildConfig.DEBUG) "Bản phát triển" else "Bản release"}. Giọng nói xử lý ngoại tuyến; tiếng Việt có sẵn trong app. Độ chính xác gợi ý, tự sửa, vuốt và nhận giọng nói cần tiếp tục cải thiện.")
                         } else if(screen==2) {
                             Group("ĐANG SỬ DỤNG") {
                                 Choices(prefs.enabledLanguages,prefs.language,{ it.label }) { scope.launch { store.setLanguage(it) } }
@@ -172,7 +172,7 @@ class SettingsActivity : ComponentActivity() {
                                 Stepper("Khoảng cách giữa các hàng",prefs.verticalGap,2,12,1,"${prefs.verticalGap}") { scope.launch { store.save(prefs.copy(verticalGap=it)) } }
                             }
                             KeyboardSizePreview(prefs)
-                            Footnote("Chiều cao dọc và ngang được lưu riêng. Mặt phím lớn làm khe hở nhỏ hơn; vùng chạm vẫn liền nhau. Nếu màn hình không đủ chỗ, Luma tự thu chiều cao để giữ các nút ở đáy.")
+                            Footnote("Chiều cao dọc và ngang được lưu riêng. Mặt phím lớn làm khe hở nhỏ hơn; vùng chạm vẫn liền nhau. Nếu màn hình không đủ chỗ, Bàn phím tự thu chiều cao để giữ các nút ở đáy.")
                             Group("") {SettingsLink("Khôi phục kích thước mặc định","") {scope.launch {store.save(prefs.copy(rowHeight=54,landscapeRowHeight=36,keyScale=100,verticalGap=6,options=prefs.options.copy(systemFontSize=true,fontSize=100)))}}}
                             FontOptions(prefs.options) { scope.launch { store.save(prefs.copy(options=it)) } }
                             Footnote("Tự động thay đổi giao diện sáng hoặc tối theo cài đặt của điện thoại.")
@@ -188,17 +188,17 @@ class SettingsActivity : ComponentActivity() {
                                     if(confirmClear)scope.launch {learningStore.clear();confirmClear=false} else confirmClear=true
                                 }
                             }
-                            Footnote("Khi bật, Luma lưu tần suất từ và cặp từ trên máy để ưu tiên gợi ý. Không lưu nguyên câu, không gửi dữ liệu học lên mạng. Bỏ qua mật khẩu, chế độ riêng tư, email, địa chỉ web và ô yêu cầu không gợi ý; không học từ dán hoặc giọng nói. Tắt sẽ ngừng học; Xóa từ đã học sẽ xóa dữ liệu này, giữ từ điển bạn tự thêm.")
+                            Footnote("Khi bật, Bàn phím lưu tần suất từ và cặp từ trên máy để ưu tiên gợi ý. Không lưu nguyên câu, không gửi dữ liệu học lên mạng. Bỏ qua mật khẩu, chế độ riêng tư, email, địa chỉ web và ô yêu cầu không gợi ý; không học từ dán hoặc giọng nói. Tắt sẽ ngừng học; Xóa từ đã học sẽ xóa dữ liệu này, giữ từ điển bạn tự thêm.")
                             Group("TỰ ĐỘNG SỬA LỖI") {
                                 Toggle("Tự động sửa",o.autoCorrection) { scope.launch { store.save(prefs.copy(options=o.copy(autoCorrection=it))) } };Separator()
                                 Toggle("Dấu câu thông minh",o.smartPunctuation) { scope.launch { store.save(prefs.copy(options=o.copy(smartPunctuation=it))) } }
                             }
                             Group("CHÍNH TẢ VÀ NGỮ PHÁP") {
-                                SettingsLink("Trình kiểm tra chính tả mặc định","") { runCatching { startActivity(Intent("android.settings.SPELL_CHECKER_SETTINGS")) }.onFailure { android.widget.Toast.makeText(this@SettingsActivity,"Mở Cài đặt hệ thống → Ngôn ngữ → Kiểm tra chính tả để chọn Luma",android.widget.Toast.LENGTH_LONG).show() } };Separator()
+                                SettingsLink("Trình kiểm tra chính tả mặc định","") { runCatching { startActivity(Intent("android.settings.SPELL_CHECKER_SETTINGS")) }.onFailure { android.widget.Toast.makeText(this@SettingsActivity,"Mở Cài đặt hệ thống → Ngôn ngữ → Kiểm tra chính tả để chọn tungnt-keyboard",android.widget.Toast.LENGTH_LONG).show() } };Separator()
                                 Toggle("Kiểm tra lỗi chính tả",o.checkSpelling) { scope.launch { store.save(prefs.copy(options=o.copy(checkSpelling=it))) } };Separator()
                                 if(android.os.Build.VERSION.SDK_INT>=31)Toggle("Kiểm tra ngữ pháp cơ bản",o.checkGrammar) { scope.launch { store.save(prefs.copy(options=o.copy(checkGrammar=it))) } }
                             }
-                            Footnote("Chọn Luma làm trình kiểm tra mặc định để kiểm tra trong các ứng dụng có hỗ trợ. Chính tả dùng từ điển Việt/Anh; ngữ pháp hiện có quy tắc lặp từ và một số mẫu câu tiếng Anh. Chỉ xử lý trên máy. Nhấn Xóa ngay sau tự sửa để hoàn tác.")
+                            Footnote("Chọn tungnt-keyboard làm trình kiểm tra mặc định để kiểm tra trong các ứng dụng có hỗ trợ. Chính tả dùng từ điển Việt/Anh; ngữ pháp hiện có quy tắc lặp từ và một số mẫu câu tiếng Anh. Chỉ xử lý trên máy. Nhấn Xóa ngay sau tự sửa để hoàn tác.")
                             Group("ĐỀ XUẤT") {
                                 Toggle("Đề xuất từ",o.suggestWords) { scope.launch { store.save(prefs.copy(options=o.copy(suggestWords=it))) } };Separator()
                                 Toggle("Dải gợi ý",o.suggestionStrip) { scope.launch { store.save(prefs.copy(options=o.copy(suggestionStrip=it))) } };Separator()
@@ -230,10 +230,10 @@ class SettingsActivity : ComponentActivity() {
                             if(prefs.sound) Group("") { Stepper("Âm lượng",prefs.options.soundVolume,0,100,5,"${prefs.options.soundVolume}%") { sampleClick(it);scope.launch { store.save(prefs.copy(options=prefs.options.copy(soundVolume=it))) } } }
                             Footnote("Cường độ rung phụ thuộc phần cứng và cài đặt rung của điện thoại.")
                         } else if(screen==5) {
-                            Footnote("Học thói quen mặc định tắt. Khi bạn bật trong Chỉnh sửa và đề xuất, Luma lưu tần suất từ/cặp từ cục bộ, không lưu nguyên câu hoặc gửi model lên mạng; có công tắc dừng và nút Xóa từ đã học. Không học từ ô nhạy cảm, dữ liệu dán hay giọng nói.")
-                            Footnote("Dịch trên bàn phím mặc định dùng Google Translate qua ML Kit trên thiết bị. Gói dịch khoảng30MB/ngôn ngữ chỉ tải khi bạn chọn; SDK có thể tải cập nhật và gửi số liệu sử dụng/hiệu năng cho Google. Nếu bạn bật Dịch trực tuyến (Cài đặt › Dịch) và nhập API key của mình, câu trong bảng dịch được gửi tới Google Cloud Translation khi có mạng. Luma không lưu lịch sử dịch; bản dịch được ghi vào ô nhập của ứng dụng đang dùng.\n\nDịch tự động do Google Translate cung cấp; Google không bảo đảm độ chính xác, độ tin cậy, tính thương mại, sự phù hợp cho mục đích cụ thể hoặc việc không xâm phạm quyền. Hãy kiểm tra bản dịch trước khi chèn.\n\nhttps://translate.google.com · developers.google.com/ml-kit/terms")
+                            Footnote("Học thói quen mặc định tắt. Khi bạn bật trong Chỉnh sửa và đề xuất, Bàn phím lưu tần suất từ/cặp từ cục bộ, không lưu nguyên câu hoặc gửi model lên mạng; có công tắc dừng và nút Xóa từ đã học. Không học từ ô nhạy cảm, dữ liệu dán hay giọng nói.")
+                            Footnote("Dịch trên bàn phím mặc định dùng Google Translate qua ML Kit trên thiết bị. Gói dịch khoảng30MB/ngôn ngữ chỉ tải khi bạn chọn; SDK có thể tải cập nhật và gửi số liệu sử dụng/hiệu năng cho Google. Nếu bạn bật Dịch trực tuyến (Cài đặt › Dịch) và nhập API key của mình, câu trong bảng dịch được gửi tới Google Cloud Translation khi có mạng. Bàn phím không lưu lịch sử dịch; bản dịch được ghi vào ô nhập của ứng dụng đang dùng.\n\nDịch tự động do Google Translate cung cấp; Google không bảo đảm độ chính xác, độ tin cậy, tính thương mại, sự phù hợp cho mục đích cụ thể hoặc việc không xâm phạm quyền. Hãy kiểm tra bản dịch trước khi chèn.\n\nhttps://translate.google.com · developers.google.com/ml-kit/terms")
                             Footnote("Từ/cụm từ bạn tự thêm được lưu trong Từ điển cá nhân. Lịch sử bảng nhớ tạm mặc định tắt; khi bật, văn bản và ảnh sao chép mới được lưu cục bộ trong1giờ hoặc đến khi bạn xóa mục ghim. Quyền ảnh chỉ dùng cho tùy chọn lưu ảnh chụp màn hình mới. Không gửi clipboard lên mạng.")
-                            Footnote("Nội dung gõ, Pinyin, Kana và vuốt được xử lý trên thiết bị. Luma không ghi nhật ký nội dung gõ, không lưu nét viết và không học từ trường mật khẩu. Tùy chọn và emoji gần đây được lưu cục bộ.\n\nGiọng nói tiếng Việt dùng VietASR/Sherpa-ONNX; các ngôn ngữ khác dùng Vosk trên máy. Micro chỉ mở sau khi bạn cấp quyền và nhấn Bắt đầu nghe; ẩn bàn phím, đổi ô nhập hoặc nhấn Hủy sẽ dừng. Không lưu audio, không gửi âm thanh hoặc bản chép lời lên mạng. Mô hình Việt có sẵn; mô hình ngôn ngữ khác chỉ tải từ alphacephei.com khi bạn chọn Tải. Máy chủ tải mô hình có thể thấy địa chỉ IP và thông tin kết nối.\n\nViết tay dùng Google ML Kit Digital Ink. Mô hình (~20 MB/ngôn ngữ) được tải khi bạn chọn Tải mô hình; sau đó nhận dạng ngoại tuyến. SDK liên hệ Google để tải/cập nhật mô hình và gửi số liệu hiệu năng, sử dụng cùng thông tin thiết bị theo điều khoản ML Kit. Nội dung nét viết và kết quả nhận dạng được xử lý trên máy. Quyền Internet phục vụ tải mô hình Vosk và SDK này.\n\nĐiều khoản: developers.google.com/ml-kit/terms")
+                            Footnote("Nội dung gõ, Pinyin, Kana và vuốt được xử lý trên thiết bị. Bàn phím không ghi nhật ký nội dung gõ, không lưu nét viết và không học từ trường mật khẩu. Tùy chọn và emoji gần đây được lưu cục bộ.\n\nGiọng nói tiếng Việt dùng VietASR/Sherpa-ONNX; các ngôn ngữ khác dùng Vosk trên máy. Micro chỉ mở sau khi bạn cấp quyền và nhấn Bắt đầu nghe; ẩn bàn phím, đổi ô nhập hoặc nhấn Hủy sẽ dừng. Không lưu audio, không gửi âm thanh hoặc bản chép lời lên mạng. Mô hình Việt có sẵn; mô hình ngôn ngữ khác chỉ tải từ alphacephei.com khi bạn chọn Tải. Máy chủ tải mô hình có thể thấy địa chỉ IP và thông tin kết nối.\n\nViết tay dùng Google ML Kit Digital Ink. Mô hình (~20 MB/ngôn ngữ) được tải khi bạn chọn Tải mô hình; sau đó nhận dạng ngoại tuyến. SDK liên hệ Google để tải/cập nhật mô hình và gửi số liệu hiệu năng, sử dụng cùng thông tin thiết bị theo điều khoản ML Kit. Nội dung nét viết và kết quả nhận dạng được xử lý trên máy. Quyền Internet phục vụ tải mô hình Vosk và SDK này.\n\nĐiều khoản: developers.google.com/ml-kit/terms")
                             Group("") {
                                 SettingsLink("Xóa emoji gần đây","") { scope.launch { store.clearRecent();android.widget.Toast.makeText(this@SettingsActivity,"Đã xóa emoji gần đây",android.widget.Toast.LENGTH_SHORT).show() } }
                                 Separator()
@@ -339,7 +339,7 @@ class SettingsActivity : ComponentActivity() {
         if(!granted)android.widget.Toast.makeText(context,"Chưa được cấp quyền truy cập ảnh",android.widget.Toast.LENGTH_SHORT).show()
     }
     Group("") { Toggle("Lưu lịch sử bảng nhớ tạm",o.clipboardEnabled){change(o.copy(clipboardEnabled=it))} }
-    Footnote("Chỉ lưu nội dung mới sao chép khi đang dùng Luma, sau khi bạn bật lịch sử. Không lấy mục đã có sẵn; bỏ qua nội dung được đánh dấu nhạy cảm, trường mật khẩu và chế độ ẩn danh. Mục thường hết hạn sau1giờ; mục ghim giữ đến khi bạn xóa.")
+    Footnote("Chỉ lưu nội dung mới sao chép khi đang dùng bàn phím, sau khi bạn bật lịch sử. Không lấy mục đã có sẵn; bỏ qua nội dung được đánh dấu nhạy cảm, trường mật khẩu và chế độ ẩn danh. Mục thường hết hạn sau1giờ; mục ghim giữ đến khi bạn xóa.")
     if(o.clipboardEnabled)Group("ĐỀ XUẤT") {
         Toggle("Hiện ảnh/văn bản mới trên dải gợi ý",o.clipboardSuggestions){change(o.copy(clipboardSuggestions=it))};Separator()
         Toggle("Gợi ý địa chỉ, điện thoại và email",o.clipboardEntities){change(o.copy(clipboardEntities=it))};Separator()
@@ -349,7 +349,7 @@ class SettingsActivity : ComponentActivity() {
             }
         }
     }
-    Footnote("Chạm biểu tượng bảng nhớ tạm ở đáy bàn phím để dán. Ảnh được lưu cục bộ và chỉ dán vào ứng dụng có hỗ trợ nhận ảnh. Lưu screenshot cần quyền ảnh và Luma đang hiện; không quét ảnh chụp trước khi bật. Nếu chỉ cấp quyền một số ảnh, Luma chỉ đọc được ảnh bạn chọn. Cho phép tất cả ảnh để tự nhận screenshot mới.")
+    Footnote("Chạm biểu tượng bảng nhớ tạm ở đáy bàn phím để dán. Ảnh được lưu cục bộ và chỉ dán vào ứng dụng có hỗ trợ nhận ảnh. Lưu screenshot cần quyền ảnh và bàn phím đang hiện; không quét ảnh chụp trước khi bật. Nếu chỉ cấp quyền một số ảnh, bàn phím chỉ đọc được ảnh bạn chọn. Cho phép tất cả ảnh để tự nhận screenshot mới.")
     if(o.clipboardEnabled && android.os.Build.VERSION.SDK_INT>=34)Group("") { SettingsLink("Thay đổi quyền ảnh / chọn lại ảnh",""){permission.launch(imagePermissions)} }
     Group("DỮ LIỆU ĐÃ LƯU · ${clips.size}") { SettingsLink("Xóa toàn bộ lịch sử",""){scope.launch { history.clear() }} }
     clips.forEach { entry -> Group(if(entry.pinned)"ĐÃ GHIM"else"") {
@@ -370,7 +370,7 @@ class SettingsActivity : ComponentActivity() {
     var key by remember { mutableStateOf(settings.apiKey) }
     var shown by remember { mutableStateOf(false) }
     Group("") { Toggle("Dịch trực tuyến bằng Google Dịch",online) { online=it;settings.online=it } }
-    Footnote("Khi bật và có mạng, câu bạn gõ trong bảng dịch được gửi tới Google Cloud Translation để có bản dịch tốt như Google Dịch. Mất mạng, lỗi key hoặc khi tắt: Luma tự dùng gói dịch trên máy (ML Kit), không gửi câu lên mạng.")
+    Footnote("Khi bật và có mạng, câu bạn gõ trong bảng dịch được gửi tới Google Cloud Translation để có bản dịch tốt như Google Dịch. Mất mạng, lỗi key hoặc khi tắt: Bàn phím tự dùng gói dịch trên máy (ML Kit), không gửi câu lên mạng.")
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Label("API key Google Cloud",14,color=p.secondary)
         BasicTextField(key,{ key=it;settings.apiKey=it },Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.surface).padding(16.dp).semantics { contentDescription="API key Google Cloud" },
@@ -383,7 +383,7 @@ class SettingsActivity : ComponentActivity() {
         }
     }
     if(online && key.isBlank()) Footnote("Cần API key để dịch trực tuyến. Hiện vẫn dùng gói trên máy.")
-    Footnote("Tạo key: console.cloud.google.com › bật Cloud Translation API › Credentials › Create API key. Nên giới hạn key cho ứng dụng Android dev.luma.keyboard và chỉ Cloud Translation API. Google miễn phí 500.000 ký tự/tháng, vượt mức sẽ tính phí theo tài khoản của bạn. Key chỉ lưu trong bộ nhớ riêng của Luma, không sao lưu.\n\nBản dịch do Google Translate cung cấp; Google không bảo đảm độ chính xác, độ tin cậy hoặc sự phù hợp cho mục đích cụ thể. Hãy kiểm tra trước khi gửi.")
+    Footnote("Tạo key: console.cloud.google.com › bật Cloud Translation API › Credentials › Create API key. Nên giới hạn key cho ứng dụng Android ${BuildConfig.APPLICATION_ID} và chỉ Cloud Translation API. Google miễn phí 500.000 ký tự/tháng, vượt mức sẽ tính phí theo tài khoản của bạn. Key chỉ lưu trong bộ nhớ riêng của ứng dụng, không sao lưu.\n\nBản dịch do Google Translate cung cấp; Google không bảo đảm độ chính xác, độ tin cậy hoặc sự phù hợp cho mục đích cụ thể. Hãy kiểm tra trước khi gửi.")
 }
 @Composable private fun EntryField(label: String,value: String,change: (String)->Unit) {
     val p=LocalPalette.current
@@ -447,7 +447,7 @@ class SettingsActivity : ComponentActivity() {
         Toggle("Xóa nguyên từ vừa vuốt",o.deleteGlideWord){change(o.copy(deleteGlideWord=it))};Separator()
         Toggle("Gõ không gạch chân",o.directTyping){change(o.copy(directTyping=it))}
     }
-    Footnote("Gõ không gạch chân ghi chữ thẳng vào ô và sửa dấu tại chỗ như Laban Key. Nếu ô nhập không cho sửa an toàn, Luma tự quay lại cách gõ có gạch chân. Tiếng Trung/Nhật và bản dịch luôn dùng gạch chân.")
+    Footnote("Gõ không gạch chân ghi chữ thẳng vào ô và sửa dấu tại chỗ như Laban Key. Nếu ô nhập không cho sửa an toàn, Bàn phím tự quay lại cách gõ có gạch chân. Tiếng Trung/Nhật và bản dịch luôn dùng gạch chân.")
 }
 
 @Composable private fun FontOptions(o: TypingOptions,change: (TypingOptions)->Unit) {

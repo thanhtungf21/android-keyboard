@@ -1,4 +1,4 @@
-# Bàn phím Android cá nhân của tungnt
+# tungnt-keyboard
 
 Dự án bàn phím Android của **tungnt**, phát triển tiếp từ mã nguồn **Luma Keyboard**. Mã nguồn được duy trì trên nhánh `main` của [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard).
 
@@ -10,15 +10,16 @@ Dự án bàn phím Android của **tungnt**, phát triển tiếp từ mã ngu�
 
 Xem [lộ trình](docs/ROADMAP.md) và [trạng thái hiện tại](docs/STATUS.md).
 
-## Thay đổi trong 0.6.9
+## Thay đổi trong 0.7.0
 
+- tungnt-keyboard có mã ứng dụng và chữ ký release riêng. Cài song song với Luma, sau đó bật và chọn tungnt-keyboard trong cài đặt Android. Dữ liệu và tùy chọn của Luma ở lại trong Luma.
 - Sửa lỗi bàn phím trống sau khi thoát bảng Emoji hoặc Dịch.
 - Bật **Cài đặt → Giao diện → Hàng phím gọn** để đặt dấu phẩy và dấu chấm hai bên phím cách. Hai mép hàng áp chót dành cho Shift hoặc đổi trang ký hiệu ở bên trái và Xóa ở bên phải.
 - Thiết lập mới bật Telex và tiếng Anh. VNI, nhập bằng giọng nói, nút Dịch và dải gợi ý mặc định tắt. Các lựa chọn đã lưu vẫn được ưu tiên khi cập nhật.
 
 ## Tải bản cài
 
-Bản 0.6.9 đã build và đang chờ ký bằng khóa release hiện có. Khi phát hành, mục **Assets** trên GitHub sẽ có tệp APK cho Android 8.0+ (ARM64 hoặc x86_64) và mã kiểm tra SHA-256. [GitHub Releases](https://github.com/thanhtungf21/android-keyboard/releases).
+Khi phát hành, mục **Assets** trên GitHub chứa APK đã ký cho Android 8.0+ (ARM64 hoặc x86_64) và mã kiểm tra SHA-256. [GitHub Releases](https://github.com/thanhtungf21/android-keyboard/releases).
 
 ## Chức năng đã triển khai
 
@@ -54,13 +55,13 @@ chmod +x gradlew
 ./gradlew :app:assembleRelease :app:testReleaseUnitTest :app:lintRelease
 ```
 
-APK debug: `app/build/outputs/apk/debug/`. Gradle tạo APK release **chưa ký** tại `app/build/outputs/apk/release/`; dùng khóa riêng của bạn để ký bản tự build. Private key của bản cá nhân không công khai. Không dùng khóa khác cài đè lên bản đang dùng hoặc tự gỡ app để xử lý lỗi chữ ký.
+Gradle tạo APK debug trong `app/build/outputs/apk/debug/` và APK release chưa ký trong `app/build/outputs/apk/release/`. Xem [cách build, ký, cài thử và phát hành tungnt-keyboard](docs/release-signing.md).
 
 Repository có mã Kotlin/C++, resources, tests, từ điển, model Việt và AAR Sherpa cần cho bản hiện tại. Model/AAR khoảng94 MiB; lần build đầu cần mạng tải Gradle, Android SDK và dependency Maven. Snapshot này không cần Git LFS.
 
 ## Kiểm thử
 
-Bản 0.6.9 đã qua `assembleRelease`, `testReleaseUnitTest` (173 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 13 cảnh báo). Việc ký bản cài trên GitHub đang chờ khóa release hiện có. Xem [trạng thái bản 0.6.9](docs/STATUS.md#repo-github-của-workspace) và [kết quả kiểm thử các bản Luma trước đây](docs/VALIDATION.md).
+Xem [kiểm thử bản hiện tại](docs/STATUS.md) và [kết quả kiểm thử các bản Luma trước đây](docs/VALIDATION.md).
 
 Script ADB cần `--serial <serial>`, dùng dữ liệu tổng hợp; một số script hình học dành riêng OPPO/Redmi được ghi trong docstring. Không dùng UTP/`connectedDebugAndroidTest` trên điện thoại cá nhân: cleanup có thể gỡ ứng dụng khi cài test APK thất bại. Ưu tiên máy thử nghiệm và đọc script trước khi chạy.
 

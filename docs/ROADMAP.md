@@ -1,10 +1,11 @@
-# Lộ trình bàn phím Android cá nhân của tungnt
+# Lộ trình tungnt-keyboard
 
 `[ ]` chưa làm · `[~]` đang làm · `[x]` đã build và kiểm chứng theo phạm vi ghi trong STATUS.
-Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Tiến độ bản 0.6.9 ở [STATUS](STATUS.md#repo-github-của-workspace).
+Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Xem [trạng thái hiện tại](STATUS.md) và [quy trình build và phát hành](release-signing.md).
 
 ## Phát triển tiếp từ Luma
 
+- [x] Build và ký tungnt-keyboard 0.7.0 với mã ứng dụng và khóa release riêng. Máy ảo đã xác nhận cài song song, cài đè tungnt và gõ Telex/Xóa/Nhập. Xem quy trình build/phát hành cho tungnt trong `release-signing.md`.
 - **Sửa lỗi** gặp khi gõ hằng ngày. Ghi cách tái hiện và kiểm tra lại trên thiết bị hoặc cấu hình gặp lỗi.
 - **Phát triển tính năng mới** theo nhu cầu sử dụng của tungnt, ưu tiên các thao tác gõ và chỉnh sửa thường dùng.
 - **Tùy biến cho tungnt** theo phản hồi thực tế về bố cục, cử chỉ và thiết lập mặc định. Tôn trọng các lựa chọn đã lưu khi cập nhật.

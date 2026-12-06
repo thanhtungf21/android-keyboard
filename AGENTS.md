@@ -1,4 +1,4 @@
-# Bàn phím Android cá nhân của tungnt
+# tungnt-keyboard
 
 Dự án phát triển tiếp từ Luma Keyboard. Ưu tiên sửa lỗi khi dùng hằng ngày, bổ sung tính năng theo yêu cầu và tùy biến trải nghiệm gõ cho tungnt. Giữ ghi công nguồn Luma và các thành phần bên thứ ba.
 
@@ -16,12 +16,12 @@ Dự án phát triển tiếp từ Luma Keyboard. Ưu tiên sửa lỗi khi dùn
 - JDK 17; SDK Android 35; Gradle 8.11.1; AGP 8.7.3; Kotlin 2.1.21.
 - `./gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`
 - Kiểm thử thiết bị: `./gradlew.bat :app:connectedDebugAndroidTest` (cần emulator/điện thoại).
-- Trên điện thoại cá nhân ưu tiên `scripts/run-device-tests.ps1 -Adb <adb> -Serial <serial>` sau khi bật/chọn Luma. UTP có thể tự gỡ target app khi cài test APK bị HyperOS từ chối; không dùng lại UTP trên điện thoại cá nhân.
+- Trên thiết bị thử nghiệm, dùng `scripts/run-device-tests.ps1 -Adb <adb> -Serial <serial>` với APK debug sau khi bật/chọn tungnt-keyboard. Kiểm tra bản release trong màn Gõ thử. UTP có thể tự gỡ target app khi cài test APK bị HyperOS từ chối; không dùng UTP trên điện thoại cá nhân.
 - Không tick kiểm thử máy thật khi chỉ kiểm thử JVM/emulator.
 - Không tự commit/push/publish; APK debug để cài thử, chưa dùng phát hành.
 - Trước kết thúc lượt có code, cập nhật STATUS và ROADMAP, ghi rõ giới hạn kiểm chứng.
 - OPPO/ColorOS16: root IME phải tính cả captionBar (nút hide/switch), không chỉ navigationBars. Password có thể chuyển OEM securekeyboard; không tắt để ép kiểm thử. Installer phải chọn continue→acknowledge→still install, tránh nút取消安装 và ads. Nếu tạm giữ máy sáng bằngsvc power stayon, ghi giá trị cũ và khôi phục cuối lượt.
 
 ## Release cá nhân đã được yêu cầu
-- Bản cập nhật 0.6.9 (code 24) chờ ký bằng khóa release hiện có trong `.signing` (gitignored, DPAPI). Giữ applicationId `dev.luma.keyboard` để hỗ trợ cài đè. Chứng thư công khai trong `docs/release-signing-certificate.json`. Không tạo lại khóa hoặc đưa secrets vào source/Git/APK.
-- Build/test/lint release, ký bằng scripts/sign-personal-release.ps1; package-personal-release.py xác minh APK trên OPPO. Debug→release migration đã xong; cập nhật tiếp dùng cùng khóa release, không debug key/uninstall/UTP. Không publish nếu chưa được yêu cầu.
+- `tungnt-keyboard` dùng applicationId `dev.tungnt.keyboard` và khóa riêng trong `.signing/tungnt-keyboard` (gitignored, DPAPI). Giữ cùng khóa cho mọi bản cập nhật tungnt-keyboard. Mã SHA-256 chứng thư công khai nằm trong `docs/tungnt-release-certificate.json`.
+- Build/test/lint và ký theo `docs/release-signing.md`, dùng `scripts/sign-tungnt-release.ps1`. Script ký và đóng gói Luma cũ dành cho lịch sử `dev.luma.keyboard`. Chỉ phát hành khi có yêu cầu.

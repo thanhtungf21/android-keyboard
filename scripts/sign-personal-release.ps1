@@ -13,6 +13,9 @@ $signer = Join-Path $SdkRoot 'build-tools/36.0.0/apksigner.bat'
 $keytool = Join-Path $env:JAVA_HOME 'bin/keytool.exe'
 $unsigned = Join-Path $projectRoot 'app/build/outputs/apk/release/app-release-unsigned.apk'
 $metadata = Get-Content -LiteralPath (Join-Path $projectRoot 'app/build/outputs/apk/release/output-metadata.json') -Raw | ConvertFrom-Json
+if ($metadata.applicationId -ne 'dev.luma.keyboard') {
+    throw 'This script is for legacy Luma APKs. Use sign-tungnt-release.ps1 for tungnt-keyboard.'
+}
 $version = $metadata.elements[0].versionName
 $outputPath = Join-Path $projectRoot "outputs/LumaKeyboard-$version-release.apk"
 $migrationPath = Join-Path $projectRoot "work/LumaKeyboard-$version-migration.apk"

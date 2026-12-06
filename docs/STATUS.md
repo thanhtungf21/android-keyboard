@@ -1,6 +1,12 @@
-# Trạng thái bàn phím Android cá nhân của tungnt
+# Trạng thái tungnt-keyboard
 
-Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`. Xem [tình trạng bản 0.6.9](#repo-github-của-workspace) và [định hướng phát triển](ROADMAP.md#phát-triển-tiếp-từ-luma).
+Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
+
+## tungnt-keyboard 0.7.0
+
+- Bản cá nhân đầu tiên mang tên `tungnt-keyboard`, applicationId `dev.tungnt.keyboard`, versionCode 25. Cài song song với Luma. Android quản lý riêng dữ liệu của từng app.
+- APK dùng khóa tungnt-keyboard riêng. Kiểm tra chữ ký, SHA-256 chứng thư và zipalign 16 KiB đều đạt. Xem [quy trình build và phát hành](release-signing.md).
+- `assembleRelease`, `testReleaseUnitTest` (173 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 13 cảnh báo) đạt. Máy ảo Android API 37 cài song song với Luma, cài đè APK tungnt cùng khóa giữ thời điểm cài ban đầu, bật được IME và gõ Telex, Xóa, Nhập trong Gõ thử. Chưa thử bản này trên điện thoại thật.
 
 ## Lịch sử các bản Luma kế thừa
 
@@ -63,4 +69,4 @@ Ngày 2026-12-06. Chưa commit/push. APK outputs/LumaKeyboard-0.6.3-release.apk 
 
 - `origin` trỏ tới `https://github.com/thanhtungf21/android-keyboard.git` và `main` theo dõi `origin/main`. Bản 0.6.9 (code 24) giữ bản sửa bàn phím trống, tùy chọn Hàng phím gọn và các mặc định mới.
 - Nhánh cục bộ `archive/other-repo-integration` lưu lần hợp nhất với repo khác trước khi địa chỉ được sửa. Nhánh `main` dùng lịch sử của repo đúng.
-- Build lại từ commit `4b736bf`. `assembleRelease`, `testReleaseUnitTest` (173 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 13 cảnh báo) đạt. APK chưa ký đạt kiểm tra manifest, DEX và zipalign 16 KiB. Chưa thử bản 0.6.9 trên điện thoại thật. GitHub Releases của repo hiện hành đang chờ khóa ký release cũ trong `.signing`.
+- Build lại bản Luma 0.6.9 từ commit `4b736bf`. `assembleRelease`, `testReleaseUnitTest` (173 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 13 cảnh báo) đạt. APK chưa ký đạt kiểm tra manifest, DEX và zipalign 16 KiB. Chưa thử bản 0.6.9 trên điện thoại thật. Bản Luma 0.6.9 dừng ở APK chưa ký tại thời điểm chuyển sang tungnt-keyboard 0.7.0.
