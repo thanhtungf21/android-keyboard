@@ -2,10 +2,12 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Tên ngôn ngữ trên phím cách
+## TKeyboard 0.7.3
 
 - Tên ngôn ngữ căn giữa phím cách trên các bố cục có phím này. Telex và VNI dùng **Tiếng Việt**, tiếng Anh dùng **English**. Đổi ngôn ngữ bằng phím địa cầu cập nhật nhãn theo bố cục đang dùng. Chế độ tìm emoji vẫn hiện nhãn tìm kiếm.
-- `assembleDebug`, `testDebugUnitTest` và `lintDebug` đạt với JBR 21, đích Java 17. Có 175 test đạt, 1 bỏ qua, lint 0 lỗi và 50 cảnh báo. Máy ảo Android API 37 xác nhận đổi nhãn Tiếng Việt → English → Tiếng Việt bằng địa cầu trong ô Địa chỉ web của Gõ thử ở chế độ tối. Chưa thử trên điện thoại thật. APK debug ở `outputs/TKeyboard-space-language-debug.apk`.
+- `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JBR 21, đích Java 17. Có 175 test đạt, 1 bỏ qua, lint 0 lỗi và 15 cảnh báo. APK dùng chứng thư release hiện có và đạt kiểm tra zipalign 16 KiB.
+- Máy ảo Android API 37 xác nhận cài đè từ 0.7.2, giữ thiết lập Giao diện, đổi nhãn Tiếng Việt → English → Tiếng Việt trong ô Địa chỉ web ở chế độ tối và gõ Telex, Dấu cách, Xóa, Nhập trong Gõ thử. Đã bật Hàng phím gọn để kiểm tra và khôi phục thiết lập sau khi thử. Chưa thử trên điện thoại thật.
+- GitHub Release `v0.7.3` (versionCode 28) trỏ tới commit build `b678a0c` và được đặt là Latest. Link tải trong README trả HTTP 200. SHA-256 của APK trên GitHub và tệp checksum công khai khớp với bản cục bộ. [Bản phát hành 0.7.3](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.7.3).
 
 ## TKeyboard 0.7.2
 

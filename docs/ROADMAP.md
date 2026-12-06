@@ -5,7 +5,7 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 
 ## Phát triển tiếp từ Luma
 
-- [~] Phát hành TKeyboard 0.7.3 với tên ngôn ngữ căn giữa phím cách và cập nhật link tải APK trong README.
+- [x] Phát hành TKeyboard 0.7.3 với tên ngôn ngữ căn giữa phím cách. Đã xác nhận cài đè trên máy ảo, kiểm tra SHA-256 trên GitHub và link tải APK trong README.
 
 - [x] Phát hành TKeyboard 0.7.2 có tên và biểu tượng mới. Đã xác nhận cài đè trên máy ảo, kiểm tra SHA-256 trên GitHub và link tải APK trong README.
 
