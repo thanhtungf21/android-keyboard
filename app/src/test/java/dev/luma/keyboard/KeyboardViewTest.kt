@@ -10,6 +10,7 @@ import dev.luma.keyboard.engine.EditorPolicy
 import dev.luma.keyboard.settings.KeyboardPreferences
 import dev.luma.keyboard.settings.KeyboardTheme
 import dev.luma.keyboard.settings.OneHand
+import dev.luma.keyboard.settings.TypingOptions
 import dev.luma.keyboard.ui.IosKeyboardView
 import org.junit.Assert.*
 import org.junit.Test
@@ -26,10 +27,10 @@ import java.time.Duration
 @Config(sdk=[35],qualifiers="w393dp-h873dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class KeyboardViewTest {
-    private fun create(width: Int=786): IosKeyboardView {
+    private fun create(width: Int=786, options: TypingOptions=TypingOptions()): IosKeyboardView {
         val c: Context=RuntimeEnvironment.getApplication()
         return IosKeyboardView(c).apply {
-            updateState(KeyboardPreferences(),EditorPolicy(1),false,false)
+            updateState(KeyboardPreferences(options=options),EditorPolicy(1),false,false)
             measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1000,View.MeasureSpec.AT_MOST))
             layout(0,0,measuredWidth,measuredHeight)
         }
@@ -49,7 +50,7 @@ class KeyboardViewTest {
     }
     @Test @Config(sdk=[26]) @GraphicsMode(GraphicsMode.Mode.LEGACY)
     fun api26SoftwareRenderingKeepsTypingAndCandidateUpdates() {
-        val view=create();val committed=mutableListOf<String>();view.onKey={committed.add(it)}
+        val view=create(options=TypingOptions(suggestionStrip=true));val committed=mutableListOf<String>();view.onKey={committed.add(it)}
         view.setCandidates(listOf("xin","chào","bạn"))
         val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
@@ -76,6 +77,34 @@ class KeyboardViewTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(430))
         event(view,MotionEvent.ACTION_MOVE,x+60,y);event(view,MotionEvent.ACTION_UP,x+60,y)
         assertTrue(keys.contains("CURSOR_START"));assertTrue(keys.any { it.startsWith("CURSOR:") });assertFalse(keys.contains("SPACE"))
+    }
+    @Test fun compactReturnTapAndHoldDoDifferentActions() {
+        val view = create()
+        val prefs = view.preferences
+        val compactPrefs = prefs.copy(options = prefs.options.copy(compactRows = true))
+        view.updateState(compactPrefs, EditorPolicy(1), false, false)
+        val actions = mutableListOf<String>()
+        view.onKey = { actions.add(it) }
+        val (x, y) = center(view, "Xuống dòng")
+        event(view, MotionEvent.ACTION_DOWN, x, y)
+        event(view, MotionEvent.ACTION_UP, x, y)
+        assertEquals(listOf("RETURN"), actions)
+        val (modeX, modeY) = center(view, "123")
+        event(view, MotionEvent.ACTION_DOWN, modeX, modeY)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+        event(view, MotionEvent.ACTION_UP, modeX, modeY)
+        assertEquals(listOf("RETURN", "SETTINGS"), actions)
+        view.updateState(compactPrefs.copy(options = compactPrefs.options.copy(emojiKey = false)), EditorPolicy(1), false, false)
+        event(view, MotionEvent.ACTION_DOWN, x, y)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+        event(view, MotionEvent.ACTION_UP, x, y)
+        assertEquals(listOf("RETURN", "SETTINGS", "RETURN"), actions)
+        view.updateState(compactPrefs, EditorPolicy(1), false, false)
+        event(view, MotionEvent.ACTION_DOWN, x, y)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+        event(view, MotionEvent.ACTION_UP, x, y)
+        assertEquals(listOf("RETURN", "SETTINGS", "RETURN", "FINISH"), actions)
+        center(view, "Tìm emoji")
     }
     @Test fun slidingOnSpaceEntersTrackpadImmediatelyAndEndsOnRelease() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
@@ -174,8 +203,10 @@ class KeyboardViewTest {
     @Test fun toolsSitInTheBottomRowBesideTheGlobeNeverAboveTheKeys() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
         fun nodes()=(0..100).mapNotNull { view.accessibilityNodeProvider.createAccessibilityNodeInfo(it)?.let { n -> (n.text?.toString() ?: "") to android.graphics.Rect().also { r -> n.getBoundsInScreen(r) } } }
+        view.setCandidates(listOf("là","và","có"))
+        assertTrue(nodes().none { it.first in listOf("Dịch văn bản","Nhập bằng giọng nói","là","và","có") })
         for(strip in listOf(false,true)) {
-            view.updateState(KeyboardPreferences(options=dev.luma.keyboard.settings.TypingOptions(suggestionStrip=strip,clipboardEnabled=true)),EditorPolicy(1),false,false)
+            view.updateState(KeyboardPreferences(options=TypingOptions(suggestionStrip=strip,clipboardEnabled=true,voiceEnabled=true,translationEnabled=true)),EditorPolicy(1),false,false)
             if(strip)view.setCandidates(listOf("là","và","có"))
             val all=nodes();val globe=all.first { it.first=="Đổi ngôn ngữ" }.second;val q=all.first { it.first=="q" || it.first=="Q" }.second
             for(label in listOf("Dịch văn bản","Bảng nhớ tạm","Nhập bằng giọng nói")) {
@@ -230,7 +261,7 @@ class KeyboardViewTest {
         gesture();assertEquals(1,strokes.size)
     }
     @Test fun numberPageResizesWhenCandidateStripDisappearsAndNewEditorStartsWithLetters() {
-        val view=create();val originalHeight=view.height
+        val view=create(options=TypingOptions(suggestionStrip=true));val originalHeight=view.height
         val (x,y)=center(view,"123");event(view,MotionEvent.ACTION_DOWN,x,y);event(view,MotionEvent.ACTION_UP,x,y)
         assertTrue(view.isLayoutRequested)
         view.measure(View.MeasureSpec.makeMeasureSpec(786,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1000,View.MeasureSpec.AT_MOST))
@@ -315,7 +346,7 @@ class KeyboardViewTest {
         assertEquals(listOf("LITERAL:1"),emitted);assertEquals(0,glides)
     }
     @Test fun candidatePagerUpdateKeepsHeldLetterHighlightedAndCommitsOriginalKey() {
-        val view=create();val events=ArrayList<String>();view.onKey=events::add
+        val view=create(options=TypingOptions(suggestionStrip=true));val events=ArrayList<String>();view.onKey=events::add
         view.setCandidates(listOf("one","two","three"))
         val (x,y)=center(view,"q");event(view,MotionEvent.ACTION_DOWN,x,y)
         view.setCandidates(listOf("a","b","c","d"))

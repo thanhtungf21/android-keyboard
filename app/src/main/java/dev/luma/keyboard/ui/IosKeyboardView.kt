@@ -100,6 +100,9 @@ class IosKeyboardView(context: Context) : View(context) {
         else -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }
     private val ios26 get() = preferences.options.ios26Style
+    private val compactRows get() = mode != LayoutMode.EMOJI && mode != LayoutMode.NUMBER_PAD &&
+        KeyboardLayout.usesCompactRows(policy, preferences, searching)
+    private val compactEmojiShortcut get() = compactRows && preferences.options.emojiKey
     private val backgroundColor get() = if(ios26) (if(dark) Color.rgb(36,36,38) else Color.rgb(222,224,230)) else if(dark) Color.rgb(51,51,51) else Color.rgb(213,215,223)
     private val foregroundColor get() = if(dark) Color.WHITE else Color.rgb(18,18,20)
     private val specialColor get() = if(ios26) keyColor else if(dark) Color.rgb(79,79,79) else Color.rgb(232,234,240)
@@ -114,7 +117,7 @@ class IosKeyboardView(context: Context) : View(context) {
      * Kept as an empty hook so the strip code paths stay simple.
      */
     private val topTools: List<Pair<String,String>> get() = if(true) emptyList() else buildList {
-        if(policy.compose && !policy.noLearning)add("TRANSLATE" to "Dịch văn bản")
+        if(policy.compose && !policy.noLearning && preferences.options.translationEnabled)add("TRANSLATE" to "Dịch văn bản")
         if(!policy.noLearning && !policy.numeric && preferences.options.clipboardEnabled)add("CLIPBOARD" to "Bảng nhớ tạm")
         if(policy.compose && preferences.language==dev.luma.keyboard.engine.InputLanguage.CHINESE_PINYIN)add("HANDWRITING" to "Viết tay chữ Hán")
         if(policy.compose && !policy.noLearning && preferences.options.voiceEnabled)add("VOICE" to "Nhập bằng giọng nói")
@@ -282,7 +285,7 @@ class IosKeyboardView(context: Context) : View(context) {
             if(!policy.password && !policy.numeric && preferences.options.languageKey)add("LANG" to "Đổi ngôn ngữ")
             if(translationMode)add("CLOSE_TRANSLATION" to "ABC")
             else {
-                if(policy.compose && !policy.noLearning)add("TRANSLATE" to "Dịch văn bản")
+                if(policy.compose && !policy.noLearning && preferences.options.translationEnabled)add("TRANSLATE" to "Dịch văn bản")
                 if(!policy.noLearning && !policy.numeric && preferences.options.clipboardEnabled)add("CLIPBOARD" to "Bảng nhớ tạm")
                 if(policy.compose && preferences.language==dev.luma.keyboard.engine.InputLanguage.CHINESE_PINYIN)add("HANDWRITING" to "Viết tay chữ Hán")
                 if(policy.compose && !policy.noLearning && preferences.options.voiceEnabled)add("VOICE" to "Nhập bằng giọng nói")
@@ -291,7 +294,7 @@ class IosKeyboardView(context: Context) : View(context) {
         val moved=if(conversionStrip)topTools.map { it.first }.toSet() else emptySet()
         val tools=allTools.filter { it.first !in moved }
         val inRow=setOf("LANG","VOICE","CLOSE_TRANSLATION")
-        val baseRows=KeyboardLayout.rows(mode,policy,preferences.language,preferences)
+        val baseRows=KeyboardLayout.rows(mode,policy,preferences.language,preferences,emojiSearch=searching)
         // iPhone landscape: globe and mic sit in the bottom row itself (globe · 123 · space · return · mic).
         // iOS 26 landscape: globe sits in the left margin level with the bottom row; the row keeps 123 · space · return.
         val layoutRows=baseRows
@@ -427,7 +430,14 @@ class IosKeyboardView(context: Context) : View(context) {
             if(shadow && !ios26)canvas.drawRoundRect(rect.left,rect.top+shadowOffset,rect.right,rect.bottom+shadowOffset,radius,radius,paint)
             // iOS 26: plain return is a grey ↵ key; actions (search, send, go…) stay blue.
             val action=key.value=="RETURN" && !(ios26 && policy.actionLabel=="return" && !searching)
-            paint.color=if(pressed) if(action) Color.rgb(0,92,200) else if(dark) Color.rgb(150,150,157) else Color.rgb(184,190,200) else if(action) Color.rgb(0,122,255) else if(key.value=="SHIFT" && shifted) Color.WHITE else if(key.special) specialColor else keyColor
+            paint.color=when {
+                pressed -> if(action) Color.rgb(0,92,200) else if(dark) Color.rgb(150,150,157) else Color.rgb(184,190,200)
+                action -> Color.rgb(0,122,255)
+                key.value=="SHIFT" && shifted -> Color.WHITE
+                key.special && compactRows -> if(dark) Color.rgb(58,58,64) else Color.rgb(200,205,216)
+                key.special -> specialColor
+                else -> keyColor
+            }
             canvas.drawRoundRect(rect,radius,radius,paint)
         }
         val label=if(key.value.length==1 && shifted) key.upperLabel else key.label
@@ -445,6 +455,14 @@ class IosKeyboardView(context: Context) : View(context) {
         else if(icon && header && key.value in toolValues) { canvas.save();canvas.scale(.78f,.78f,key.bounds.centerX(),key.bounds.centerY());icon(canvas,key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor);canvas.restore() }
         else if(icon) icon(canvas,key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor)
         else text(canvas,label,key.bounds.centerX(),key.bounds.centerY(),when { emoji->29f; key.value=="TOOLS"->26f; key.value.startsWith("CANDIDATE:")->18f; key.value.length==1->if(sideWidth>0)20f else 22.5f; else->15f },labelColor,key.bounds.width()-6*dp,key.bounds.height()*.72f)
+        if(key.value=="RETURN" && compactEmojiShortcut) {
+            val x=rect.right-8*unit
+            val y=rect.top+8*unit
+            canvas.save()
+            canvas.scale(.52f,.52f,x,y)
+            icon(canvas,"EMOJI",x,y,labelColor)
+            canvas.restore()
+        }
         canvas.restore()
         if(mode==LayoutMode.LETTERS && !header && (preferences.options.longPressSymbols || preferences.options.flickSymbols)) {
             KeyboardLayout.symbolFor(key.value)?.let { text(canvas,it,key.bounds.right-10*unit,key.bounds.top+10*unit,9f,foregroundColor) }
@@ -584,6 +602,10 @@ class IosKeyboardView(context: Context) : View(context) {
                 "SPACE" -> { if(!searching) startTrackpad(p) }
                 "LANG" -> { onKey("PICKER");p.handled=true }
                 "EMOJI" -> { onKey("SETTINGS");p.handled=true }
+                "RETURN", "MODE" -> if(compactEmojiShortcut) {
+                    p.handled=true
+                    activateCompactShortcut(value)
+                }
                 else -> if(!policy.password && !searching) { p.alternatives=(if(preferences.options.longPressSymbols)listOfNotNull(KeyboardLayout.symbolFor(value))else emptyList())+KeyboardLayout.alternativeCharacters(value) }
             }
             invalidate()
@@ -595,6 +617,10 @@ class IosKeyboardView(context: Context) : View(context) {
         onKey("CURSOR_START");p.cursor=true;p.handled=true;p.motion=TrackpadMotion();p.vertical=TrackpadMotion(26f,2f);p.lastX=p.x;p.lastY=p.y;p.lastTime=android.os.SystemClock.uptimeMillis();onFeedback();announceForAccessibility("Điều khiển con trỏ")
     }
     private var typedInSymbols=false
+    private fun activateCompactShortcut(value: String) {
+        if (value == "RETURN") activate("EMOJI") else onKey("SETTINGS")
+    }
+
     private fun activate(value: String) {
         if(value=="TOOLS" || value=="TOOLS_CLOSE") { toolsExpanded=value=="TOOLS";rebuild();invalidate();return }
         // Any other key (typing, a tool, a suggestion) folds the tools back into the ⋯ button.
@@ -653,6 +679,13 @@ class IosKeyboardView(context: Context) : View(context) {
                 val location=IntArray(2);getLocationOnScreen(location)
                 setBoundsInScreen(Rect((location[0]+key.bounds.left).toInt(),(location[1]+key.bounds.top).toInt(),(location[0]+key.bounds.right).toInt(),(location[1]+key.bounds.bottom).toInt()))
                 addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
+                if(compactEmojiShortcut && (key.value=="RETURN" || key.value=="MODE")) {
+                    isLongClickable=true
+                    addAction(AccessibilityNodeInfo.AccessibilityAction(
+                        AccessibilityNodeInfo.ACTION_LONG_CLICK,
+                        if(key.value=="RETURN") "Mở emoji" else "Mở Cài đặt"
+                    ))
+                }
                 addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS)
                 addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
                 isAccessibilityFocused=hovered==virtualViewId
@@ -662,6 +695,9 @@ class IosKeyboardView(context: Context) : View(context) {
             val key=keys.getOrNull(virtualViewId) ?: return false
             when(action) {
                 AccessibilityNodeInfo.ACTION_CLICK -> { activate(key.value);onFeedback();return true }
+                AccessibilityNodeInfo.ACTION_LONG_CLICK -> if(compactEmojiShortcut && (key.value=="RETURN" || key.value=="MODE")) {
+                    activateCompactShortcut(key.value);onFeedback();return true
+                }
                 AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> { hovered=virtualViewId;sendVirtualEvent(virtualViewId,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);invalidate();return true }
                 AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> { hovered=-1;sendVirtualEvent(virtualViewId,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED);invalidate();return true }
             }

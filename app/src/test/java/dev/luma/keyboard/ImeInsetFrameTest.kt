@@ -5,6 +5,9 @@ import android.graphics.Rect
 import android.view.View
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import dev.luma.keyboard.engine.EditorPolicy
+import dev.luma.keyboard.settings.KeyboardPreferences
+import dev.luma.keyboard.settings.TypingOptions
 import dev.luma.keyboard.ui.ImeInsetFrame
 import dev.luma.keyboard.ui.IosKeyboardView
 import org.junit.Assert.*
@@ -20,6 +23,7 @@ class ImeInsetFrameTest {
     @Test fun systemCaptionButtonsStayOutsideEveryKeyboardHitboxAndInsetsCanShrink() {
         val context=RuntimeEnvironment.getApplication()
         val frame=ImeInsetFrame(context);val keyboard=IosKeyboardView(context)
+        keyboard.updateState(KeyboardPreferences(options=TypingOptions(voiceEnabled=true)),EditorPolicy(1),false,false)
         frame.addView(keyboard,FrameLayout.LayoutParams(-1,-2))
         fun layout(caption: Int) {
             frame.dispatchApplyWindowInsets(WindowInsets.Builder().setInsets(WindowInsets.Type.navigationBars(),Insets.of(0,0,0,48)).setInsets(WindowInsets.Type.captionBar(),Insets.of(0,0,0,caption)).build())

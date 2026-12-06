@@ -24,7 +24,7 @@ class KeyboardSizingTest {
     private fun check(landscape: Boolean) {
         val context=RuntimeEnvironment.getApplication()
         for(big in listOf(false,true))for(hand in OneHand.entries) {
-            val prefs=KeyboardPreferences(rowHeight=if(big)76 else 42,landscapeRowHeight=if(big)48 else 28,keyScale=if(big)115 else 70,verticalGap=if(big)12 else 2,oneHand=hand,options=TypingOptions(numberRow=true,systemFontSize=false,fontSize=140))
+            val prefs=KeyboardPreferences(rowHeight=if(big)76 else 42,landscapeRowHeight=if(big)48 else 28,keyScale=if(big)115 else 70,verticalGap=if(big)12 else 2,oneHand=hand,options=TypingOptions(numberRow=true,systemFontSize=false,fontSize=140,voiceEnabled=true))
             val view=IosKeyboardView(context);view.updateState(prefs,EditorPolicy(1),false,false)
             val width=if(landscape)1280 else 640
             val limit=if(landscape)400 else 800

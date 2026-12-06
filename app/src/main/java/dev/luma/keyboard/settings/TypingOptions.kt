@@ -12,7 +12,7 @@ data class TypingOptions(
     val systemFontSize: Boolean=true,
     val fontSize: Int=100,
     val emojiSize: Int=100,
-    val suggestionStrip: Boolean=true,
+    val suggestionStrip: Boolean=false,
     val autoSpacePunctuation: Boolean=false,
     val apostropheReturn: Boolean=true,
     val longPressSymbols: Boolean=false,
@@ -31,7 +31,7 @@ data class TypingOptions(
     val clipboardSuggestions: Boolean=true,
     val clipboardEntities: Boolean=true,
     val clipboardScreenshots: Boolean=false,
-    val voiceEnabled: Boolean=true,
+    val voiceEnabled: Boolean=false,
     val smartTouch: Boolean=true,
     val trackpadDelay: Int=350,
     val directTyping: Boolean=true,
@@ -42,5 +42,7 @@ data class TypingOptions(
     /** iOS 26 Liquid Glass: translucent, blurred backdrop (Android 12+ with cross-window blur). */
     val glassBackground: Boolean=true,
     /** Recent emoji in an empty suggestion strip (iOS 26 style). Off by default. */
-    val recentEmojiStrip: Boolean=false
+    val recentEmojiStrip: Boolean=false,
+    val compactRows: Boolean=false,
+    val translationEnabled: Boolean=false
 )

@@ -7,11 +7,21 @@ import dev.luma.keyboard.settings.KeyboardPreferences
 enum class LayoutMode { LETTERS, NUMBERS, SYMBOLS, NUMBER_PAD, EMOJI }
 data class KeySpec(val value: String, val weight: Float = 1f, val label: String = value)
 object KeyboardLayout {
-    fun rows(mode: LayoutMode, policy: EditorPolicy,language: InputLanguage=InputLanguage.TELEX,prefs: KeyboardPreferences=KeyboardPreferences()): List<List<KeySpec>> {
+    fun usesCompactRows(policy: EditorPolicy, prefs: KeyboardPreferences, emojiSearch: Boolean = false): Boolean =
+        prefs.options.compactRows && !emojiSearch && !policy.password && !policy.numeric && !policy.email && !policy.url
+
+    fun rows(mode: LayoutMode, policy: EditorPolicy,language: InputLanguage=InputLanguage.TELEX,prefs: KeyboardPreferences=KeyboardPreferences(), emojiSearch: Boolean = false): List<List<KeySpec>> {
         fun letters(s: String) = s.map { KeySpec(it.toString()) }
         val alphabet=(if(policy.email || policy.url || policy.password) InputLanguage.ENGLISH else language).letterRows
         val o=prefs.options
-        val bottom = if(policy.password) listOf(KeySpec("MODE",1.5f,"123"),KeySpec("SPACE",6f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else buildList {
+        val compact = usesCompactRows(policy, prefs, emojiSearch)
+        val bottom = if(compact) listOf(
+            KeySpec("MODE", 1.5f, "123"),
+            KeySpec(","),
+            KeySpec("SPACE", 4.75f, "space"),
+            KeySpec("."),
+            KeySpec("RETURN", 1.75f, policy.actionLabel)
+        ) else if(policy.password) listOf(KeySpec("MODE",1.5f,"123"),KeySpec("SPACE",6f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else buildList {
             add(KeySpec("MODE",1.25f,"123"))
             if(o.emojiKey)add(KeySpec("EMOJI",1.25f,"Emoji"))
             if(o.commaKey)add(KeySpec(",",.8f))
@@ -19,11 +29,22 @@ object KeyboardLayout {
             if(o.periodKey)add(KeySpec(".",.8f))
             add(KeySpec("RETURN",2.5f,policy.actionLabel))
         }
+        fun rowWithEdgeKeys(leading: String, center: List<KeySpec>, label: String = leading): List<KeySpec> {
+            val edgeWeight = if (compact) 1.3f else 1.25f
+            val gap = if (compact) listOf(KeySpec("EMPTY", .2f))
+                else if (leading == "SHIFT") listOf(KeySpec("EMPTY", .25f)) else emptyList()
+            return listOf(KeySpec(leading, edgeWeight, label)) + gap + center + gap + KeySpec("DELETE", edgeWeight)
+        }
+        fun symbolRow(label: String) = rowWithEdgeKeys(
+            "SYMBOLS",
+            letters(".,?!'").map { it.copy(weight = if (compact) 1.4f else 1.5f) },
+            label
+        )
         return when(mode) {
-            LayoutMode.LETTERS -> (if(numberRow(policy,prefs))listOf(letters("1234567890"))else emptyList()) + listOf(letters(alphabet[0]), letters(alphabet[1]), listOf(KeySpec("SHIFT",1.25f),KeySpec("EMPTY",.25f)) + letters(alphabet[2]) + listOf(KeySpec("EMPTY",.25f),KeySpec("DELETE",1.25f)),
+            LayoutMode.LETTERS -> (if(numberRow(policy,prefs))listOf(letters("1234567890"))else emptyList()) + listOf(letters(alphabet[0]), letters(alphabet[1]), rowWithEdgeKeys("SHIFT", letters(alphabet[2])),
                 if(policy.email || policy.url) listOf(KeySpec("MODE",1.2f,"123"),KeySpec("@"),KeySpec("."),KeySpec("SPACE",4f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else bottom)
-            LayoutMode.NUMBERS -> listOf(letters("1234567890"), letters("-/:;()₫&@\""), listOf(KeySpec("SYMBOLS",1.25f,"#+=")) + letters(".,?!'").map { it.copy(weight=1.5f) } + KeySpec("DELETE",1.25f), bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
-            LayoutMode.SYMBOLS -> listOf(letters("[]{}#%^*+="), letters("_\\|~<>€£¥•"),listOf(KeySpec("SYMBOLS",1.25f,"123")) + letters(".,?!'").map { it.copy(weight=1.5f) } + KeySpec("DELETE",1.25f),bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
+            LayoutMode.NUMBERS -> listOf(letters("1234567890"), letters("-/:;()₫&@\""), symbolRow("#+="), bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
+            LayoutMode.SYMBOLS -> listOf(letters("[]{}#%^*+="), letters("_\\|~<>€£¥•"),symbolRow("123"),bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
             LayoutMode.NUMBER_PAD -> listOf(letters("123"),letters("456"),letters("789"),listOf(
                 KeySpec(if(policy.phone) "+" else if(policy.decimal) "." else if(policy.signed) "-" else "EMPTY"),KeySpec("0"),KeySpec("DELETE")),
                 if(policy.phone) listOf(KeySpec("*"),KeySpec("#"),KeySpec("RETURN",label=policy.actionLabel)) else if(policy.signed && policy.decimal) listOf(KeySpec("-"),KeySpec("RETURN",2f,policy.actionLabel)) else listOf(KeySpec("RETURN",label=policy.actionLabel)))

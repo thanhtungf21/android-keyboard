@@ -178,6 +178,13 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [x] User chê bố cục ngang "chán, chưa gọn": đối chiếu iPhone landscape (phím rộng, hàng thấp, phím chức năng hai bên/khoảng trống mép) và làm lại bố cục ngang; ảnh native trước/sau.
   Theo ảnh mẫu iPhone user gửi: phone landscape vùng phím giữa, lề hai bên 10.5% (40–110dp), quả cầu đầu hàng dưới và mic/ABC cuối hàng dưới, bỏ footer; Dịch/Clipboard/Viết tay thành icon ở lề; khe ngang 4.5, chữ 20. Ảnh outputs/Luma-0.6.0-landscape-before/after.png. Unit landscape căn giữa/lề/quả cầu cùng hàng Space đạt. Chưa có mic trong ảnh vì voice máy đang tắt; chưa kiểm tablet/OPPO.
 
+## Hàng phím gọn
+
+- [x] Thêm **Giao diện → Hàng phím gọn** (mặc định tắt). Hàng cuối theo tỷ lệ 15 / 10 / 47,5 / 10 / 17,5% cho 123 hoặc ABC, phẩy, cách, chấm, Nhập. Shift hoặc đổi trang ký hiệu và Xóa ở hai mép hàng áp chót. Giữ Nhập mở emoji nếu bật phím emoji. Build debug, 172 unit test đạt (1 bỏ qua), lint 0 lỗi. Đã thử trong ô văn bản thường trên máy ảo Android API 37. Chưa thử máy thật.
+
 ## Cập nhật theo yêu cầu sau0.5.1
+
+- [x] Tắt mặc định giọng nói, Dịch, dải gợi ý và bàn phím VNI. Build debug và 173 unit test đạt (1 bỏ qua), lint 0 lỗi. Máy ảo xác nhận công tắc Dịch lưu qua lần mở lại.
+- [~] Build và kiểm thử 0.6.9 (code 24), đưa source lên GitHub và đăng APK đã ký.
 - [x] Cài cùng APK0.5.1 release lên OPPO bằng install-r; xác minh version/chữ ký/SHA và giữ dữ liệu, không dùng debug/uninstall/UTP hoặc đụng SMS. Đã cài thành công, version14/0.5.1/non-debug/SHA APK khớp, firstInstallTime giữ nguyên, Luma mặc định và Settings mở được; không nghiệm thu lại toàn bộ tính năng/SMS trên OPPO.
 - [~] Rà soát thay đổi0.4.2–0.5.1, kiểm tra source/secrets/giấy phép/build/test/lint, commit và push source lên main theo yêu cầu mới; không tạo tag/GitHub Release hoặc upload APK.

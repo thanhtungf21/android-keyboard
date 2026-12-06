@@ -40,3 +40,15 @@ Ngày 2026-12-06. Chưa commit/push. APK outputs/LumaKeyboard-0.6.3-release.apk 
 - `HardwareKeyCache` thay RenderNode khi nội dung đổi. HWUI giữ vòng đời node cũ nếu khung hình trước vẫn tham chiếu tới nó. Dải gợi ý và xử lý chạm có đường riêng nên vẫn hoạt động khi lớp phím chữ biến mất.
 - Sau sửa, trên cùng máy ảo, cả hai luồng hiện phím ngay sau khi đóng, sau 2 giây và qua 3 vòng lặp liên tiếp. Gõ tiếp vào ô thử thành công. Ảnh trước/sau ở `outputs/qa-emulator-emoji-translation/`.
 - `assembleDebug`, `testDebugUnitTest` (169 đạt, 1 bỏ qua), `lintDebug` (0 lỗi, 49 cảnh báo). APK debug đã cài trên máy ảo. Chưa kiểm thử trên OPPO/Redmi và chưa build release.
+
+## Hàng phím gọn
+
+- Tùy chọn **Giao diện → Hàng phím gọn** lưu qua DataStore, mặc định tắt và dùng được cùng các tùy chọn giao diện hiện có. Hàng cuối là `123/ABC · , · cách · . · Nhập`, phím cách chiếm 47,5% chiều ngang vùng phím. Shift hoặc đổi trang ký hiệu và Xóa ở hai mép hàng áp chót. Nếu bật phím emoji, giữ Nhập để mở emoji và giữ 123/ABC để mở Cài đặt.
+- Áp dụng cho bàn phím chữ, số và ký hiệu của ô văn bản thường. Mật khẩu, email, URL, bàn phím số chuyên dụng và tìm emoji dùng bố cục riêng hiện có.
+- `assembleDebug`, `testDebugUnitTest` (172 đạt, 1 bỏ qua) và `lintDebug` (0 lỗi, 49 cảnh báo) chạy ngoại tuyến với JBR 21, đích biên dịch Java 17. Máy ảo Android API 37 đã xác nhận tùy chọn được lưu khi mở lại, ba trang phím hiển thị đúng, chạm dấu câu nhập đúng, chạm Nhập xuống dòng và giữ Nhập mở emoji. Ảnh ở `outputs/qa-compact-rows/`. Chưa kiểm tra kiểu mới ở chế độ ngang trên máy ảo hoặc trên OPPO/Redmi. Chưa build release.
+
+## Giá trị mặc định của bàn phím
+
+- Thiết lập mới bật Telex và tiếng Anh. VNI, nhập bằng giọng nói, Dịch và dải gợi ý đều mặc định tắt. DataStore vẫn ưu tiên danh sách ngôn ngữ và các lựa chọn đã lưu. Dải chọn ký tự của Pinyin và Kana vẫn phục vụ việc nhập chữ.
+- **Dịch → Hiện nút Dịch trên bàn phím** lưu riêng trạng thái hiển thị nút. Khi tắt, IME đóng bảng dịch đang mở. Máy ảo Android API 37 đã xác nhận trạng thái mặc định và việc lưu cả hai trạng thái khi mở lại Cài đặt.
+- `assembleDebug`, `testDebugUnitTest` (173 đạt, 1 bỏ qua) và `lintDebug` (0 lỗi, 49 cảnh báo) đạt. Chưa thử trên điện thoại thật và chưa build release.

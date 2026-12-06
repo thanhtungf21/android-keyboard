@@ -44,7 +44,7 @@ enum class InputLanguage(val label: String,val tag: String,val shortLabel: Strin
 }
 
 object EnabledLanguages {
-    val defaults=listOf(InputLanguage.TELEX,InputLanguage.VNI,InputLanguage.ENGLISH)
+    val defaults=listOf(InputLanguage.TELEX,InputLanguage.ENGLISH)
     fun normalize(values: List<InputLanguage>) = values.distinct().ifEmpty { defaults }
     fun active(requested: InputLanguage,enabled: List<InputLanguage>) = requested.takeIf { it in enabled } ?: normalize(enabled).first()
     fun next(current: InputLanguage,enabled: List<InputLanguage>): InputLanguage {

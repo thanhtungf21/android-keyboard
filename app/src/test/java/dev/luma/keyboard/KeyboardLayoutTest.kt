@@ -1,11 +1,42 @@
 package dev.luma.keyboard
 
 import dev.luma.keyboard.engine.EditorPolicy
+import dev.luma.keyboard.settings.KeyboardPreferences
+import dev.luma.keyboard.settings.TypingOptions
 import dev.luma.keyboard.ui.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class KeyboardLayoutTest {
+    @Test fun compactRowsSizeBottomAndEdgeKeysAcrossTextPages() {
+        val prefs = KeyboardPreferences(options = TypingOptions(compactRows = true, numberRow = true))
+        for (mode in listOf(LayoutMode.LETTERS, LayoutMode.NUMBERS, LayoutMode.SYMBOLS)) {
+            val rows = KeyboardLayout.rows(mode, EditorPolicy(1), prefs = prefs)
+            val bottom = rows.last()
+            assertEquals(listOf("MODE", ",", "SPACE", ".", "RETURN"), bottom.map { it.value })
+            assertEquals(listOf(1.5f, 1f, 4.75f, 1f, 1.75f), bottom.map { it.weight })
+            assertEquals(if (mode == LayoutMode.LETTERS) "123" else "ABC", bottom.first().label)
+            val edgeRow = rows[rows.lastIndex - 1]
+            assertEquals(if (mode == LayoutMode.LETTERS) "SHIFT" else "SYMBOLS", edgeRow.first().value)
+            assertEquals("DELETE", edgeRow.last().value)
+            assertEquals("EMPTY", edgeRow[1].value)
+            assertEquals("EMPTY", edgeRow[edgeRow.lastIndex - 1].value)
+        }
+    }
+
+    @Test fun compactRowsPreserveSpecialEditorAndEmojiSearchLayouts() {
+        val prefs = KeyboardPreferences(options = TypingOptions(compactRows = true))
+        for (type in listOf(0x81, 0x21, 0x11, 2, 3)) {
+            val policy = EditorPolicy(type)
+            val mode = if (policy.numeric) LayoutMode.NUMBER_PAD else LayoutMode.LETTERS
+            assertEquals(KeyboardLayout.rows(mode, policy), KeyboardLayout.rows(mode, policy, prefs = prefs))
+        }
+        assertEquals(
+            KeyboardLayout.rows(LayoutMode.LETTERS, EditorPolicy(1)),
+            KeyboardLayout.rows(LayoutMode.LETTERS, EditorPolicy(1), prefs = prefs, emojiSearch = true)
+        )
+    }
+
     @Test fun allNormalLayoutsContainDeleteSpaceReturnAndSwitch() {
         for(mode in listOf(LayoutMode.LETTERS,LayoutMode.NUMBERS,LayoutMode.SYMBOLS)) {
             val keys=KeyboardLayout.rows(mode,EditorPolicy(1)).flatten().map { it.value }

@@ -118,6 +118,7 @@ class LumaInputMethodService : InputMethodService() {
             preferences=p;session.autoCap=p.autoCap && !p.language.kana && p.language!=InputLanguage.CHINESE_PINYIN;session.doubleSpace=p.doubleSpace;session.autoSpacePunctuation=p.options.autoSpacePunctuation;session.smartPunctuation=p.options.smartPunctuation;session.deleteOfferedWord=p.options.deleteGlideWord;session.composeWords=p.language.glideTag!=null;session.directWrite=p.options.directTyping
             clipboardMonitor.update(p.options.clipboardEnabled,p.options.clipboardScreenshots)
             if(!p.options.voiceEnabled && voice?.showing==true)showLetters()
+            if(!p.options.translationEnabled && translator!=null)showLetters()
             if(!p.options.clipboardEnabled && clipShowing)showLetters()
             if(!p.options.capsLock && session.capsLock)session.shift(false)
             session.refreshCaps();updateUi()
@@ -432,7 +433,7 @@ class LumaInputMethodService : InputMethodService() {
         inkCandidates=emptyList();inkPanel?.clearInk();inkPanel?.showCandidates(emptyList())
     }
     private fun openTranslation() {
-        if(!session.policy.compose || session.policy.noLearning)return
+        if(!preferences.options.translationEnabled || !session.policy.compose || session.policy.noLearning)return
         val keys=keyboard ?: return;val root=rootView ?: return
         learningContext.reset();session.finish();clearConversion();showLetters();captureAllowed=false
         val controller=dev.luma.keyboard.translation.KeyboardTranslator(this,scope,keys,{generation},{raw -> withContext(worker) {runCatching {val decoder=pinyin ?: PinyinDecoder().also {pinyin=it};if(decoder.initialize(this@LumaInputMethodService))decoder.search(raw).map {it.text}else emptyList()}.getOrDefault(emptyList())}},{old,text ->

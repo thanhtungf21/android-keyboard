@@ -106,7 +106,11 @@ class SettingsActivity : ComponentActivity() {
                                 Separator()
                                 SettingsLink("Nhập bằng giọng nói",if(prefs.options.voiceEnabled)"Bật"else"Tắt") { screen=13 }
                                 Separator()
-                                SettingsLink("Dịch",if(translation.onlineReady)"Trực tuyến"else"Trên máy") { screen=14 }
+                                SettingsLink("Dịch",when {
+                                    !prefs.options.translationEnabled -> "Tắt"
+                                    translation.onlineReady -> "Trực tuyến"
+                                    else -> "Trên máy"
+                                }) { screen=14 }
                                 Separator()
                                 SettingsLink("Giao diện",when(prefs.theme) { KeyboardTheme.SYSTEM->"Tự động";KeyboardTheme.LIGHT->"Sáng";KeyboardTheme.DARK->"Tối" }) { screen=3 }
                                 Separator()
@@ -154,6 +158,10 @@ class SettingsActivity : ComponentActivity() {
                                 Separator();Toggle("Nền kính mờ (Liquid Glass)",prefs.options.glassBackground) { scope.launch { store.save(prefs.copy(options=prefs.options.copy(glassBackground=it))) } }
                             }
                             Footnote("Kiểu iOS 26: khung bo góc, phím bo tròn không bóng, phím cách trống, Return dạng ↵. Nền kính mờ cho thấy mờ mờ nội dung phía sau bàn phím (Android 12+ nếu máy hỗ trợ); tắt để nền đặc, dễ nhìn hơn khi chơi game hoặc nền nhiều màu.")
+                            Group("BỐ CỤC") {
+                                Toggle("Hàng phím gọn",prefs.options.compactRows) { scope.launch { store.save(prefs.copy(options=prefs.options.copy(compactRows=it))) } }
+                            }
+                            Footnote("Dấu phẩy và dấu chấm nằm hai bên phím cách. Khi bật phím biểu tượng cảm xúc, giữ phím Nhập để mở emoji hoặc giữ 123 / ABC để mở Cài đặt.")
                             Group("KÍCH THƯỚC") {
                                 Stepper("Chiều cao khi dựng dọc",prefs.rowHeight,42,76,2,"${prefs.rowHeight*100/54}%") { scope.launch { store.save(prefs.copy(rowHeight=it)) } }
                                 Separator()
@@ -202,7 +210,9 @@ class SettingsActivity : ComponentActivity() {
                         } else if(screen==12) {
                             ClipboardSettings(prefs.options) { scope.launch { store.save(prefs.copy(options=it)) } }
                         } else if(screen==14) {
-                            TranslationSettingsScreen(translation)
+                            TranslationSettingsScreen(translation, prefs.options.translationEnabled) {
+                                scope.launch { store.save(prefs.copy(options=prefs.options.copy(translationEnabled=it))) }
+                            }
                         } else if(screen==13) {
                             VoiceSettings(prefs) { scope.launch { store.save(prefs.copy(options=it)) } }
                         } else if(screen==6) {
@@ -349,7 +359,12 @@ class SettingsActivity : ComponentActivity() {
     } }
 }
 
-@Composable private fun TranslationSettingsScreen(settings: dev.luma.keyboard.translation.TranslationSettings) {
+@Composable private fun TranslationSettingsScreen(
+    settings: dev.luma.keyboard.translation.TranslationSettings,
+    enabled: Boolean,
+    setEnabled: (Boolean) -> Unit
+) {
+    Group("") { Toggle("Hiện nút Dịch trên bàn phím",enabled,setEnabled) }
     val p=LocalPalette.current
     var online by remember { mutableStateOf(settings.online) }
     var key by remember { mutableStateOf(settings.apiKey) }
@@ -412,6 +427,7 @@ class SettingsActivity : ComponentActivity() {
         Toggle("Phím dấu phẩy",o.commaKey){change(o.copy(commaKey=it))};Separator()
         Toggle("Phím dấu chấm",o.periodKey){change(o.copy(periodKey=it))}
     }
+    if(o.compactRows) Footnote("Bố cục Hàng phím gọn luôn có dấu phẩy và dấu chấm ở hàng cuối trong ô văn bản thường.")
     Group("BỐ CỤC") {
         Toggle("Cho phép khóa chữ hoa",o.capsLock){change(o.copy(capsLock=it))};Separator()
         Toggle("Chạm phím thông minh",o.smartTouch){change(o.copy(smartTouch=it))}
