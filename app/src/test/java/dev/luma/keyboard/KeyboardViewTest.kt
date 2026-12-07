@@ -119,6 +119,31 @@ class KeyboardViewTest {
         view.draw(Canvas(bitmap))
         bitmap.recycle()
     }
+    @Test fun tapsBesideTheInsetMiddleRowGoToTheEdgeKeys() {
+        val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
+        fun bounds(label: String): android.graphics.Rect {
+            for(id in 0..100) {
+                val node=view.accessibilityNodeProvider.createAccessibilityNodeInfo(id) ?: continue
+                if(node.text?.toString()==label) return android.graphics.Rect().also(node::getBoundsInScreen)
+            }
+            error("Missing key $label")
+        }
+        val a=bounds("a");val l=bounds("l");val q=bounds("q")
+        assertTrue("middle row should be inset",a.left>q.left+4)
+        event(view,MotionEvent.ACTION_DOWN,q.left+2f,a.exactCenterY());event(view,MotionEvent.ACTION_UP,q.left+2f,a.exactCenterY())
+        event(view,MotionEvent.ACTION_DOWN,view.width-3f,l.exactCenterY());event(view,MotionEvent.ACTION_UP,view.width-3f,l.exactCenterY())
+        assertEquals(listOf("a","l"),keys)
+    }
+    @Test fun nearestKeyFallbackStaysInsideTheKeyRows() {
+        val rects=listOf(floatArrayOf(10f,0f,30f,40f),floatArrayOf(30f,0f,50f,40f),floatArrayOf(20f,40f,40f,80f),floatArrayOf(0f,100f,20f,130f))
+        fun near(x: Float,y: Float)=dev.luma.keyboard.ui.KeyHit.nearest(rects.size,{rects[it][0]},{rects[it][1]},{rects[it][2]},{rects[it][3]},x,y,0f,80f,5f)
+        assertEquals(0,near(2f,20f))      // margin left of the first key
+        assertEquals(2,near(12f,60f))     // inset row: same-row key beats the row above
+        assertEquals(2,near(48f,70f))
+        assertEquals(-1,near(2f,90f))     // below the rows: footer tool is never a fallback
+        assertEquals(-1,near(2f,-1f))     // suggestion strip
+        assertEquals(-1,near(70f,20f))    // beyond reach (max(5, .6*20)=12)
+    }
     @Test fun tapCommitsExactlyOnceAndCancelDoesNotCommit() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
         val (x,y)=center(view,"q")

@@ -2,6 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Vùng chạm phím như Gboard (2026-12-07, chưa commit, chưa thử trên máy)
+
+- Trước đây `hit()` chỉ nhận điểm nằm trong khung một phím. Khoảng trống hai bên hàng A–L (hàng này thụt vào nửa phím mỗi bên) và các khe giữa các phím không nhận chạm. Vuốt từ phím vào khe rồi nhả tay cũng làm mất ký tự.
+- Nay nếu điểm chạm không trúng khung phím nào, `KeyHit.nearest` (`ui/KeyHit.kt`) chọn phím gần nhất, đo khoảng cách tới mép khung nên phím cùng hàng được ưu tiên. Tầm với tối đa là `max(21dp, 0,6 × bề rộng phím)`, đủ phủ phần thụt nửa phím trên điện thoại và tablet, nhưng không phủ lề rộng của chế độ một tay hay lề công cụ trên tablet. Cách làm tham khảo [VietTelex](https://github.com/ptrinh/VietTelex) `TouchGeometry.kt`: nới khung phím, lấy phím gần nhất với tầm 21dp và bỏ qua dải gợi ý. Ở đây tầm với tính theo bề rộng phím để vẫn đúng trên màn rộng.
+- Chỉ áp dụng trong dải các hàng phím. Dải gợi ý, khoảng đệm dưới và hàng công cụ cuối (đổi ngôn ngữ, micro) vẫn bỏ qua chạm trượt, để chạm nhầm không mở micro. Bảng emoji không dùng cơ chế này. Smart touch (`TouchDecoder`) vẫn nhận ký tự vật lý đã chọn như cũ.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (215 đạt, 1 bỏ qua; thêm `tapsBesideTheInsetMiddleRowGoToTheEdgeKeys`, `nearestKeyFallbackStaysInsideTheKeyRows`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt với JDK 17. Chưa thử trên máy; chưa kiểm cảm giác gõ thật ở mép A/L và khi dùng chế độ một tay.
+
 ## GitHub Release 0.8.3 (2026-12-07)
 
 - [v0.8.3](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.8.3) là bản Latest, đăng bằng `scripts/publish-release.sh` (curl + REST API, không dùng `gh`). Tag trỏ `37f5eae`. Ghi chú phát hành gồm cả theme (0.8.2) và sao lưu (0.8.1), vì hai bản này không đăng riêng; tag `v0.8.1` và `v0.8.2` vẫn còn nhưng không có release.

@@ -151,6 +151,9 @@ class IosKeyboardView(context: Context) : View(context) {
     internal var appliedBottomSpacingPx: Int = 0
         private set
     private var sideWidth=0f
+    // Key-row band for nearest-key fallback; empty (0..0) disables it, e.g. in the emoji panel.
+    private var rowsTop=0f
+    private var rowsBottom=0f
     private val toolValues=setOf("LANG","TRANSLATE","CLIPBOARD","HANDWRITING","VOICE","CLOSE_TRANSLATION")
     private fun sideTool(key: DrawKey)=sideWidth>0 && key.value in toolValues && (key.bounds.right<=boardLeft+1 || key.bounds.left>=boardLeft+boardWidth-1)
     private fun isFooterKey(key: DrawKey) = key.bounds.top >= movableHeightPx + appliedBottomSpacingPx - 1 || sideTool(key)
@@ -258,6 +261,7 @@ class IosKeyboardView(context: Context) : View(context) {
         keys.clear()
         touchDecoder=TouchDecoder(emptyList())
         candidateKeyCount=0
+        rowsTop=0f;rowsBottom=0f
         if(width == 0) return
         sideWidth=if(sideTools)(width*.105f).coerceIn(40f*dp,110f*dp)else 0f
         boardWidth = if(sideTools)width-2*sideWidth else if(landscape && resources.configuration.smallestScreenWidthDp<600)width.toFloat()else min(width.toFloat(), 620f*dp)
@@ -315,6 +319,7 @@ class IosKeyboardView(context: Context) : View(context) {
                 left+=keyWidth
             }
         }
+        rowsTop=topHeight;rowsBottom=offset+layoutRows.size*rowHeight
         val bottom = offset + layoutRows.size * rowHeight + appliedBottomSpacingPx
         if(!searching) {
             if(sideWidth>0) {
@@ -573,7 +578,13 @@ class IosKeyboardView(context: Context) : View(context) {
         }
         paint.style=Paint.Style.FILL;c.restore()
     }
-    private fun hit(x: Float,y: Float) = keys.indexOfFirst { it.bounds.contains(x,y) }
+    private fun hit(x: Float,y: Float): Int {
+        val exact=keys.indexOfFirst { it.bounds.contains(x,y) }
+        if(exact>=0)return exact
+        // Gaps and the inset margins beside the middle row belong to the nearest key, like Gboard.
+        return KeyHit.nearest(keys.size,{keys[it].bounds.left},{keys[it].bounds.top},{keys[it].bounds.right},{keys[it].bounds.bottom},
+            x,y,rowsTop,rowsBottom,KeyHit.MIN_REACH_DP*dp,first=candidateKeyCount)
+    }
     private fun hitTap(x: Float,y: Float,physical: Int): Int {
         if(mode!=LayoutMode.LETTERS || searching || !preferences.options.smartTouch || preferences.language.glideTag==null || !policy.smartTyping || policy.noLearning)return physical
         val letter=keys.getOrNull(physical)?.value?.singleOrNull()?.takeIf {it.isLetter()} ?: return physical

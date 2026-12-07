@@ -252,3 +252,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [ ] Sao lưu giai đoạn sau: dữ liệu học (tùy chọn), cài đặt dịch (bỏ `apiKey`), mã hóa bằng mật khẩu, Android Backup.
 - [~] Đổi theme theo [theme-plan](systems/theme-plan.md): đã có token màu, 16 preset, bộ chọn, viền phím, màu theo hình nền. Build, 211 unit test (1 bỏ qua) và lint 0 lỗi, 50 cảnh báo đạt; ảnh dựng Robolectric đã xem. Chưa thử trên máy.
 - [ ] Theme giai đoạn sau: thẻ và chữ trong panel clipboard/giọng nói/viết tay theo token, theme tự chỉnh, ảnh nền riêng.
+
+## Vùng chạm phím như Gboard (2026-12-07)
+
+- [~] Chạm vào khe giữa các phím hoặc khoảng trống hai bên hàng A–L được tính cho phím gần nhất (`ui/KeyHit.kt`). Build, 215 unit test (1 bỏ qua) và lint 0 lỗi, 50 cảnh báo đạt. Chưa thử trên máy.
