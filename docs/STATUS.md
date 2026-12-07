@@ -2,6 +2,12 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Release 0.8.1 (2026-12-07)
+
+- Bản 0.8.1 (versionCode 35) thêm Sao lưu và khôi phục bằng tệp JSON. Bản này cài đè được lên 0.8.0 vì dùng cùng khóa `tkeyboard-release`.
+- `assembleRelease`, `testReleaseUnitTest` (204 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17 trên Linux. `scripts/sign-release.sh` ký và kiểm tra vân tay `0ff3e74a…cf357c` cùng căn chỉnh 16 KiB. SHA-256 APK `2544d6c0…9bc0`.
+- Chưa cài thử trên máy ảo hay điện thoại vì máy không có emulator. Luồng chọn tệp xuất/nhập và cài đè từ 0.8.0 chưa được kiểm trên thiết bị.
+
 ## Sao lưu và khôi phục bằng tệp JSON (2026-12-07, chưa thử trên máy)
 
 - **Cài đặt → Sao lưu và khôi phục** có **Xuất ra tệp** và **Nhập từ tệp**. App dùng trình chọn tệp của hệ thống, nên người dùng tự chọn nơi lưu (bộ nhớ máy, USB, Drive) và app không cần thêm quyền. Tệp `tkeyboard-backup-<ngày>.json` (`format`, `schema` 1) gồm cài đặt bàn phím và từ điển cá nhân.

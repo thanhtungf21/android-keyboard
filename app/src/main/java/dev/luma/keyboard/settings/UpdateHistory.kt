@@ -8,6 +8,10 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(35, "0.8.1", listOf(
+        "Sao lưu và khôi phục trong Cài đặt: xuất cài đặt và từ điển cá nhân ra tệp, rồi nhập lại khi đổi máy hoặc cài lại.",
+        "Tệp sao lưu không chứa từ đã học, bảng nhớ tạm, khóa API dịch hay nội dung đã gõ. Từ điển khi nhập được gộp, không xóa từ đang có.",
+    )),
     KeyboardRelease(34, "0.8.0", listOf(
         "Đổi khóa ký ứng dụng để sao lưu được an toàn. Bản này cần gỡ bản cũ trước khi cài; cài đặt và từ điển cũ không được giữ lại.",
         "Telex và VNI kiểm tra chính tả như UniKey: từ tiếng Anh như class, website, micro không còn bị thêm dấu.",
