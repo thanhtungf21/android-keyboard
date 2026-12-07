@@ -70,7 +70,7 @@ class IosKeyboardView(context: Context) : View(context) {
         var alternatives: List<String> = emptyList(), var alternativeIndex: Int = 0, var job: Runnable? = null,
         val origin: String="",val physical: String=origin,var gliding: Boolean=false,var selectedValue: String=origin,var flicked: Boolean=false,var categoryDrag: Boolean=false,
         var motion: TrackpadMotion?=null,var lastX: Float=startX,var lastTime: Long=0L,
-        var vertical: TrackpadMotion?=null,var lastY: Float=startY)
+        var vertical: TrackpadMotion?=null,var lastY: Float=startY,var edge: Boolean=false)
     private val presses = LinkedHashMap<Int, Press>()
     private val handler = Handler(Looper.getMainLooper())
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -612,8 +612,11 @@ class IosKeyboardView(context: Context) : View(context) {
                 val index=hitTap(event.getX(i),event.getY(i),physical)
                 val p=Press(index,event.getX(i),event.getY(i),event.getX(i),event.getY(i),origin=keys[index].value,physical=keys[physical].value); val id=event.getPointerId(i)
                 glideStroke.clear()
-                presses[id]=p; onFeedback(keys[index].value, false)
-                if(keys[index].value=="DELETE") { activate("DELETE");p.handled=true }
+                presses[id]=p
+                // ⌫ sits on the right edge: a touch that starts in the system back-gesture band acts on lift, so a
+                // back swipe the system cancels deletes nothing. Elsewhere it deletes on touch-down as before.
+                if(keys[index].value=="DELETE" && inGestureBand(p.startX)) p.edge=true else onFeedback(keys[index].value, false)
+                if(keys[index].value=="DELETE" && !p.edge) { activate("DELETE");p.handled=true }
                 scheduleLongPress(id,p)
             }
             MotionEvent.ACTION_MOVE -> {
@@ -647,6 +650,9 @@ class IosKeyboardView(context: Context) : View(context) {
                     } else if(preferences.glide && preferences.language.glideTag!=null && mode==LayoutMode.LETTERS && policy.smartTyping && !searching && presses.size==1 && p.origin.singleOrNull()?.isLetter()==true && (p.gliding || hypot(x-p.startX,y-p.startY)>18*dp)) {
                         if(!p.gliding) { p.gliding=true;p.handled=true;p.job?.let(handler::removeCallbacks);glideStroke.add(StrokePoint((p.startX-boardLeft)*10/boardWidth,(p.startY-topHeight-alphabetOffset)/rowHeight-.5f)) }
                         if(glideStroke.size<256)glideStroke.add(StrokePoint((x-boardLeft)*10/boardWidth,(y-topHeight-alphabetOffset)/rowHeight-.5f))
+                    } else if(p.edge && !p.handled && hypot(x-p.startX,y-p.startY)>touchSlop) {
+                        // Sliding away from an edge ⌫ is a gesture, not a key press: drop it.
+                        p.handled=true;p.selectedValue="";p.job?.let(handler::removeCallbacks)
                     } else if(hypot(x-p.startX,y-p.startY)>touchSlop) {
                         val next=hit(x,y)
                         if(next!=p.index) { p.job?.let(handler::removeCallbacks);p.index=next;p.selectedValue=keys.getOrNull(next)?.value ?: "" }
@@ -662,7 +668,7 @@ class IosKeyboardView(context: Context) : View(context) {
                 if(p?.cursor==true) onKey("CURSOR_END")
                 if(p!=null && !p.cursor && !p.handled) {
                     if(p.alternatives.isNotEmpty()) { onKey("LITERAL:"+alternativeText(p.alternatives[p.alternativeIndex])) }
-                    else if(p.selectedValue.isNotEmpty()) activate(p.selectedValue)
+                    else if(p.selectedValue.isNotEmpty()) { if(p.edge)onFeedback(p.selectedValue, false);activate(p.selectedValue) }
                 }
                 if(event.actionMasked==MotionEvent.ACTION_UP) performClick()
             }
@@ -677,7 +683,7 @@ class IosKeyboardView(context: Context) : View(context) {
             val value=p.selectedValue
             val shortcut=keys.getOrNull(p.index)?.takeIf { it.value==value }?.longPressAction
             when(value) {
-                "DELETE" -> { activate("DELETE");onFeedback("DELETE", true);p.handled=true;handler.postDelayed(this,55) }
+                "DELETE" -> { val first=p.edge && !p.handled;activate("DELETE");onFeedback("DELETE", !first);p.handled=true;handler.postDelayed(this,55) }
                 "SPACE" -> { if(!searching) startTrackpad(p) }
                 "LANG" -> { onKey("PICKER");p.handled=true }
                 "EMOJI" -> { onKey("SETTINGS");p.handled=true }
@@ -739,6 +745,16 @@ class IosKeyboardView(context: Context) : View(context) {
     // English words that are not Vietnamese syllables keep their keys ("fire", not "fiẻ"); the raw keys are searched too.
     private val searchText get() = query.split(' ').joinToString(" ") { raw -> dev.luma.keyboard.engine.VietnameseComposer.render(raw,preferences.language).takeIf { it==raw || dev.luma.keyboard.engine.VietnameseSpelling.valid(it) } ?: raw }
     private fun updateEmoji() { emojiResults=(if(searching || query.isNotBlank()) repository?.search(searchText,preferences.recentEmoji,query) else repository?.group(group,preferences.recentEmoji))?.map { it.glyph } ?: emptyList() }
+    /** Left and right widths (px) of the system back-gesture bands; 0 with button navigation. */
+    internal var gestureInsets: () -> Pair<Int,Int> = {
+        if(android.os.Build.VERSION.SDK_INT>=29) rootWindowInsets?.systemGestureInsets?.let { it.left to it.right } ?: (0 to 0) else 0 to 0
+    }
+    private fun inGestureBand(x: Float): Boolean {
+        val (left,right)=gestureInsets()
+        val screenX=IntArray(2).also(::getLocationOnScreen)[0]+x
+        val screen=resources.displayMetrics.widthPixels
+        return (left>0 && screenX<left) || (right>0 && screenX>=screen-right)
+    }
     private fun cancelTouches() { keyPreview?.hide();alternativesPopup?.hide();presses.values.forEach { it.job?.let(handler::removeCallbacks) };if(presses.values.any { it.cursor })onKey("CURSOR_END"); presses.clear();glideStroke.clear();invalidate() }
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)

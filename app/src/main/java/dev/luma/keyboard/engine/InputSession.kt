@@ -95,6 +95,25 @@ class InputSession(private val port: EditorPort) {
         }
         return false
     }
+    /**
+     * Email fields (Gmail "To" also searches contacts by name): Telex stays on so "Sown" finds "Sơn", but the address
+     * is kept as typed. Any non-letter key (@ . _ - + digit) turns the word being typed back into its raw keys
+     * (thuongw@ → thuongw@, not thương@), and once the token holds one, later letters go in as typed. Telex only:
+     * VNI digits are address characters here. Learning and suggestions stay off (smartTyping is false).
+     */
+    private fun emailLiteral(value: String): Boolean {
+        if(value.length!=1)return false
+        val c=value[0]
+        if(!c.isLetter()) {
+            if(!composer.isEmpty && composer.rawText!=compositionText) { compositionText=composer.rawText;show(compositionText) }
+            return false
+        }
+        if(composer.isEmpty && port.beforeCursor(64).takeLastWhile {!it.isWhitespace()}.any {!it.isLetter() && Character.getType(it)!=Character.NON_SPACING_MARK.toInt()}) {
+            port.commit(if(shifted)value.uppercase()else value);if(!capsLock)shifted=false;return true
+        }
+        return false
+    }
+    private val vietnameseInEmail get() = policy.email && language==InputLanguage.TELEX
     fun type(value: String, now: Long = 0L) {
         if (value == " ") { space(now); return }
         if(composer.isEmpty && externalWord.isEmpty() && mayReopen && value.length==1 && (value[0].isLetter() || language==InputLanguage.VNI && value[0].isDigit()))reopenVietnamese()
@@ -107,8 +126,9 @@ class InputSession(private val port: EditorPort) {
         }
         lastSpaceAt = 0
         if(policy.url && urlLiteral(value)) return
+        if(vietnameseInEmail && emailLiteral(value)) return
         val lettersOrVni = value.length == 1 && (value[0].isLetter() || (language == InputLanguage.VNI && value[0] in '0'..'9' && !composer.isEmpty))
-        if (lettersOrVni && (policy.compose && (language.vietnamese || composeWords) || policy.vietnameseInUrl && language.vietnamese || policy.raw && language.vietnamese && (direct || canDirect()))) {
+        if (lettersOrVni && (policy.compose && (language.vietnamese || composeWords) || policy.vietnameseInUrl && language.vietnamese || vietnameseInEmail || policy.raw && language.vietnamese && (direct || canDirect()))) {
             if (composer.length >= 64) finish()
             val char = if (shifted && value[0].isLetter()) value[0].uppercaseChar() else value[0]
             if(composer.isEmpty)glue=glueBefore()
@@ -166,7 +186,7 @@ class InputSession(private val port: EditorPort) {
         offerWord(keys)
     }
     private fun space(now: Long) {
-        if(policy.vietnameseInUrl)restoreForeign()
+        if(policy.vietnameseInUrl || vietnameseInEmail)restoreForeign()
         else restoreVietnameseBoundary()
         finish()
         if(punctuationSpace) { punctuationSpace=false;return }

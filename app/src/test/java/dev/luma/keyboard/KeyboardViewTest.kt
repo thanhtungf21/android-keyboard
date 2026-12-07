@@ -331,6 +331,32 @@ class KeyboardViewTest {
         assertEquals(count,keys.count { it=="DELETE" })
         assertEquals(List(count) { "DELETE" to (it > 0) }, feedback)
     }
+    @Test fun deleteInBackGestureBandActsOnLiftAndIgnoresCancelledSwipes() {
+        val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
+        val feedback = mutableListOf<Pair<String, Boolean>>()
+        view.onFeedback = { key, repeat -> feedback.add(key to repeat) }
+        view.gestureInsets={0 to view.resources.displayMetrics.widthPixels}
+        val (x,y)=center(view,"Xóa")
+        // Tap: nothing on touch-down, one delete on lift.
+        event(view,MotionEvent.ACTION_DOWN,x,y);assertEquals(emptyList<String>(),keys);assertEquals(emptyList<Pair<String,Boolean>>(),feedback)
+        event(view,MotionEvent.ACTION_UP,x,y);assertEquals(listOf("DELETE"),keys);assertEquals(listOf("DELETE" to false),feedback)
+        // The system takes the swipe as Back: cancelled, nothing deleted.
+        keys.clear();event(view,MotionEvent.ACTION_DOWN,x,y);event(view,MotionEvent.ACTION_CANCEL,x,y)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));assertEquals(emptyList<String>(),keys)
+        // A swipe inward that the system did not cancel types neither ⌫ nor the key it ends on.
+        event(view,MotionEvent.ACTION_DOWN,x,y);event(view,MotionEvent.ACTION_MOVE,x-120,y);event(view,MotionEvent.ACTION_UP,x-120,y)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));assertEquals(emptyList<String>(),keys)
+        // Holding still repeats.
+        feedback.clear();event(view,MotionEvent.ACTION_DOWN,x,y);shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));event(view,MotionEvent.ACTION_UP,x,y)
+        val count=keys.count { it=="DELETE" };assertTrue(count>=3);assertEquals(List(count) { "DELETE" to (it > 0) }, feedback)
+    }
+    @Test fun deleteOutsideGestureBandStillActsOnTouchDown() {
+        val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
+        view.gestureInsets={0 to 1}
+        val (x,y)=center(view,"Xóa")
+        event(view,MotionEvent.ACTION_DOWN,x,y);assertEquals(listOf("DELETE"),keys)
+        event(view,MotionEvent.ACTION_UP,x,y);assertEquals(listOf("DELETE"),keys)
+    }
     @Test fun passwordLongPressNeverShowsAlternateGlyph() {
         val view=create();view.updateState(KeyboardPreferences(),EditorPolicy(0x81),false,false)
         val keys=mutableListOf<String>();view.onKey={keys.add(it)}

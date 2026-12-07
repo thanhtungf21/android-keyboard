@@ -161,6 +161,24 @@ class InputSessionTest {
         val email = FakePort(); val e = InputSession(email); e.reset(EditorPolicy(0x21))
         e.type("a"); e.type(" ", 1000); e.type(" ", 1200); assertEquals("a  ", email.text)
     }
+    @Test fun emailFieldsKeepTelexForNamesButAddressesAsTyped() {
+        fun email(keys: String, language: InputLanguage = InputLanguage.TELEX, variation: Int = 0x21): String {
+            val port=FakePort();val s=InputSession(port);s.autoCap=false;s.language=language;s.reset(EditorPolicy(variation))
+            keys.forEach { s.type(it.toString()) };s.finish();return port.text
+        }
+        // Gmail "To" searches contacts by name.
+        assertEquals("Sơn",email("Sown"));assertEquals("Nguyễn Sơn",email("Nguyeexn Sown"))
+        assertEquals("google ",email("google "))
+        // The address part goes back to the keys typed at any non-letter, and stays literal after it.
+        assertEquals("thuongw@gmail.com",email("thuongw@gmail.com"))
+        assertEquals("tran.thuongw@viettel.com.vn",email("tran.thuongw@viettel.com.vn"))
+        assertEquals("sown123@x.vn",email("sown123@x.vn"))
+        assertEquals("nguyeen_vawn@a.io",email("nguyeen_vawn@a.io"))
+        assertEquals("doof@x.vn",email("doof@x.vn",variation=0xd1))
+        // VNI digits are address characters: VNI stays off here.
+        assertEquals("so7n1@x.vn",email("so7n1@x.vn",InputLanguage.VNI))
+        assertEquals("Sown",email("Sown",InputLanguage.VNI))
+    }
     @Test fun switchingFieldDiscardsPrivateCompositionState() {
         val p = FakePort(); val s = InputSession(p); s.type("a"); s.reset(EditorPolicy(0x81))
         assertTrue(s.composer.isEmpty); assertEquals("", s.compositionText)

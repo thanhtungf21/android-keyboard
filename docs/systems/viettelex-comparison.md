@@ -111,10 +111,15 @@ Cũng chỉ chạy khi bật **Khôi phục phím khi âm tiết sai**, chỉ v�
 
 Đánh đổi: 118 âm tiết trong `vi.tsv` có Zipf dưới 4, gõ in hoa 2–3 phím, sẽ thành phím gốc (`VÒ` → VOF, `BÚ` → BUS, `MỲ` → MYF). VietTelex có cùng đánh đổi. Chưa làm: từ đứng trước dấu nối (`os.path`, `MAX_SIZE`, `is_valid`) và từ rút gọn (`didn't`), vì cần biết ký tự sau từ.
 
+## Đã làm: mục 3 (2026-12-07)
+
+- **Ô email** (`InputSession.emailLiteral`, chỉ Telex): Telex bật để tìm danh bạ theo tên (`Sown` → Sơn). Khác VietTelex (chỉ `@` và `.`), mọi phím không phải chữ đều trả từ đang gõ về phím gốc, vì `_`, `-`, `+` và số cũng là ký tự địa chỉ (`sown123@`, `nguyeen_vawn@`). Sau đó chữ trong cùng token gõ thẳng, giống ô URL. VNI vẫn tắt vì số là phím dấu.
+- **⌫ ở mép** (`IosKeyboardView.inGestureBand`): dải lấy từ `systemGestureInsets` nên điều hướng 3 nút không bị ảnh hưởng. Trong dải, ⌫ chốt lúc nhấc tay; ACTION_CANCEL hoặc trượt quá `touchSlop` thì bỏ; giữ yên vẫn lặp. Các phím chữ vốn đã chốt lúc nhấc tay nên không cần đổi.
+
 ## Thứ tự đề xuất
 
 1. ~~Luật phím thanh huỷ ở xa và từ điển tiếng Anh nhỏ dùng lúc chốt từ.~~ Đã làm, xem trên.
 2. ~~Viết tắt in hoa, token mã lệnh, đơn vị sau số, tên kèm chữ viết tắt.~~ Đã làm, xem trên.
-3. EmailTokenGuard và EdgeTouch cho ⌫.
+3. ~~EmailTokenGuard và EdgeTouch cho ⌫.~~ Đã làm, xem trên.
 4. Cân nhắc bật mặc định **Khôi phục phím khi âm tiết sai** sau khi làm mục 1–2. Khi tắt, chỉ 54% ca tiếng Anh bị biến đổi được trả đúng.
 5. Ngữ cảnh tiếng Anh, Thêm dấu, vuốt ⌫ xoá theo từ.

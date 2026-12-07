@@ -2,7 +2,14 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Viết tắt in hoa, mã lệnh, đơn vị và tên kèm chữ viết tắt (2026-12-07, chưa commit, chưa thử trên máy)
+## Telex ở ô email và ⌫ ở mép màn hình (2026-12-07, chưa commit, chưa thử trên máy)
+
+- Mục 3 của [viettelex-comparison](systems/viettelex-comparison.md).
+- **Ô email** (Telex): trước đây tắt Telex hẳn, nên ô "Đến" của Gmail (cũng tìm danh bạ theo tên) không gõ được "Sơn". Nay vẫn gõ Telex, nhưng phím không phải chữ (`@ . _ - +`, số) trả từ đang gõ về đúng phím đã bấm, và từ đó chữ trong token gõ thẳng: `thuongw@gmail.com`, `sown123@x.vn` giữ nguyên, `Sown` → Sơn. Dấu cách giữ âm tiết Việt hợp lệ, âm tiết sai trả phím gốc (`google`). VNI vẫn tắt ở ô email vì số là ký tự địa chỉ. Không học từ, không gợi ý ở ô email (như cũ).
+- **⌫ ở dải cử chỉ mép**: ⌫ vẫn xoá ngay lúc chạm, trừ khi chạm bắt đầu trong dải cử chỉ Quay lại của hệ thống (`systemGestureInsets`, Android 10+; điều hướng 3 nút thì dải rộng 0). Khi đó ⌫ xoá lúc nhấc tay, bị huỷ (hệ thống nhận vuốt Quay lại) hoặc trượt quá ngưỡng thì bỏ. Giữ yên vẫn xoá liên tục. Âm/rung cũng dời tới lúc xoá.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (220 đạt, 1 bỏ qua; thêm `emailFieldsKeepTelexForNamesButAddressesAsTyped`, `deleteInBackGestureBandActsOnLiftAndIgnoresCancelledSwipes`, `deleteOutsideGestureBandStillActsOnTouchDown`) và `lintDebug` (0 lỗi, 51 cảnh báo, như trước) đạt. Robolectric giả lập dải mép; chưa kiểm trên máy rằng cửa sổ IME nhận đúng `systemGestureInsets` và ACTION_CANCEL khi vuốt Quay lại. Chưa thử Gmail thật.
+
+## Viết tắt in hoa, mã lệnh, đơn vị và tên kèm chữ viết tắt (2026-12-07, commit `358073a`, chưa thử trên máy)
 
 - Mục 2 của [viettelex-comparison](systems/viettelex-comparison.md). Chỉ có tác dụng khi bật **Khôi phục phím khi âm tiết sai** (mặc định tắt), chỉ với Telex.
 - Viết tắt in hoa 2–3 phím có cách đọc là âm tiết hiếm được trả phím gốc: `NAS`, `OS`, `AWS`, `NOW`, `HOW`. Âm tiết thường gặp vẫn là tiếng Việt (`CÓ`, `ĐI`, `Ở`, `ỦA`). Bảng âm tiết thường gặp `engine/CommonSyllables.kt` sinh từ `vi.tsv` (Zipf ≥ 4) cộng các âm tiết một chữ của VietTelex. Thêm danh sách đóng `ASAP`, `WWDC`, `USSR`…
