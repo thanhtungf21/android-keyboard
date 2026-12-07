@@ -71,7 +71,7 @@ import dev.luma.keyboard.ui.IosKeyboardView
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private data class Palette(
+internal data class Palette(
     val background: Color,
     val surface: Color,
     val text: Color,
@@ -79,15 +79,19 @@ private data class Palette(
     val line: Color,
     val accent: Color,
     val onAccent: Color,
+    /** Tile behind the T icon in the header: the cream of the launcher icon, so TKeyboard stays recognisable. */
+    val iconTile: Color,
 )
 
-private val LightPalette = Palette(
-    Color(0xfffaf3e7), Color(0xfffffcf6), Color(0xff2d2119), Color(0xff635143),
-    Color(0xffded0bd), Color(0xff8c4605), Color.White,
+// Neutral grouped list after VietTelex (docs/systems/settings-palette-plan.md). Secondary text is solid grey so
+// 13 sp notes read at 4.5:1 or better on both background and cards; switches use the accent, not green.
+internal val LightPalette = Palette(
+    Color(0xfff2f2f7), Color.White, Color(0xff1c1c1e), Color(0xff6c6c70),
+    Color(0xffd1d1d6), Color(0xff0a5bd3), Color.White, Color(0xffffe8bc),
 )
-private val DarkPalette = Palette(
-    Color(0xff191410), Color(0xff271f18), Color(0xfffff2e3), Color(0xffd0baa6),
-    Color(0xff705a49), Color(0xffffbd70), Color(0xff3d2107),
+internal val DarkPalette = Palette(
+    Color.Black, Color(0xff1c1c1e), Color.White, Color(0xff98989f),
+    Color(0xff38383a), Color(0xff5e9bff), Color(0xff00214f), Color(0xffffe8bc),
 )
 private val LocalPalette = staticCompositionLocalOf { LightPalette }
 private val LumaFont=FontFamily(Font(R.font.inter_keyboard,FontWeight.Normal))
@@ -143,7 +147,7 @@ class SettingsActivity : ComponentActivity() {
                                     painterResource(R.drawable.ic_tkeyboard_foreground),
                                     contentDescription = null,
                                     modifier = Modifier.size(32.dp).clip(RoundedCornerShape(9.dp))
-                                        .background(Color(0xffffe8bc)),
+                                        .background(palette.iconTile),
                                 )
                             }
                             Label(title, 17, true)
@@ -369,7 +373,7 @@ class SettingsActivity : ComponentActivity() {
                                 SettingsLink("Nguồn và giấy phép", "") { screen=7 }
                             }
                         } else if(screen==7) {
-                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt","Bảng màu Nord, Dracula, Catppuccin · MIT" to "THEME-PALETTES.txt","Danh sách từ tiếng Anh VietTelex · MIT" to "VIETTELEX-MIT.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
+                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt","Bảng màu Nord, Dracula, Catppuccin · MIT" to "THEME-PALETTES.txt","VietTelex: từ tiếng Anh, theme bàn phím · MIT" to "VIETTELEX-MIT.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
                             Footnote(license)
                         } else if(screen==8) {
                             HandwritingSettings(prefs) { next -> scope.launch { store.save(next) } }

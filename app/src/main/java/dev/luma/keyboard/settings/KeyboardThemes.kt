@@ -28,7 +28,7 @@ data class KeyboardColors(
 
 /**
  * A theme. [light] and [dark] together follow Tự động / Sáng / Tối; a theme with only one variant ignores that choice.
- * Colours are inspired by common keyboards and public palettes (Nord, Dracula, Catppuccin; MIT). No vendor artwork.
+ * Colours are inspired by common keyboards and public palettes (Nord, Dracula, Catppuccin, VietTelex; MIT). No vendor artwork.
  */
 class ThemePreset(
     val id: String,
@@ -61,6 +61,17 @@ object KeyboardThemes {
     private fun solid(background: Int, key: Int, special: Int, text: Int, action: Int, actionText: Int, dark: Boolean) =
         KeyboardColors(background, key, special, text, action, actionText, isDark = dark)
 
+    /**
+     * A VietTelex theme (MIT, Phil Trinh, https://github.com/ptrinh/VietTelex, themes/builtin-themes.json): bg, key,
+     * special, ink, accent, plus `fn` (function keys, else special) and `border`. Text on the accent is white when it
+     * reads at 3:1, as VietTelex does; otherwise black or white, whichever reads better.
+     */
+    private fun viettelex(bg: Long, key: Long, special: Long, ink: Long, accent: Long, dark: Boolean, fn: Long? = null, border: Long? = null): KeyboardColors {
+        val a = accent.toInt()
+        val onAccent = if (contrast(WHITE, a) >= 3.0) WHITE else if (contrast(BLACK, a) > contrast(WHITE, a)) BLACK else WHITE
+        return KeyboardColors(bg.toInt(), key.toInt(), (fn ?: special).toInt(), ink.toInt(), a, onAccent, isDark = dark, keyBorder = border?.toInt())
+    }
+
     val presets: List<ThemePreset> = listOf(
         ThemePreset(LAYOUT, "Theo bố cục", null, null),
         ThemePreset("ios", "Kiểu iOS", iosLight, iosDark),
@@ -89,6 +100,27 @@ object KeyboardThemes {
         ThemePreset("pink", "Hồng", solid(rgb(252, 228, 236), WHITE, rgb(248, 200, 218), rgb(60, 20, 35), rgb(194, 41, 117), WHITE, false), null),
         ThemePreset("mint", "Bạc hà", solid(rgb(220, 242, 234), WHITE, rgb(190, 228, 214), rgb(15, 50, 40), rgb(0, 122, 86), WHITE, false), null),
         ThemePreset("sand", "Cát", solid(rgb(238, 229, 210), rgb(250, 245, 234), rgb(222, 208, 180), rgb(60, 45, 25), rgb(150, 90, 20), WHITE, false), null),
+        // From VietTelex (MIT); ids keep a "vt-" prefix so they never clash with the presets above.
+        ThemePreset("vt-peach", "Hồng đào",
+            viettelex(0xFFFBE3E1, 0xFFFFF8F7, 0xFFF1C4BF, 0xFF4A2226, 0xFFC2505A, false),
+            viettelex(0xFF2A1A1C, 0xFF45292D, 0xFF5C3A3F, 0xFFFBE3E1, 0xFFC2505A, true)),
+        ThemePreset("vt-sky", "Trời xanh",
+            viettelex(0xFFDAE9F8, 0xFFF6FAFF, 0xFFB3CFEE, 0xFF14304C, 0xFF2C6BB8, false),
+            viettelex(0xFF111E2E, 0xFF1E324A, 0xFF2B4566, 0xFFDAE9F8, 0xFF2C6BB8, true)),
+        ThemePreset("vt-lavender", "Oải hương",
+            viettelex(0xFFE8E2F6, 0xFFFBF9FF, 0xFFCBBFEA, 0xFF2C2345, 0xFF6A48C4, false),
+            viettelex(0xFF1C1830, 0xFF2E2848, 0xFF403862, 0xFFE8E2F6, 0xFF6A48C4, true)),
+        ThemePreset("vt-sage", "Xanh lá dịu",
+            viettelex(0xFFE4EBE2, 0xFFFBFCFA, 0xFF93AB8C, 0xFF24331F, 0xFF5E7F55, false, fn = 0xFFA9BFA3),
+            viettelex(0xFF161C15, 0xFF2A3328, 0xFF3A4A36, 0xFFE4EDE1, 0xFF5E7F55, true, fn = 0xFF4A5E45)),
+        ThemePreset("vt-neutral", "Xám trung tính",
+            viettelex(0xFFE8EAED, 0xFFFFFFFF, 0xFFD2D5DA, 0xFF1F1F1F, 0xFF5F6368, false),
+            viettelex(0xFF202124, 0xFF3C4043, 0xFF2D2E31, 0xFFE8EAED, 0xFF9AA0A6, true)),
+        ThemePreset("vt-typewriter", "Máy chữ cổ",
+            viettelex(0xFFEFE6D2, 0xFFFBF6E9, 0xFFE3D7BD, 0xFF3A2A1C, 0xFF8B3A1E, false, fn = 0xFFE6DAC1, border = 0x668A7356),
+            viettelex(0xFF231B13, 0xFF3A2E22, 0xFF4B3C2C, 0xFFF3E8D2, 0xFF8B3A1E, true, fn = 0xFF2E241A, border = 0x66C9A97C)),
+        ThemePreset("vt-neon", "Neon", null,
+            viettelex(0xFF05080A, 0xFF0E2A2E, 0xFF15393E, 0xFF5FF5E8, 0xFF00BFB2, true, border = 0xB200E5D4)),
     )
 
     fun preset(id: String): ThemePreset = presets.firstOrNull { it.id == id } ?: presets.first()

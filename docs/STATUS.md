@@ -2,7 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Telex ở ô email và ⌫ ở mép màn hình (2026-12-07, chưa commit, chưa thử trên máy)
+## Cài đặt màu trung tính và theme VietTelex (2026-12-07, chưa commit, chưa thử trên máy)
+
+- Phương án A của [settings-palette-plan](systems/settings-palette-plan.md): màn Cài đặt bỏ bảng "vàng nâu" (kem, nhấn nâu `#8C4605`). Nay nền xám `#F2F2F7` / khung trắng, chữ phụ `#6C6C70`, nhấn xanh `#0A5BD3`; tối nền đen / khung `#1C1C1E`, nhấn `#5E9BFF`. Công tắc dùng màu nhấn. Ô icon tiêu đề giữ màu kem như icon launcher (`Palette.iconTile`).
+- Thêm 7 theme bàn phím lấy màu từ VietTelex (MIT): Hồng đào, Trời xanh, Oải hương, Xanh lá dịu, Xám trung tính, Máy chữ cổ (có sáng + tối) và Neon (chỉ tối). Mã `vt-*` nên không đụng theme cũ; không lấy hoạ tiết, hiệu ứng viền hay âm thanh. Ghi công trong `licenses/VIETTELEX-MIT.txt` và màn Nguồn và giấy phép.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (222 đạt, 1 bỏ qua; thêm `vietTelexThemesFollowLightAndDark`, `settingsPaletteTextReadsOnBackgroundAndCards`; `everyThemeKeepsKeyLabelsReadable` tự kiểm cả 7 theme mới) và `lintDebug` (0 lỗi, 51 cảnh báo, như trước) đạt. Đã xem ảnh Robolectric `settings.png` và `themes.png`. Chưa xem trên máy; chưa chụp màn Cài đặt chế độ tối.
+
+## Telex ở ô email và ⌫ ở mép màn hình (2026-12-07, commit `7aa0f88`, chưa thử trên máy)
 
 - Mục 3 của [viettelex-comparison](systems/viettelex-comparison.md).
 - **Ô email** (Telex): trước đây tắt Telex hẳn, nên ô "Đến" của Gmail (cũng tìm danh bạ theo tên) không gõ được "Sơn". Nay vẫn gõ Telex, nhưng phím không phải chữ (`@ . _ - +`, số) trả từ đang gõ về đúng phím đã bấm, và từ đó chữ trong token gõ thẳng: `thuongw@gmail.com`, `sown123@x.vn` giữ nguyên, `Sown` → Sơn. Dấu cách giữ âm tiết Việt hợp lệ, âm tiết sai trả phím gốc (`google`). VNI vẫn tắt ở ô email vì số là ký tự địa chỉ. Không học từ, không gợi ý ở ô email (như cũ).

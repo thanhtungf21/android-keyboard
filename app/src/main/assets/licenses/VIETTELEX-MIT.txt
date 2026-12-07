@@ -1,8 +1,11 @@
-VietTelex - English word list
+VietTelex - English word list and keyboard theme colours
 https://github.com/ptrinh/VietTelex
 
 TKeyboard uses a filtered copy of the EnglishCollisions word list from VietTelex
-(app/src/main/java/dev/luma/keyboard/engine/EnglishWords.kt). No VietTelex code is bundled.
+(app/src/main/java/dev/luma/keyboard/engine/EnglishWords.kt) and the colours of seven
+keyboard themes from themes/builtin-themes.json (Peach, Sky, Lavender, Sage, Neutral,
+Typewriter, Neon; app/src/main/java/dev/luma/keyboard/settings/KeyboardThemes.kt).
+No VietTelex code is bundled.
 
 MIT License
 

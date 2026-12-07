@@ -57,6 +57,32 @@ class KeyboardThemesTest {
         assertFalse(KeyboardThemes.available(sdk = 30).any { it.id == KeyboardThemes.DYNAMIC })
     }
 
+    @Test fun vietTelexThemesFollowLightAndDark() {
+        val ids = listOf("vt-peach", "vt-sky", "vt-lavender", "vt-sage", "vt-neutral", "vt-typewriter")
+        for (id in ids) {
+            val preset = KeyboardThemes.preset(id)
+            assertEquals(id, preset.id); assertFalse(id, preset.fixed)
+            assertFalse(id, preset.variant(false).isDark); assertTrue(id, preset.variant(true).isDark)
+        }
+        assertTrue(KeyboardThemes.preset("vt-neon").fixed)
+        // Function keys use VietTelex "fn" when it has one; borders keep their alpha.
+        assertEquals(0xFFA9BFA3.toInt(), KeyboardThemes.preset("vt-sage").variant(false).specialKey)
+        assertEquals(0x668A7356, KeyboardThemes.preset("vt-typewriter").variant(false).keyBorder)
+        assertEquals(KeyboardThemes.presets.size, KeyboardThemes.presets.map { it.id }.toSet().size)
+    }
+
+    @Test fun settingsPaletteTextReadsOnBackgroundAndCards() {
+        fun argb(c: androidx.compose.ui.graphics.Color) = (c.value shr 32).toInt()
+        for (p in listOf(LightPalette, DarkPalette)) for (surface in listOf(p.background, p.surface)) {
+            assertTrue(contrast(argb(p.text), argb(surface)) >= 7.0)
+            // Footnotes are 13 sp: normal text threshold.
+            assertTrue("secondary ${contrast(argb(p.secondary), argb(surface))}", contrast(argb(p.secondary), argb(surface)) >= 4.5)
+            assertTrue("accent ${contrast(argb(p.accent), argb(surface))}", contrast(argb(p.accent), argb(surface)) >= 4.5)
+        }
+        // Switch thumb (onAccent) on the accent track: non-text contrast.
+        for (p in listOf(LightPalette, DarkPalette)) assertTrue(contrast(argb(p.onAccent), argb(p.accent)) >= 3.0)
+    }
+
     @Test fun themeChoiceTravelsInBackups() {
         val prefs = KeyboardPreferences(themeId = "nord", keyBorders = true)
         val back = BackupCodec.decode(BackupCodec.encode(prefs, emptyList(), "0.9.0", "2026-12-07T00:00:00Z")).settings!!
