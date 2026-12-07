@@ -6,6 +6,7 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 
 - Bản 0.8.5 (versionCode 39) gồm: màn Cài đặt màu trung tính và 7 theme VietTelex, Telex ở ô email, ⌫ an toàn ở mép, và các luật khôi phục từ tiếng Anh/viết tắt/mã lệnh (mục 1–3 của [viettelex-comparison](systems/viettelex-comparison.md)).
 - `assembleRelease`, `testReleaseUnitTest` (222 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 23 cảnh báo) đạt với JDK 17 trên Linux. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `10cc6927…d108`.
+- [v0.8.5](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.8.5) là bản Latest, đăng bằng `scripts/publish-release.sh`. Tag trỏ `75dd409`. Script xác nhận link README tải đúng APK, SHA-256 khớp.
 - Chưa cài thử trên máy ảo hay điện thoại.
 
 ## Cài đặt màu trung tính và theme VietTelex (2026-12-07, commit `0b4d419`, chưa thử trên máy)
