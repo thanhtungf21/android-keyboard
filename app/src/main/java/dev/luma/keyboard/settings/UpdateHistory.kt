@@ -8,6 +8,10 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(36, "0.8.2", listOf(
+        "Chọn theme trong Giao diện › Theme: 16 bảng màu gồm Kiểu iOS, Kiểu Gboard, Theo hình nền (Android 12+), Tương phản cao, Đen AMOLED, Nord, Dracula, Catppuccin và nhiều màu khác.",
+        "Thêm công tắc Viền phím. Theme mặc định Theo bố cục giữ nguyên màu bạn đang dùng.",
+    )),
     KeyboardRelease(35, "0.8.1", listOf(
         "Sao lưu và khôi phục trong Cài đặt: xuất cài đặt và từ điển cá nhân ra tệp, rồi nhập lại khi đổi máy hoặc cài lại.",
         "Tệp sao lưu không chứa từ đã học, bảng nhớ tạm, khóa API dịch hay nội dung đã gõ. Từ điển khi nhập được gộp, không xóa từ đang có.",

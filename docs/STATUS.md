@@ -2,6 +2,12 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Release 0.8.2 (2026-12-07, chờ tạo GitHub Release)
+
+- Bản 0.8.2 (versionCode 36) gồm theme bàn phím và sao lưu của 0.8.1. GitHub Release 0.8.1 không được tạo vì `gh` chưa đăng nhập; tag `v0.8.1` vẫn còn nhưng không có APK, nên 0.8.2 là bản phát hành tiếp theo sau 0.8.0.
+- `assembleRelease`, `testReleaseUnitTest` (211 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17 trên Linux. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`), đạt căn chỉnh 16 KiB. SHA-256 APK `5eae67ed…fa22`.
+- README đã trỏ tới APK 0.8.2, nhưng link chỉ hoạt động sau khi tạo GitHub Release. Chưa cài thử trên máy ảo hay điện thoại.
+
 ## Đổi theme bàn phím (2026-12-07, chưa commit, chưa thử trên máy)
 
 - **Giao diện → Theme** có lưới ô xem trước vẽ bằng chính màu của từng theme, công tắc **Viền phím** và nhóm **Sáng hay tối**. Có 16 theme: Theo bố cục (mặc định), Kiểu iOS, iOS cổ điển, Kiểu Gboard, Material xanh lá, Theo hình nền (Android 12+), Tương phản cao, Đen AMOLED, Catppuccin, Nord, Dracula, Xanh đêm, Tím, Hồng, Bạc hà, Cát. Theme chỉ có một biến thể không đổi theo Sáng/Tối.
