@@ -76,6 +76,7 @@ class IosKeyboardView(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val labelTypeface=resources.getFont(R.font.inter_keyboard)
     private var keyPreview: KeyPreviewPopup? = null
+    private var alternativesPopup: AlternativesPopup? = null
     private val keyboardTypeface get() = when(preferences.options.font) {
         "Hệ thống" -> Typeface.DEFAULT
         "Serif" -> Typeface.SERIF
@@ -381,13 +382,14 @@ class IosKeyboardView(context: Context) : View(context) {
             if(index==hovered) { paint.style=Paint.Style.STROKE; paint.strokeWidth=2*dp; paint.color=colors.accent; canvas.drawRect(key.bounds,paint); paint.style=Paint.Style.FILL }
         }
         for(p in presses.values) {
-            if(p.alternatives.isNotEmpty()) {
+            // Fallback only: normally the bubble floats in its own window above the keyboard.
+            if(p.alternatives.isNotEmpty() && alternativesPopup?.isShowing!=true) {
                 val bubble=alternativeBounds(p)
                 paint.color=keyColor; canvas.drawRoundRect(bubble,8*dp,8*dp,paint)
                 val cell=bubble.width()/p.alternatives.size
                 p.alternatives.forEachIndexed { i,s ->
                     if(i==p.alternativeIndex) { paint.color=colors.accent; rect.set(bubble.left+i*cell,bubble.top,bubble.left+(i+1)*cell,bubble.bottom); canvas.drawRoundRect(rect,6*dp,6*dp,paint) }
-                    text(canvas,if(shifted) s.uppercase() else s,bubble.left+(i+.5f)*cell,bubble.centerY(),23f,if(i==p.alternativeIndex) colors.accentText else foregroundColor)
+                    text(canvas,alternativeText(s),bubble.left+(i+.5f)*cell,bubble.centerY(),23f,if(i==p.alternativeIndex) colors.accentText else foregroundColor)
                 }
             }
         }
@@ -397,7 +399,20 @@ class IosKeyboardView(context: Context) : View(context) {
             canvas.drawPath(iconPath,paint);paint.style=Paint.Style.FILL
         }
     }
+    // Domain endings such as ".com" stay lower case under Shift; single letters follow it.
+    private fun alternativeText(s: String) = if (shifted && s.length == 1) s.uppercase() else s
+    private fun updateAlternatives() {
+        val press = presses.values.lastOrNull { it.alternatives.isNotEmpty() }
+        val key = press?.let { keys.getOrNull(it.index) }
+        if (press == null || key == null || !isShown || !isAttachedToWindow) { alternativesPopup?.hide(); return }
+        val popup = alternativesPopup ?: AlternativesPopup(this).also { alternativesPopup = it }
+        val items = press.alternatives.map(::alternativeText)
+        val size = 23f * unit * keyboardFontScale
+        if (!popup.show(alternativeBounds(press), key.bounds.top, items, press.alternativeIndex, keyboardTypeface, size,
+                keyColor, foregroundColor, colors.accent, colors.accentText, dark)) popup.hide()
+    }
     private fun updateKeyPreview(released: Boolean = false) {
+        updateAlternatives()
         val press = presses.values.lastOrNull()
         val key = press?.let { keys.getOrNull(it.index) }
         if (!preferences.preview || policy.password || !isShown) {
@@ -491,7 +506,7 @@ class IosKeyboardView(context: Context) : View(context) {
             canvas.restore()
         }
         canvas.restore()
-        if(mode==LayoutMode.LETTERS && !header) {
+        if(mode==LayoutMode.LETTERS && !header && preferences.options.keyHints) {
             val hint=if(preferences.options.longPressSymbols || preferences.options.flickSymbols) KeyboardLayout.symbolFor(key.value) else numberHint(key.value)
             hint?.let { text(canvas,it,key.bounds.right-9*unit,key.bounds.top+11*unit,9f,foregroundColor) }
         }
@@ -635,7 +650,7 @@ class IosKeyboardView(context: Context) : View(context) {
                 if(p?.gliding==true) { onGlide(glideStroke.toList());glideStroke.clear() }
                 if(p?.cursor==true) onKey("CURSOR_END")
                 if(p!=null && !p.cursor && !p.handled) {
-                    if(p.alternatives.isNotEmpty()) { onKey("LITERAL:"+if(shifted) p.alternatives[p.alternativeIndex].uppercase() else p.alternatives[p.alternativeIndex]) }
+                    if(p.alternatives.isNotEmpty()) { onKey("LITERAL:"+alternativeText(p.alternatives[p.alternativeIndex])) }
                     else if(p.selectedValue.isNotEmpty()) activate(p.selectedValue)
                 }
                 if(event.actionMasked==MotionEvent.ACTION_UP) performClick()
@@ -660,7 +675,8 @@ class IosKeyboardView(context: Context) : View(context) {
                     activateShortcut(shortcut)
                 } else if(!policy.password && !searching) {
                     val symbol=if(preferences.options.longPressSymbols) KeyboardLayout.symbolFor(value) else numberHint(value)
-                    p.alternatives=listOfNotNull(symbol)+KeyboardLayout.alternativeCharacters(value)
+                    p.alternatives=if(value=="." && (policy.url || policy.email)) KeyboardLayout.DOMAIN_ENDINGS
+                        else listOfNotNull(symbol)+KeyboardLayout.alternativeCharacters(value)
                 }
             }
             updateKeyPreview()
@@ -712,14 +728,14 @@ class IosKeyboardView(context: Context) : View(context) {
     // English words that are not Vietnamese syllables keep their keys ("fire", not "fiẻ"); the raw keys are searched too.
     private val searchText get() = query.split(' ').joinToString(" ") { raw -> dev.luma.keyboard.engine.VietnameseComposer.render(raw,preferences.language).takeIf { it==raw || dev.luma.keyboard.engine.VietnameseSpelling.valid(it) } ?: raw }
     private fun updateEmoji() { emojiResults=(if(searching || query.isNotBlank()) repository?.search(searchText,preferences.recentEmoji,query) else repository?.group(group,preferences.recentEmoji))?.map { it.glyph } ?: emptyList() }
-    private fun cancelTouches() { keyPreview?.hide();presses.values.forEach { it.job?.let(handler::removeCallbacks) };if(presses.values.any { it.cursor })onKey("CURSOR_END"); presses.clear();glideStroke.clear();invalidate() }
+    private fun cancelTouches() { keyPreview?.hide();alternativesPopup?.hide();presses.values.forEach { it.job?.let(handler::removeCallbacks) };if(presses.values.any { it.cursor })onKey("CURSOR_END"); presses.clear();glideStroke.clear();invalidate() }
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (visibility != VISIBLE) keyPreview?.hide()
+        if (visibility != VISIBLE) { keyPreview?.hide(); alternativesPopup?.hide() }
     }
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE) keyPreview?.hide()
+        if (visibility != VISIBLE) { keyPreview?.hide(); alternativesPopup?.hide() }
     }
     override fun onDetachedFromWindow() { cancelTouches();super.onDetachedFromWindow() }
     override fun performClick(): Boolean { super.performClick();return true }

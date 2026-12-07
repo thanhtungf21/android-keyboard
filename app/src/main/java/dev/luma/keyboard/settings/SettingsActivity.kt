@@ -841,8 +841,14 @@ private fun UpdateHistoryScreen() {
         Toggle("Phím chuyển đổi ngôn ngữ",o.languageKey){change(o.copy(languageKey=it))};Separator()
         Toggle("Phím dấu phẩy",o.commaKey){change(o.copy(commaKey=it))};Separator()
         Toggle("Phím dấu chấm",o.periodKey){change(o.copy(periodKey=it))}
+        if(o.emojiKey && (o.commaKey || o.layoutStyle == KeyboardLayoutStyle.GBOARD)) {
+            Separator()
+            Toggle("Gộp emoji vào phím dấu phẩy",o.mergeEmojiComma){change(o.copy(mergeEmojiComma=it))}
+        }
     }
-    if(o.emojiKey && o.commaKey) Footnote("Chạm phím dấu phẩy để gõ dấu phẩy. Giữ phím để mở bảng emoji.")
+    if(o.emojiKey && (o.commaKey || o.layoutStyle == KeyboardLayoutStyle.GBOARD)) Footnote(
+        if(o.mergeEmojiComma) "Chạm phím dấu phẩy để gõ dấu phẩy. Giữ phím để mở bảng emoji; biểu tượng emoji nhỏ ở góc phím cho biết điều này."
+        else "Phím emoji và phím dấu phẩy nằm riêng ở hàng cuối." + if(o.layoutStyle == KeyboardLayoutStyle.LABAN) " Với Laban Key, giữ phím Return để mở emoji." else "")
     if(o.layoutStyle != KeyboardLayoutStyle.IOS) Footnote("Bố cục ${o.layoutStyle.label} luôn có dấu phẩy và dấu chấm ở hàng cuối trong ô văn bản thường.")
     Group("BỐ CỤC") {
         Toggle("Cho phép khóa chữ hoa",o.capsLock){change(o.copy(capsLock=it))};Separator()
@@ -854,8 +860,10 @@ private fun UpdateHistoryScreen() {
         Toggle("Dấu cách sau dấu câu",o.autoSpacePunctuation){change(o.copy(autoSpacePunctuation=it))};Separator()
         Toggle("Về chữ cái sau dấu nháy đơn",o.apostropheReturn){change(o.copy(apostropheReturn=it))};Separator()
         Toggle("Giữ phím để nhập ký hiệu",o.longPressSymbols){change(o.copy(longPressSymbols=it))};Separator()
+        Toggle("Hiện ký hiệu nhỏ trên phím",o.keyHints){change(o.copy(keyHints=it))};Separator()
         Toggle("Vuốt xuống để nhập ký hiệu",o.flickSymbols){change(o.copy(flickSymbols=it))}
     }
+    Footnote("Tắt “Hiện ký hiệu nhỏ trên phím” để ẩn số và ký hiệu nhỏ ở góc phím. Biểu tượng emoji nhỏ vẫn hiện. Giữ phím vẫn nhập được như cũ.")
     if(o.flickSymbols)Group("") { Stepper("Độ nhạy vuốt",o.flickThreshold,12,48,6,if(o.flickThreshold<=18)"Cao"else if(o.flickThreshold<=30)"Bình thường"else"Thấp") { change(o.copy(flickThreshold=it)) } }
     Group("THAO TÁC") {
         Stepper("Thời gian chạm và giữ",o.longPressDelay,200,800,20,"${o.longPressDelay} mili giây"){change(o.copy(longPressDelay=it))};Separator()

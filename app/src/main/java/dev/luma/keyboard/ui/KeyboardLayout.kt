@@ -20,15 +20,18 @@ object KeyboardLayout {
         val o=prefs.options
         val compact = usesCompactRows(policy, prefs, emojiSearch)
         val androidRows = o.layoutStyle == KeyboardLayoutStyle.GBOARD && usesStandardTextRows(policy, emojiSearch)
-        val mergeCommaAndEmoji = o.commaKey && o.emojiKey && !emojiSearch
+        val mergeCommaAndEmoji = o.commaKey && o.emojiKey && o.mergeEmojiComma && !emojiSearch
         val commaHold = if (mergeCommaAndEmoji) "EMOJI" else null
-        val bottom = if(androidRows) listOf(
-            KeySpec("MODE", 1.4f, "?123"),
-            KeySpec(",", .95f, longPressAction = if (o.emojiKey) "EMOJI" else null),
-            KeySpec("SPACE", 5.3f, "space"),
-            KeySpec(".", .95f),
-            KeySpec("RETURN", 1.4f, policy.actionLabel)
-        ) else if(compact) listOf(
+        val bottom = if(androidRows) buildList {
+            // Gboard style: emoji hides on long-press of comma (merged) or gets its own key beside it (split).
+            val splitEmoji = o.emojiKey && !o.mergeEmojiComma && !emojiSearch
+            add(KeySpec("MODE", 1.4f, "?123"))
+            add(KeySpec(",", .95f, longPressAction = if (o.emojiKey && o.mergeEmojiComma) "EMOJI" else null))
+            if (splitEmoji) add(KeySpec("EMOJI", 1f, "Emoji"))
+            add(KeySpec("SPACE", if (splitEmoji) 4.3f else 5.3f, "space"))
+            add(KeySpec(".", .95f))
+            add(KeySpec("RETURN", 1.4f, policy.actionLabel))
+        } else if(compact) listOf(
             KeySpec("MODE", 1.5f, "123", longPressAction = if (o.emojiKey) "SETTINGS" else null),
             KeySpec(",", longPressAction = commaHold),
             KeySpec("SPACE", 4.75f, "space"),
@@ -59,7 +62,8 @@ object KeyboardLayout {
         )
         return when(mode) {
             LayoutMode.LETTERS -> (if(numberRow(policy,prefs))listOf(letters("1234567890"))else emptyList()) + listOf(letters(alphabet[0]), letters(alphabet[1]), rowWithEdgeKeys("SHIFT", letters(alphabet[2])),
-                if(policy.email || policy.url) listOf(KeySpec("MODE",1.2f,"123"),KeySpec("@"),KeySpec("."),KeySpec("SPACE",4f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else bottom)
+                // Like Gboard/AOSP LatinIME: "/" for web addresses, "@" for email; hold "." for domain endings.
+                if(policy.email || policy.url) listOf(KeySpec("MODE",1.2f,"123"),KeySpec(if(policy.url) "/" else "@"),KeySpec("."),KeySpec("SPACE",4f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else bottom)
             LayoutMode.NUMBERS -> listOf(letters("1234567890"), letters("-/:;()₫&@\""), symbolRow("#+="), bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
             LayoutMode.SYMBOLS -> listOf(letters("[]{}#%^*+="), letters("_\\|~<>€£¥•"),symbolRow("123"),bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
             LayoutMode.NUMBER_PAD -> listOf(letters("123"),letters("456"),letters("789"),listOf(
@@ -68,6 +72,8 @@ object KeyboardLayout {
             LayoutMode.EMOJI -> emptyList()
         }
     }
+    /** Offered when holding "." in web address and email fields; the first one is typed on a plain release. */
+    val DOMAIN_ENDINGS = listOf(".com", ".vn", ".com.vn", ".net", ".org", ".edu")
     fun numberRow(policy: EditorPolicy,prefs: KeyboardPreferences)=if(policy.password)prefs.options.passwordNumberRow else prefs.options.numberRow
     fun symbolFor(key: String): String? {
         val chars="qwertyuiopasdfghjklzxcvbnm"

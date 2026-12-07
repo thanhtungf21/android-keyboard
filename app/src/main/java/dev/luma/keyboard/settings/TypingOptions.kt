@@ -59,6 +59,10 @@ data class TypingOptions(
     val layoutStyle: KeyboardLayoutStyle=KeyboardLayoutStyle.IOS,
     val translationEnabled: Boolean=false,
     val keySoundStyle: KeySoundStyle = KeySoundStyle.TKEYBOARD,
+    /** Small corner hints on keys (digits, symbols, emoji badge); long-press still works when off. */
+    val keyHints: Boolean = true,
+    /** Emoji on long-press of the comma key (true) or as its own key beside it (false). */
+    val mergeEmojiComma: Boolean = true,
 ) {
     val roundedIos get() = layoutStyle == KeyboardLayoutStyle.IOS && ios26Style
     val usesGlass get() = layoutStyle == KeyboardLayoutStyle.IOS && glassBackground

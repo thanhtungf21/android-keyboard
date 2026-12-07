@@ -2,6 +2,18 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Tách/gộp phím emoji và hàng cuối theo loại ô nhập (2026-12-07, chưa commit, chưa thử trên máy)
+
+- **Cài đặt › Phím › Gộp emoji vào phím dấu phẩy** (`TypingOptions.mergeEmojiComma`, mặc định bật, giữ hành vi cũ). Công tắc hiện khi bật phím emoji và đang dùng Gboard style hoặc đã bật phím dấu phẩy. Khi tắt: iOS có phím emoji riêng cạnh phím dấu phẩy; Gboard style thêm phím emoji sau dấu phẩy, dấu cách hẹp lại (4.3 thay 5.3); Laban Key mở emoji bằng cách giữ Return như khi chưa gộp. Biểu tượng emoji nhỏ ở góc phím luôn hiện, không phụ thuộc **Hiện ký hiệu nhỏ trên phím**.
+- Hàng cuối theo loại ô nhập, theo cách của LatinIME AOSP (gốc của Gboard): ô địa chỉ web (`TYPE_TEXT_VARIATION_URI`) có phím `/` thay vì `@`; ô email và email web giữ `@`. Trong cả hai, giữ `.` để chọn `.com`, `.vn`, `.com.vn`, `.net`, `.org`, `.edu` (thả tay ngay thì gõ `.com`); tên miền không bị viết hoa khi bật Shift. Không tìm được tài liệu chính thức của Gboard về các phím này; hành vi dựa vào bố cục AOSP.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (213 đạt, 1 bỏ qua; thêm `emojiCanBeSplitFromTheCommaKey`, `webAddressesGetSlashAndEmailGetsAt` và kiểm tra mã hóa `mergeEmojiComma`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt. Chưa thử trên máy; chưa xác minh ô nhập của trình duyệt mà người dùng gặp thật sự khai báo kiểu URI (thanh địa chỉ Chrome là URI; ô chat trong trang web thường là văn bản thường và không có phím `@`/`/`).
+
+## Bảng giữ phím nổi trên hàng đầu và ẩn ký hiệu nhỏ trên phím (2026-12-07, chưa commit, chưa thử trên máy)
+
+- Trước đây bảng ký tự khi giữ phím được vẽ trong canvas của bàn phím, vị trí bị kẹp về mép trên của view nên ở hàng Q–P bảng đè lên chính hàng đầu. Nay bảng nằm trong `PopupWindow` riêng (`ui/AlternativesPopup.kt`), đặt phía trên phím giống ô chữ nổi (`KeyPreviewPopup`), chỉ kẹp theo mép màn hình. Popup không nhận chạm; view bàn phím vẫn theo dõi ngón tay và chọn ô theo trục ngang như cũ. Nếu không mở được popup (cửa sổ IME vừa đóng) thì vẽ lại trong canvas như trước.
+- **Cài đặt › Phím tắt › Hiện ký hiệu nhỏ trên phím** (`TypingOptions.keyHints`, mặc định bật): tắt để ẩn mọi ký hiệu nhỏ ở góc phím trên mọi hàng (số hàng đầu, ký hiệu khi bật giữ/vuốt để nhập ký hiệu). Biểu tượng emoji nhỏ ở góc phím không bị ẩn. Giữ phím và vuốt vẫn nhập như cũ. Tùy chọn lưu trong `OptionsCodec`, nên đi kèm tệp sao lưu.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (211 đạt, 1 bỏ qua; thêm kiểm tra mã hóa `keyHints` vào `SettingsAndEmojiTest`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt với JDK 17 trên Linux. Không có máy ảo hay điện thoại, nên chưa xem bảng nổi thực tế, chưa kiểm khi bàn phím sát mép trên màn hình (ngang, một tay, OEM) và chưa thử công tắc trên máy.
+
 ## Release 0.8.2 (2026-12-07, chờ tạo GitHub Release)
 
 - Bản 0.8.2 (versionCode 36) gồm theme bàn phím và sao lưu của 0.8.1. GitHub Release 0.8.1 không được tạo vì `gh` chưa đăng nhập; tag `v0.8.1` vẫn còn nhưng không có APK, nên 0.8.2 là bản phát hành tiếp theo sau 0.8.0.

@@ -77,6 +77,31 @@ class KeyboardLayoutTest {
         }
     }
 
+    @Test fun emojiCanBeSplitFromTheCommaKey() {
+        val gboard=KeyboardPreferences(options=TypingOptions(layoutStyle=KeyboardLayoutStyle.GBOARD,emojiKey=true,mergeEmojiComma=false))
+        val row=KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(1),prefs=gboard).last()
+        assertEquals(listOf("MODE", ",", "EMOJI", "SPACE", ".", "RETURN"),row.map { it.value })
+        assertEquals(null,row[1].longPressAction)
+        assertEquals(10f,row.sumOf { it.weight.toDouble() }.toFloat(),.001f)
+        val ios=TypingOptions(layoutStyle=KeyboardLayoutStyle.IOS,emojiKey=true,commaKey=true)
+        val merged=KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(1),prefs=KeyboardPreferences(options=ios)).last()
+        assertEquals(listOf("MODE", ",", "SPACE", "RETURN"),merged.map { it.value })
+        assertEquals("EMOJI",merged[1].longPressAction)
+        val split=KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(1),prefs=KeyboardPreferences(options=ios.copy(mergeEmojiComma=false))).last()
+        assertEquals(listOf("MODE", "EMOJI", ",", "SPACE", "RETURN"),split.map { it.value })
+        assertEquals(null,split[2].longPressAction)
+    }
+
+    @Test fun webAddressesGetSlashAndEmailGetsAt() {
+        for (style in KeyboardLayoutStyle.entries) {
+            val prefs=KeyboardPreferences(options=TypingOptions(layoutStyle=style))
+            assertEquals(listOf("MODE", "/", ".", "SPACE", "RETURN"),KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(0x11),prefs=prefs).last().map { it.value })
+            for (email in listOf(0x21,0xd1))
+                assertEquals(listOf("MODE", "@", ".", "SPACE", "RETURN"),KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(email),prefs=prefs).last().map { it.value })
+        }
+        assertEquals(".com",KeyboardLayout.DOMAIN_ENDINGS.first())
+    }
+
     @Test fun allNormalLayoutsContainDeleteSpaceReturnAndSwitch() {
         for(mode in listOf(LayoutMode.LETTERS,LayoutMode.NUMBERS,LayoutMode.SYMBOLS)) {
             val keys=KeyboardLayout.rows(mode,EditorPolicy(1)).flatten().map { it.value }

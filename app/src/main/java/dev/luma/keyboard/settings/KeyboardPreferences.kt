@@ -161,6 +161,8 @@ internal object OptionsCodec {
     fun encode(o: TypingOptions)=JSONObject().apply {
         put("keySoundStyle", o.keySoundStyle.name)
         put("restoreInvalidVietnamese", o.restoreInvalidVietnamese)
+        put("keyHints", o.keyHints)
+        put("mergeEmojiComma", o.mergeEmojiComma)
         put("layoutVersion",4);put("numberRow",o.numberRow);put("passwordNumberRow",o.passwordNumberRow);put("emojiKey",o.emojiKey);put("languageKey",o.languageKey)
         put("commaKey",o.commaKey);put("periodKey",o.periodKey);put("font",o.font);put("systemFontSize",o.systemFontSize);put("fontSize",o.fontSize);put("emojiSize",o.emojiSize)
         put("suggestionStrip",o.suggestionStrip);put("autoSpacePunctuation",o.autoSpacePunctuation);put("apostropheReturn",o.apostropheReturn)
@@ -180,6 +182,8 @@ internal object OptionsCodec {
             j.optInt("flickThreshold",24).coerceIn(12,48),j.optInt("soundVolume",25).coerceIn(0,100),j.optInt("longPressDelay",420).coerceIn(200,800),j.optBoolean("capsLock",true),j.optBoolean("deleteGlideWord",true),j.optBoolean("autoCorrection",false),j.optBoolean("checkSpelling",false),j.optBoolean("checkGrammar",false),j.optBoolean("blockOffensive",true),j.optBoolean("suggestWords",true))
     }.map { o -> val j=JSONObject(raw ?: "{}");o.copy(clipboardEnabled=j.optBoolean("clipboardEnabled",false),clipboardSuggestions=j.optBoolean("clipboardSuggestions",true),clipboardEntities=j.optBoolean("clipboardEntities",true),clipboardScreenshots=j.optBoolean("clipboardScreenshots",false),voiceEnabled=j.optBoolean("voiceEnabled",o.voiceEnabled),smartTouch=j.optBoolean("smartTouch",true),trackpadDelay=j.optInt("trackpadDelay",350).coerceIn(150,800),directTyping=j.optBoolean("directTyping",true),restoreInvalidVietnamese=j.optBoolean("restoreInvalidVietnamese",o.restoreInvalidVietnamese),ios26Style=j.optBoolean("ios26Style",true),smartPunctuation=j.optBoolean("smartPunctuation",true),glassBackground=j.optBoolean("glassBackground",true),recentEmojiStrip=j.optBoolean("recentEmojiStrip",false),layoutStyle=decodeLayoutStyle(j),translationEnabled=j.optBoolean("translationEnabled",o.translationEnabled),
         keySoundStyle=KeySoundStyle.entries.firstOrNull { it.name == j.optString("keySoundStyle") } ?: o.keySoundStyle,
+        keyHints=j.optBoolean("keyHints",o.keyHints),
+        mergeEmojiComma=j.optBoolean("mergeEmojiComma",o.mergeEmojiComma),
     ).let { if(j.optInt("layoutVersion",1)<4) it.copy(commaKey=false,periodKey=false) else it } }.getOrDefault(TypingOptions())
 
     private fun decodeLayoutStyle(json: JSONObject): KeyboardLayoutStyle =
