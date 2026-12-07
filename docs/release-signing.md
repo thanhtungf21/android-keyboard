@@ -59,6 +59,29 @@ Tham khảo [cách Android định danh ứng dụng](https://developer.android.
 
 Ghi chú phát hành của từng bản nằm ở `docs/releases/v<phiên bản>.md`. Tag phải được push trước (`git push origin main v<phiên bản>`).
 
+### Cách nhanh: `scripts/publish-release.sh`
+
+Script làm trọn các bước của cách 2 và phần kiểm tra cuối mục này. Script kiểm tra APK khớp `.sha256`, README trỏ đúng asset, ghi chú phát hành có sẵn và tag trên origin trỏ đúng commit có phiên bản đó. Sau đó tạo release (hoặc dùng lại release đã có cho tag), tải APK và `.sha256` lên, tải về đối chiếu SHA-256 và báo bản latest. Chạy lại an toàn: tệp đã đính kèm thì bỏ qua.
+
+Chuẩn bị token một lần:
+
+1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+2. Repository access: **Only select repositories** → `thanhtungf21/android-keyboard`. Permissions → Repository → **Contents: Read and write**. Đặt hạn, ví dụ 90 ngày.
+3. Lưu token vào tệp mà git bỏ qua, không để token hiện trên màn hình:
+
+   ```bash
+   read -rs TOKEN && printf '%s' "$TOKEN" > .signing/github-token && chmod 600 .signing/github-token && unset TOKEN
+   ```
+
+Mỗi lần phát hành:
+
+```bash
+scripts/publish-release.sh --check   # chỉ kiểm tra, không gửi gì
+scripts/publish-release.sh           # phát hành phiên bản trong app/build.gradle.kts
+```
+
+Token hết hạn thì script báo HTTP 401; tạo token mới và ghi đè tệp. Có thể dùng biến môi trường `GITHUB_TOKEN` thay cho tệp.
+
 ### Cách 1: trang web GitHub
 
 1. Mở `https://github.com/thanhtungf21/android-keyboard/releases/new?tag=v0.8.2`.
