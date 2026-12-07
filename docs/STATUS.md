@@ -6,6 +6,7 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 
 - Bản 0.8.4 (versionCode 38) gồm vùng chạm phím như Gboard (mục dưới). Đã ghi [VietTelex](https://github.com/ptrinh/VietTelex) làm dự án tham chiếu trong `docs/DEVELOPMENT.md` và `AGENTS.md`.
 - `assembleRelease`, `testReleaseUnitTest` (215 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17 trên Linux. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `3877633b…3ffc`.
+- [v0.8.4](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.8.4) là bản Latest, đăng bằng `scripts/publish-release.sh`. Tag trỏ `50ade45`. Script xác nhận link README tải đúng APK, SHA-256 khớp.
 - Chưa cài thử trên máy ảo hay điện thoại.
 
 ## Vùng chạm phím như Gboard (2026-12-07, chưa thử trên máy)
