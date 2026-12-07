@@ -104,32 +104,27 @@ class IosKeyboardView(context: Context) : View(context) {
     private val referenceScale get() = if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE || referenceWidth==0) 1f else (min(referenceWidth.toFloat(),450*dp)/(375*dp)).coerceIn(.9f,1.2f)
     private val unit get() = dp*referenceScale
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-    private val dark get() = when(preferences.theme) {
-        KeyboardTheme.DARK -> true; KeyboardTheme.LIGHT -> false
-        else -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    private var colorsFor: KeyboardPreferences?=null
+    private var colorsUiMode=-1
+    private var colorsCache: KeyboardColors?=null
+    /** Resolved theme colours, recomputed only when the preferences object or night mode changes. */
+    val colors: KeyboardColors get() {
+        val uiMode=resources.configuration.uiMode
+        val cached=colorsCache
+        if(cached!=null && colorsFor===preferences && colorsUiMode==uiMode)return cached
+        return KeyboardThemes.resolve(preferences,context).also { colorsCache=it;colorsFor=preferences;colorsUiMode=uiMode }
     }
+    private val dark get() = colors.isDark
     private val ios26 get() = preferences.options.roundedIos
     private val gboard get() = preferences.options.layoutStyle == KeyboardLayoutStyle.GBOARD
     private val compactRows get() = mode != LayoutMode.EMOJI && mode != LayoutMode.NUMBER_PAD &&
         KeyboardLayout.usesCompactRows(policy, preferences, searching)
-    private val backgroundColor get() = when {
-        gboard -> if(dark) Color.rgb(29,33,32) else Color.rgb(228,235,231)
-        ios26 -> if(dark) Color.rgb(36,36,38) else Color.rgb(222,224,230)
-        else -> if(dark) Color.rgb(51,51,51) else Color.rgb(213,215,223)
-    }
-    private val foregroundColor get() = if(dark) Color.WHITE else Color.rgb(18,18,20)
-    private val specialColor get() = when {
-        gboard -> if(dark) Color.rgb(67,78,74) else Color.rgb(201,220,211)
-        ios26 -> keyColor
-        else -> if(dark) Color.rgb(79,79,79) else Color.rgb(232,234,240)
-    }
-    private val keyColor get() = when {
-        gboard -> if(dark) Color.rgb(54,61,59) else Color.WHITE
-        ios26 -> if(dark) Color.rgb(78,78,82) else Color.WHITE
-        else -> if(dark) Color.rgb(115,115,115) else Color.rgb(250,250,252)
-    }
-    private val actionColor get() = if(!gboard) Color.rgb(0,122,255) else if(dark) Color.rgb(165,221,199) else Color.rgb(0,103,80)
-    private val actionInk get() = if(gboard && dark) Color.rgb(18,49,39) else Color.WHITE
+    private val backgroundColor get() = colors.background
+    private val foregroundColor get() = colors.keyText
+    private val specialColor get() = colors.specialKey
+    private val keyColor get() = colors.key
+    private val actionColor get() = colors.action
+    private val actionInk get() = colors.actionText
     /** Set by the service when the window backdrop is blurred: the root paints a translucent tint, the view paints none. */
     var glass=false
         set(value) { if(field!=value) { field=value;bodyCache?.invalidate();invalidate() } }
@@ -383,7 +378,7 @@ class IosKeyboardView(context: Context) : View(context) {
             val header=key.bounds.top<topHeight
             val footer=isFooterKey(key)
             if(!cached || header || (pressedKeys[index] && !footer))drawKey(canvas,key,pressedKeys[index],cursor,shadow=!cached || header)
-            if(index==hovered) { paint.style=Paint.Style.STROKE; paint.strokeWidth=2*dp; paint.color=Color.rgb(0,122,255); canvas.drawRect(key.bounds,paint); paint.style=Paint.Style.FILL }
+            if(index==hovered) { paint.style=Paint.Style.STROKE; paint.strokeWidth=2*dp; paint.color=colors.accent; canvas.drawRect(key.bounds,paint); paint.style=Paint.Style.FILL }
         }
         for(p in presses.values) {
             if(p.alternatives.isNotEmpty()) {
@@ -391,13 +386,13 @@ class IosKeyboardView(context: Context) : View(context) {
                 paint.color=keyColor; canvas.drawRoundRect(bubble,8*dp,8*dp,paint)
                 val cell=bubble.width()/p.alternatives.size
                 p.alternatives.forEachIndexed { i,s ->
-                    if(i==p.alternativeIndex) { paint.color=Color.rgb(0,122,255); rect.set(bubble.left+i*cell,bubble.top,bubble.left+(i+1)*cell,bubble.bottom); canvas.drawRoundRect(rect,6*dp,6*dp,paint) }
-                    text(canvas,if(shifted) s.uppercase() else s,bubble.left+(i+.5f)*cell,bubble.centerY(),23f,if(i==p.alternativeIndex) Color.WHITE else foregroundColor)
+                    if(i==p.alternativeIndex) { paint.color=colors.accent; rect.set(bubble.left+i*cell,bubble.top,bubble.left+(i+1)*cell,bubble.bottom); canvas.drawRoundRect(rect,6*dp,6*dp,paint) }
+                    text(canvas,if(shifted) s.uppercase() else s,bubble.left+(i+.5f)*cell,bubble.centerY(),23f,if(i==p.alternativeIndex) colors.accentText else foregroundColor)
                 }
             }
         }
         if(glideStroke.size>1) {
-            paint.color=Color.argb(180,0,122,255);paint.style=Paint.Style.STROKE;paint.strokeWidth=3*unit
+            paint.color=Color.argb(180,Color.red(colors.accent),Color.green(colors.accent),Color.blue(colors.accent));paint.style=Paint.Style.STROKE;paint.strokeWidth=3*unit
             iconPath.reset();glideStroke.forEachIndexed { i,p -> val x=boardLeft+p.x*boardWidth/10;val y=topHeight+alphabetOffset+(p.y+.5f)*rowHeight;if(i==0)iconPath.moveTo(x,y)else iconPath.lineTo(x,y) }
             canvas.drawPath(iconPath,paint);paint.style=Paint.Style.FILL
         }
@@ -431,10 +426,10 @@ class IosKeyboardView(context: Context) : View(context) {
             val selected=key.value=="GROUP:$group"
             if(selected) {
                 rect.set(key.bounds);rect.inset(3*dp,3*dp)
-                paint.color=if(dark)Color.rgb(76,76,82)else Color.rgb(190,196,208)
+                paint.color=colors.selectedGroup
                 canvas.drawRoundRect(rect,10*dp,10*dp,paint)
             }
-            text(canvas,key.label,key.bounds.centerX(),key.bounds.centerY(),22.5f,if(selected)Color.rgb(0,122,255)else foregroundColor)
+            text(canvas,key.label,key.bounds.centerX(),key.bounds.centerY(),22.5f,if(selected)colors.accent else foregroundColor)
             canvas.restore();return
         }
         if(key.value=="SEARCH" && mode==LayoutMode.EMOJI) {
@@ -458,14 +453,18 @@ class IosKeyboardView(context: Context) : View(context) {
             // iOS 26: plain return is a grey ↵ key; actions (search, send, go…) stay blue.
             val action=key.value=="RETURN" && !(ios26 && policy.actionLabel=="return" && !searching)
             paint.color=when {
-                pressed -> if(action) androidx.core.graphics.ColorUtils.blendARGB(actionColor, actionInk, .18f) else if(dark) Color.rgb(120,126,125) else Color.rgb(184,190,200)
+                pressed -> if(action) androidx.core.graphics.ColorUtils.blendARGB(actionColor, actionInk, .18f) else colors.pressedKey
                 action -> actionColor
                 key.value=="SHIFT" && shifted -> Color.WHITE
-                key.special && compactRows -> if(dark) Color.rgb(58,58,64) else Color.rgb(200,205,216)
+                key.special && compactRows -> colors.compactSpecialKey
                 key.special -> specialColor
                 else -> keyColor
             }
             canvas.drawRoundRect(rect,radius,radius,paint)
+            colors.keyBorder?.takeIf { !action }?.let { border ->
+                paint.style=Paint.Style.STROKE;paint.strokeWidth=max(1f,unit*.8f);paint.color=border
+                canvas.drawRoundRect(rect,radius,radius,paint);paint.style=Paint.Style.FILL
+            }
         }
         val label=if(key.value.length==1 && shifted) key.upperLabel else key.label
         val icon=key.value in iconKeys && (key.value!="RETURN" || policy.actionLabel=="return")
@@ -479,7 +478,7 @@ class IosKeyboardView(context: Context) : View(context) {
             text(canvas,label,rect.centerX(),rect.top+rect.height()*.61f,22.5f,labelColor,rect.width(),rect.height()*.58f)
         }
         else if (key.value == "SPACE" && !searching) {
-            val ink = if (dark && !pressed) Color.rgb(231, 231, 235) else Color.rgb(43, 43, 48)
+            val ink = if (pressed) colors.pressedSpaceText else colors.spaceText
             text(canvas, label, rect.centerX(), rect.centerY(), 14f, ink, rect.width() - 8 * unit, rect.height() * .75f)
         }
         else text(canvas,label,key.bounds.centerX(),key.bounds.centerY(),when { emoji->29f; key.value.startsWith("CANDIDATE:")->18f; key.value.length==1->if(sideWidth>0)20f else 22.5f; else->15f },labelColor,key.bounds.width()-6*dp,key.bounds.height()*.72f)

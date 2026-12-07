@@ -694,7 +694,7 @@ class LumaInputMethodService : InputMethodService() {
         val tick=ImePerformance.beginKey()
         try { applyUi() } finally { ImePerformance.endSection(1,tick) }
     }
-    private var appliedStyle: Triple<KeyboardLayoutStyle,Boolean,Boolean>?=null
+    private var appliedStyle: List<Any>?=null
     /** iOS 26: rounded top corners (app shows through the IME window outside them) and a blurred backdrop where supported. */
     private fun applyGlass(enabled: Boolean) {
         val root=rootView ?: return
@@ -723,18 +723,23 @@ class LumaInputMethodService : InputMethodService() {
         captureAllowed=translator==null && isInputViewShown && !session.policy.noLearning && preferences.options.clipboardEnabled
         if(translator!=null)translator?.updatePreferences(preferences)
         else keyboard?.updateState(if(session.policy.noLearning) preferences.copy(recentEmoji=emptyList()) else preferences,session.policy,session.shifted,session.capsLock)
-        val dark=preferences.theme==KeyboardTheme.DARK || (preferences.theme==KeyboardTheme.SYSTEM && resources.configuration.uiMode and 0x30==0x20)
-        val style=Triple(preferences.options.layoutStyle,preferences.options.roundedIos,preferences.options.usesGlass)
+        val colors=keyboard?.colors ?: KeyboardThemes.resolve(preferences,this)
+        val dark=colors.isDark
+        // Theme changes repaint the root and navigation bar even when light/dark stays the same.
+        val style=listOf(preferences.options.layoutStyle,preferences.options.roundedIos,preferences.options.usesGlass,preferences.themeId,colors.background)
         if(appliedStyle!=style) { appliedDark=null;appliedStyle=style }
         if(appliedDark!=dark) applyGlass(preferences.options.roundedIos)
         inkPanel?.setPalette(dark)
         clipPanel?.palette(dark)
         voice?.view?.palette(dark)
+        if(keyboard?.glass!=true) {
+            inkPanel?.setBackgroundColor(colors.background);clipPanel?.setBackgroundColor(colors.background);voice?.view?.setBackgroundColor(colors.background)
+        }
         glassPanels()
         if(appliedDark!=dark)window?.window?.let { w ->
-            val isDark=preferences.theme==KeyboardTheme.DARK || (preferences.theme==KeyboardTheme.SYSTEM && resources.configuration.uiMode and 0x30==0x20)
+            val isDark=dark
             @Suppress("DEPRECATION")
-            w.navigationBarColor=keyboard?.surfaceColor ?: if(isDark) Color.rgb(51,51,51) else Color.rgb(213,215,223)
+            w.navigationBarColor=keyboard?.surfaceColor ?: colors.background
             @Suppress("DEPRECATION")
             w.decorView.systemUiVisibility=if(isDark) 0 else View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }

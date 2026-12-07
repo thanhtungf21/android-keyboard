@@ -2,6 +2,15 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Đổi theme bàn phím (2026-12-07, chưa commit, chưa thử trên máy)
+
+- **Giao diện → Theme** có lưới ô xem trước vẽ bằng chính màu của từng theme, công tắc **Viền phím** và nhóm **Sáng hay tối**. Có 16 theme: Theo bố cục (mặc định), Kiểu iOS, iOS cổ điển, Kiểu Gboard, Material xanh lá, Theo hình nền (Android 12+), Tương phản cao, Đen AMOLED, Catppuccin, Nord, Dracula, Xanh đêm, Tím, Hồng, Bạc hà, Cát. Theme chỉ có một biến thể không đổi theo Sáng/Tối.
+- Mặc định "Theo bố cục" giữ đúng màu cũ của từng bố cục, nên người dùng cũ không thấy thay đổi và không cần migration. Màu từ nay là `KeyboardColors` (`settings/KeyboardThemes.kt`). `IosKeyboardView` cache màu theo đối tượng cài đặt và chế độ đêm. Service, panel dịch, clipboard, giọng nói, viết tay và thanh điều hướng lấy nền và sáng/tối từ theme. `themeId` và `keyBorders` được lưu trong DataStore và đi kèm tệp sao lưu.
+- Theo hình nền dùng màu hệ thống `system_accent*/neutral*`, tự đẩy chữ về đen hoặc trắng nếu tương phản dưới 4.5:1. Máy cũ hơn Android 12 không thấy mục này.
+- Ghi công bảng màu Nord, Dracula, Catppuccin (MIT) ở `docs/licenses/THEME-PALETTES.txt` và trong Nguồn và giấy phép.
+- Kiểm chứng: `KeyboardThemesTest` (6 test: tương phản chữ phím ≥ 4.5:1 và Return ≥ 3:1 cho mọi theme × sáng/tối, Tương phản cao ≥ 7:1, màu cũ không đổi, theme cố định, viền phím, sao lưu) và `ThemeRenderTest` (dựng bàn phím bằng Robolectric cho cả 32 biến thể, ảnh ở `app/build/test-screenshots/themes.png`, đã xem). Toàn bộ `testDebugUnitTest` và `lintDebug` đạt; số liệu ở mục ROADMAP. Chưa xem màn chọn theme hay bàn phím trên máy ảo hoặc điện thoại. Panel clipboard, giọng nói, viết tay mới chỉ đổi màu nền; thẻ và chữ bên trong vẫn theo sáng/tối.
+- Với Kiểu iOS 26, phím Return thường vẫn xám như iOS; màu nhấn của theme chỉ hiện ở Return dạng hành động (Tìm, Gửi…) và ở lựa chọn ký tự khi giữ phím.
+
 ## Release 0.8.1 (2026-12-07)
 
 - Bản 0.8.1 (versionCode 35) thêm Sao lưu và khôi phục bằng tệp JSON. Bản này cài đè được lên 0.8.0 vì dùng cùng khóa `tkeyboard-release`.

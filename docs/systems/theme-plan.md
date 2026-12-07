@@ -1,6 +1,6 @@
 # Hướng triển khai đổi theme bàn phím
 
-Trạng thái: phân tích, chưa code (2026-12-07). Đi kèm [data-sync-plan](data-sync-plan.md) vì theme là một phần cài đặt được xuất/nhập.
+Trạng thái: bước 1–3 đã code (2026-12-07): token màu, preset, bộ chọn, viền phím, màu theo hình nền. Khác bản phân tích: theme mặc định là "Theo bố cục" (giữ màu cũ của từng bố cục) thay cho migration; panel phụ mới đổi nền. Xem STATUS. Đi kèm [data-sync-plan](data-sync-plan.md) vì theme là một phần cài đặt được xuất/nhập.
 
 ## Hiện trạng
 

@@ -25,6 +25,8 @@ data class KeyboardPreferences(
     val language: InputLanguage = InputLanguage.TELEX,
     val enabledLanguages: List<InputLanguage> = EnabledLanguages.defaults,
     val theme: KeyboardTheme = KeyboardTheme.SYSTEM,
+    val themeId: String = KeyboardThemes.LAYOUT,
+    val keyBorders: Boolean = false,
     val rowHeight: Int = 54,
     val keyScale: Int = 100,
     val landscapeRowHeight: Int = 36,
@@ -108,6 +110,8 @@ internal fun decodeKeyboardPreferences(p: Preferences): KeyboardPreferences {
         language = EnabledLanguages.active(enumValue(p[stringPreferencesKey("language")], InputLanguage.TELEX),enabled),
         enabledLanguages=enabled,
         theme = enumValue(p[stringPreferencesKey("theme")], KeyboardTheme.SYSTEM),
+    themeId = p[stringPreferencesKey("themeId")]?.takeIf { id -> KeyboardThemes.presets.any { it.id == id } } ?: KeyboardThemes.LAYOUT,
+    keyBorders = p[booleanPreferencesKey("keyBorders")] ?: false,
         rowHeight = (p[intPreferencesKey("height")] ?: 54).coerceIn(42, 76),
         keyScale = (p[intPreferencesKey("keyScale")] ?: 100).coerceIn(70, 115),
         landscapeRowHeight=(p[intPreferencesKey("landscapeHeight")] ?: minOf((p[intPreferencesKey("height")] ?: 54)*2/3,40)).coerceIn(28,48),
@@ -132,6 +136,8 @@ internal fun MutablePreferences.writeKeyboardPreferences(p: KeyboardPreferences)
     this[stringPreferencesKey("language")] = p.language.name
     this[stringPreferencesKey("enabledLanguages")]=EnabledLanguages.normalize(p.enabledLanguages).joinToString("|") { language -> language.name }
     this[stringPreferencesKey("theme")] = p.theme.name
+    this[stringPreferencesKey("themeId")] = p.themeId
+    this[booleanPreferencesKey("keyBorders")] = p.keyBorders
     this[intPreferencesKey("height")] = p.rowHeight
     this[intPreferencesKey("keyScale")] = p.keyScale
     this[intPreferencesKey("landscapeHeight")]=p.landscapeRowHeight

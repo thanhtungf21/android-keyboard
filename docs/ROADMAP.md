@@ -244,4 +244,5 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 
 - [~] Sao lưu và khôi phục bằng tệp JSON (bản tối giản theo [data-sync-plan](systems/data-sync-plan.md)): đã có code, build, 204 unit test và lint. Chưa thử luồng chọn tệp và IME trên máy ảo hoặc điện thoại.
 - [ ] Sao lưu giai đoạn sau: dữ liệu học (tùy chọn), cài đặt dịch (bỏ `apiKey`), mã hóa bằng mật khẩu, Android Backup.
-- [ ] Đổi theme theo [theme-plan](systems/theme-plan.md): tách token màu, bộ chọn preset, màu theo hình nền.
+- [~] Đổi theme theo [theme-plan](systems/theme-plan.md): đã có token màu, 16 preset, bộ chọn, viền phím, màu theo hình nền. Build, 211 unit test (1 bỏ qua) và lint 0 lỗi, 50 cảnh báo đạt; ảnh dựng Robolectric đã xem. Chưa thử trên máy.
+- [ ] Theme giai đoạn sau: thẻ và chữ trong panel clipboard/giọng nói/viết tay theo token, theme tự chỉnh, ảnh nền riêng.

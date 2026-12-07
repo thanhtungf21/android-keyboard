@@ -80,7 +80,7 @@ class KeyboardTranslator(
         setPair(source,target,remember=false)
         view.editor.requestFocus();keyboard.translationMode=true;keyboard.resetTouchState();update()
     }
-    fun updatePreferences(prefs: KeyboardPreferences) {preferences=prefs;update();view.palette(prefs.theme==dev.luma.keyboard.settings.KeyboardTheme.DARK || prefs.theme==dev.luma.keyboard.settings.KeyboardTheme.SYSTEM && view.resources.configuration.uiMode and 0x30==0x20,if(keyboard.glass)android.graphics.Color.TRANSPARENT else keyboard.surfaceColor)}
+    fun updatePreferences(prefs: KeyboardPreferences) {preferences=prefs;update();view.palette(keyboard.colors.isDark,if(keyboard.glass)android.graphics.Color.TRANSPARENT else keyboard.surfaceColor)}
     private fun mutate(action: ()->Unit){view.mutating=true;try{port.batchEdit(action)}finally{view.mutating=false}}
     private fun setPair(source: String,target: String,remember: Boolean) {
         val sourceOk=TranslationLanguages.known(source) || source==TranslationLanguages.AUTO

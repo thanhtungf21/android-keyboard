@@ -163,7 +163,7 @@ class SettingsActivity : ComponentActivity() {
                                 SettingsLink("Chọn bàn phím","") { getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
                             }
                             Group("TÙY CHỈNH") {
-                                SettingsLink("Giao diện",when(prefs.theme) { KeyboardTheme.SYSTEM->"Tự động";KeyboardTheme.LIGHT->"Sáng";KeyboardTheme.DARK->"Tối" }) { screen=3 }
+                                SettingsLink("Giao diện",KeyboardThemes.preset(prefs.themeId).name) { screen=3 }
                                 Separator()
                                 SettingsLink("Ngôn ngữ",prefs.enabledLanguages.map { it.tag }.distinct().size.toString()) { screen=2 }
                                 Separator()
@@ -240,9 +240,21 @@ class SettingsActivity : ComponentActivity() {
                             Group("KHI GÕ") {
                                 Toggle("Chữ nổi khi gõ",prefs.preview) { scope.launch { store.save(prefs.copy(preview=it)) } }
                             }
-                            Group("MÀU GIAO DIỆN") {
+                            Group("THEME") {
+                                ThemePicker(prefs) { id -> scope.launch { store.save(prefs.copy(themeId=id)) } }
+                                Separator()
+                                Toggle("Viền phím",prefs.keyBorders) { scope.launch { store.save(prefs.copy(keyBorders=it)) } }
+                            }
+                            val chosenTheme=KeyboardThemes.preset(prefs.themeId)
+                            Group("SÁNG HAY TỐI") {
                                 Choices(KeyboardTheme.entries,prefs.theme,{ when(it) { KeyboardTheme.SYSTEM->"Tự động";KeyboardTheme.LIGHT->"Sáng";KeyboardTheme.DARK->"Tối" } }) { scope.launch { store.save(prefs.copy(theme=it)) } }
                             }
+                            Footnote(when {
+                                chosenTheme.id==KeyboardThemes.LAYOUT -> "Theo bố cục dùng màu riêng của bố cục iOS, Gboard style hoặc Laban Key đã chọn ở trên."
+                                chosenTheme.id==KeyboardThemes.DYNAMIC -> "Theo hình nền lấy màu từ hình nền và màu hệ thống của Android."
+                                chosenTheme.fixed -> "${chosenTheme.name} chỉ có một kiểu màu nên không đổi theo lựa chọn Sáng hay Tối."
+                                else -> "Tự động theo chế độ sáng hoặc tối của điện thoại."
+                            })
                             Group("KÍCH THƯỚC") {
                                 Stepper("Chiều cao khi dựng dọc",prefs.rowHeight,42,76,2,"${prefs.rowHeight*100/54}%") { scope.launch { store.save(prefs.copy(rowHeight=it)) } }
                                 Separator()
@@ -357,7 +369,7 @@ class SettingsActivity : ComponentActivity() {
                                 SettingsLink("Nguồn và giấy phép", "") { screen=7 }
                             }
                         } else if(screen==7) {
-                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
+                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt","Bảng màu Nord, Dracula, Catppuccin · MIT" to "THEME-PALETTES.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
                             Footnote(license)
                         } else if(screen==8) {
                             HandwritingSettings(prefs) { next -> scope.launch { store.save(next) } }
@@ -668,6 +680,59 @@ private fun UpdateHistoryScreen() {
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Label(label,14,color=p.secondary)
         BasicTextField(value,change,Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.surface).padding(16.dp).semantics { contentDescription=label },textStyle=TextStyle(color=p.text,fontFamily=LumaFont,fontSize=17.sp),keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled=false),minLines=1)
+    }
+}
+@Composable private fun ThemePicker(prefs: KeyboardPreferences,choose: (String)->Unit) {
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val p=LocalPalette.current
+    val themes=remember { KeyboardThemes.available() }
+    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        themes.chunked(3).forEach { row ->
+            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                row.forEach { preset ->
+                    val selected=prefs.themeId==preset.id
+                    val colors=remember(prefs.theme,prefs.keyBorders,prefs.options.layoutStyle,prefs.options.roundedIos,preset.id,isSystemInDarkTheme()) {
+                        KeyboardThemes.resolve(prefs.copy(themeId=preset.id),context)
+                    }
+                    val shape=RoundedCornerShape(10.dp)
+                    Column(
+                        Modifier.weight(1f).clip(shape).selectable(selected,role=Role.RadioButton) { choose(preset.id) }
+                            .semantics { contentDescription=preset.name },
+                        horizontalAlignment=Alignment.CenterHorizontally,
+                        verticalArrangement=Arrangement.spacedBy(6.dp),
+                    ) {
+                        ThemeSwatch(colors,Modifier.fillMaxWidth().aspectRatio(1.4f).clip(shape)
+                            .border(if(selected)2.5.dp else 1.dp,if(selected)p.accent else p.line,shape))
+                        Label(preset.name,13,selected,if(selected)p.accent else p.text)
+                    }
+                }
+                repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+/** Small keyboard drawn with the theme's own colours: three letter rows and a bottom row with the action key. */
+@Composable private fun ThemeSwatch(c: KeyboardColors,modifier: Modifier) {
+    Canvas(modifier) {
+        drawRect(Color(c.background))
+        val pad=size.width*.06f;val gap=size.width*.022f
+        val rowHeight=(size.height-pad*2-gap*3)/4
+        val keyWidth=(size.width-pad*2-gap*9)/10
+        val radius=androidx.compose.ui.geometry.CornerRadius(rowHeight*.22f)
+        fun key(x: Float,y: Float,w: Float,fill: Int) {
+            val size=androidx.compose.ui.geometry.Size(w,rowHeight)
+            drawRoundRect(Color(fill),Offset(x,y),size,radius)
+            c.keyBorder?.let { drawRoundRect(Color(it),Offset(x,y),size,radius,style=Stroke(1.dp.toPx())) }
+        }
+        listOf(10,9,7).forEachIndexed { r,count ->
+            var x=(size.width-(count*keyWidth+(count-1)*gap))/2
+            val y=pad+r*(rowHeight+gap)
+            repeat(count) { key(x,y,keyWidth,if(r==2 && (it==0 || it==count-1)) c.specialKey else c.key);x+=keyWidth+gap }
+        }
+        val y=pad+3*(rowHeight+gap);val inner=size.width-pad*2
+        key(pad,y,inner*.22f-gap,c.specialKey)
+        key(pad+inner*.22f,y,inner*.53f-gap,c.key)
+        key(pad+inner*.75f,y,inner*.25f,c.action)
     }
 }
 @Composable private fun BackupSettings() {
