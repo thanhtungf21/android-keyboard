@@ -14,11 +14,17 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 - **Cài đặt › Phím tắt › Hiện ký hiệu nhỏ trên phím** (`TypingOptions.keyHints`, mặc định bật): tắt để ẩn mọi ký hiệu nhỏ ở góc phím trên mọi hàng (số hàng đầu, ký hiệu khi bật giữ/vuốt để nhập ký hiệu). Biểu tượng emoji nhỏ ở góc phím không bị ẩn. Giữ phím và vuốt vẫn nhập như cũ. Tùy chọn lưu trong `OptionsCodec`, nên đi kèm tệp sao lưu.
 - Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (211 đạt, 1 bỏ qua; thêm kiểm tra mã hóa `keyHints` vào `SettingsAndEmojiTest`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt với JDK 17 trên Linux. Không có máy ảo hay điện thoại, nên chưa xem bảng nổi thực tế, chưa kiểm khi bàn phím sát mép trên màn hình (ngang, một tay, OEM) và chưa thử công tắc trên máy.
 
-## Release 0.8.2 (2026-12-07, chờ tạo GitHub Release)
+## Release 0.8.3 (2026-12-07)
+
+- Bản 0.8.3 (versionCode 37) gồm bảng giữ phím nổi trên hàng đầu, công tắc **Hiện ký hiệu nhỏ trên phím**, **Gộp emoji vào phím dấu phẩy**, phím `/` cho ô địa chỉ web và giữ `.` để chọn tên miền.
+- `assembleRelease`, `testReleaseUnitTest` (213 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17 trên Linux. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`), đạt căn chỉnh 16 KiB. SHA-256 APK `14b54664…6c2e`.
+- Chưa cài thử trên máy ảo hay điện thoại vì máy không có thiết bị. Các tính năng mới chưa được kiểm trên máy.
+
+## Release 0.8.2 (2026-12-07)
 
 - Bản 0.8.2 (versionCode 36) gồm theme bàn phím và sao lưu của 0.8.1. GitHub Release 0.8.1 không được tạo vì `gh` chưa đăng nhập; tag `v0.8.1` vẫn còn nhưng không có APK, nên 0.8.2 là bản phát hành tiếp theo sau 0.8.0.
 - `assembleRelease`, `testReleaseUnitTest` (211 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17 trên Linux. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`), đạt căn chỉnh 16 KiB. SHA-256 APK `5eae67ed…fa22`.
-- README đã trỏ tới APK 0.8.2, nhưng link chỉ hoạt động sau khi tạo GitHub Release. Chưa cài thử trên máy ảo hay điện thoại.
+- GitHub Release v0.8.2 đã được tạo. Chưa cài thử trên máy ảo hay điện thoại.
 
 ## Đổi theme bàn phím (2026-12-07, chưa commit, chưa thử trên máy)
 

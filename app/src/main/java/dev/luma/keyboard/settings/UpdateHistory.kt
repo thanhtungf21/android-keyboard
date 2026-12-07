@@ -8,6 +8,12 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(37, "0.8.3", listOf(
+        "Bảng ký tự khi giữ phím ở hàng đầu nay nổi hẳn lên trên bàn phím, không còn che hàng phím.",
+        "Thêm công tắc Hiện ký hiệu nhỏ trên phím để ẩn số và ký hiệu nhỏ ở góc phím.",
+        "Thêm công tắc Gộp emoji vào phím dấu phẩy; tắt đi để có phím emoji riêng.",
+        "Ô địa chỉ web có phím / thay cho @. Giữ phím . để chọn .com, .vn, .net…",
+    )),
     KeyboardRelease(36, "0.8.2", listOf(
         "Chọn theme trong Giao diện › Theme: 16 bảng màu gồm Kiểu iOS, Kiểu Gboard, Theo hình nền (Android 12+), Tương phản cao, Đen AMOLED, Nord, Dracula, Catppuccin và nhiều màu khác.",
         "Thêm công tắc Viền phím. Theme mặc định Theo bố cục giữ nguyên màu bạn đang dùng.",

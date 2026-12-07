@@ -5,6 +5,8 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 
 ## Phát triển tiếp từ Luma
 
+- [x] Phát hành TKeyboard 0.8.3 (bảng giữ phím nổi, ẩn ký hiệu nhỏ, tách/gộp emoji, phím `/` cho ô web). Release build, 213 unit test, lint và ký đạt. Chưa thử trên máy.
+
 - [~] Công tắc **Gộp emoji vào phím dấu phẩy** (tách thành phím emoji riêng khi tắt); ô địa chỉ web có phím `/`, ô email có `@`, giữ `.` để chọn tên miền. Build, 213 unit test và lint đạt. Chưa thử trên máy.
 
 - [~] Bảng ký tự khi giữ phím ở hàng đầu nổi hẳn lên trên bàn phím (cửa sổ popup riêng như ô chữ nổi), thêm công tắc **Hiện ký hiệu nhỏ trên phím** (ẩn/hiện ký hiệu góc phím trên mọi hàng). `assembleDebug`, `testDebugUnitTest` (211 đạt, 1 bỏ qua) và `lintDebug` (0 lỗi) đạt. Chưa thử trên máy ảo hay điện thoại vì máy không có thiết bị.
