@@ -54,3 +54,55 @@ Chạy `scripts/sign-release.sh --init-key` hoặc `-InitializeKey`. Script sinh
 4. Sau khi phát hành, kiểm tra link README trỏ đúng APK đã tải lên và đối chiếu SHA-256 của asset trên GitHub với tệp cục bộ.
 
 Tham khảo [cách Android định danh ứng dụng](https://developer.android.com/build/configure-app-module) và [quy trình ký APK](https://developer.android.com/studio/publish/app-signing).
+
+## Tạo GitHub Release không dùng `gh`
+
+Ghi chú phát hành của từng bản nằm ở `docs/releases/v<phiên bản>.md`. Tag phải được push trước (`git push origin main v<phiên bản>`).
+
+### Cách 1: trang web GitHub
+
+1. Mở `https://github.com/thanhtungf21/android-keyboard/releases/new?tag=v0.8.2`.
+2. Tiêu đề `TKeyboard 0.8.2`, dán nội dung `docs/releases/v0.8.2.md` vào phần mô tả.
+3. Kéo thả `outputs/tungnt-keyboard-0.8.2-release.apk` và tệp `.sha256` vào ô đính kèm.
+4. Chọn **Set as the latest release**, rồi **Publish release**.
+
+### Cách 2: `curl` với GitHub REST API
+
+Cần một fine-grained personal access token chỉ cho repo `thanhtungf21/android-keyboard`, quyền **Contents: Read and write**. Tạo ở GitHub → Settings → Developer settings → Fine-grained tokens, đặt hạn ngắn. Nhập token bằng `read -s` để token không nằm trong lịch sử shell, và không ghi token vào tệp trong repo.
+
+```bash
+read -rs GITHUB_TOKEN && export GITHUB_TOKEN    # dán token rồi Enter, không hiện ra màn hình
+REPO=thanhtungf21/android-keyboard
+VERSION=0.8.2
+TAG=v$VERSION
+APK=outputs/tungnt-keyboard-$VERSION-release.apk
+API=(-H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+
+# 1. Tạo release từ tag đã push, nội dung lấy từ docs/releases
+body=$(python3 -I -c 'import json,sys; print(json.dumps({"tag_name":sys.argv[1],"name":"TKeyboard "+sys.argv[2],"body":open(sys.argv[3],encoding="utf-8").read(),"make_latest":"true"}))' "$TAG" "$VERSION" "docs/releases/$TAG.md")
+release_id=$(curl -fsS -X POST "${API[@]}" "https://api.github.com/repos/$REPO/releases" -d "$body" \
+  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+echo "release id: $release_id"
+
+# 2. Tải APK và tệp kiểm tổng lên
+curl -fsS -X POST "${API[@]}" -H "Content-Type: application/vnd.android.package-archive" --data-binary @"$APK" \
+  "https://uploads.github.com/repos/$REPO/releases/$release_id/assets?name=$(basename "$APK")" > /dev/null
+curl -fsS -X POST "${API[@]}" -H "Content-Type: text/plain" --data-binary @"$APK.sha256" \
+  "https://uploads.github.com/repos/$REPO/releases/$release_id/assets?name=$(basename "$APK").sha256" > /dev/null
+
+unset GITHUB_TOKEN
+```
+
+Nếu bước 1 báo `422`, release cho tag đó đã tồn tại. Lấy id bằng `curl -fsS "${API[@]}" https://api.github.com/repos/$REPO/releases/tags/$TAG`, rồi chạy tiếp bước 2.
+
+### Kiểm tra sau khi phát hành (cả hai cách)
+
+```bash
+VERSION=0.8.2
+URL=https://github.com/thanhtungf21/android-keyboard/releases/download/v$VERSION/tungnt-keyboard-$VERSION-release.apk
+grep -c "$URL" README.md                                     # phải là 1: README trỏ đúng asset
+curl -fsSL -o /tmp/tkeyboard-check.apk "$URL"                # link tải hoạt động
+sha256sum /tmp/tkeyboard-check.apk; cat outputs/tungnt-keyboard-$VERSION-release.apk.sha256   # hai mã phải trùng
+curl -fsS https://api.github.com/repos/thanhtungf21/android-keyboard/releases/latest | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])'   # phải là v0.8.2
+rm /tmp/tkeyboard-check.apk
+```
