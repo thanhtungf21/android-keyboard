@@ -63,7 +63,7 @@ class InputSessionTest {
         assertEquals("facebook ", commit("facebook"))
         assertEquals("go6gle ", commit("go6gle", language = InputLanguage.VNI))
         assertEquals("tiếng ", commit("tieengs"))
-        assertEquals("gogle ", commit("googlez"))
+        assertEquals("gôgle ", commit("googlesz"))
         assertEquals("guitar ", commit("guitarr"))
         assertEquals("thuongw ", commit("thuwongw"))
     }

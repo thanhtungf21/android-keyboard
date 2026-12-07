@@ -2,6 +2,11 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Telex theo EVKey (2026-12-07, chưa build APK)
+
+- Đã sửa lỗi `Ez`/`Pizza`/`quiz` mất chữ `z`. `z` (VNI `0`) chỉ xóa dấu thanh, không còn xóa mũ/móc/đ. Thêm `w`→`ư` khi không có nguyên âm để gắn (`nhw`→`như`, `ww`→`w`), và `thuowr`→`thuở`. Quyết định ghi trong DECISIONS.
+- Kiểm chứng: biên dịch engine bằng Kotlin compiler đi kèm Gradle và chạy 46 test JVM (VietnameseComposer, ShapeEditing, Restore, InputSession, BrowserField, SmartPunctuation), tất cả đạt. Ma trận 57 chuỗi Telex đối chiếu đều khớp. Máy làm việc thiếu Android SDK nên chưa chạy `assembleDebug`, `testDebugUnitTest` đầy đủ, `lintDebug`, Robolectric hoặc thử trên điện thoại.
+
 ## Chuẩn bị release 0.7.8
 
 - Build release, unit test và lint đạt với JBR 21: 191 test đạt, 1 bỏ qua. APK đã ký khớp chứng thư đăng ký và kiểm tra căn chỉnh 16 KiB đạt.

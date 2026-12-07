@@ -51,7 +51,32 @@ class VietnameseComposerTest {
     }
     @Test fun escapingAndRemovingMarks() = check(InputLanguage.TELEX,
         "aaa" to "aa", "eee" to "ee", "ooo" to "oo", "ddd" to "dd", "ass" to "as",
-        "aww" to "aw", "uoww" to "uow", "asz" to "a", "ddawngz" to "dang", "asf" to "à")
+        "aww" to "aw", "uoww" to "uow", "asz" to "a", "ddawngz" to "đăngz", "ddawngfz" to "đăng", "asf" to "à")
+    @Test fun markRemovalKeyIsLiteralWhenThereIsNothingToRemove() {
+        check(InputLanguage.TELEX, "Ez" to "Ez", "ez" to "ez", "az" to "az", "Pizza" to "Pizza", "Jazz" to "Jazz",
+            "quiz" to "quiz", "hz" to "hz", "aszz" to "az", "vieetjz" to "viêt", "aaz" to "âz", "googlez" to "gôglez")
+        check(InputLanguage.VNI, "a0" to "a0", "a10" to "a", "Pi0" to "Pi0")
+        val c = VietnameseComposer()
+        "Pizza".forEach { c.append(it, InputLanguage.TELEX) }
+        assertEquals("Pizza", c.text(InputLanguage.TELEX))
+        assertEquals("Pizz", c.backspace(InputLanguage.TELEX))
+    }
+    @Test fun standaloneWIsHornedU() {
+        check(InputLanguage.TELEX, "w" to "ư", "W" to "Ư", "nhw" to "như", "NHW" to "NHƯ", "tw" to "tư", "nhws" to "nhứ",
+            "giwx" to "giữ", "ww" to "w", "nhww" to "nhw", "www" to "ww", "wa" to "ưa", "uw" to "ư", "aw" to "ă", "hiw" to "hiw")
+        val c = VietnameseComposer()
+        "nhw".forEach { c.append(it, InputLanguage.TELEX) }
+        assertEquals("nh", c.backspace(InputLanguage.TELEX))
+    }
+    @Test fun openHornPairWithoutFinalIsUo() {
+        check(InputLanguage.TELEX, "thuowr" to "thuở", "Thuowr" to "Thuở", "huow" to "huơ", "thuorw" to "thuở",
+            "huowng" to "hương", "nguoiwf" to "người", "huouw" to "hươu", "dduowcj" to "được", "uoww" to "uow")
+        check(InputLanguage.VNI, "thuo73" to "thuở", "huo7ng" to "hương")
+        val c = VietnameseComposer()
+        "thuowng".forEach { c.append(it, InputLanguage.TELEX) }
+        assertEquals("thương", c.text(InputLanguage.TELEX))
+        c.backspace(InputLanguage.TELEX); assertEquals("thuơ", c.backspace(InputLanguage.TELEX))
+    }
     @Test fun unconvertibleModifiersRemainLiteral() = check(InputLanguage.VNI, "123" to "123", "b6" to "b6", "a9" to "a9")
     @Test fun englishRemainsExact() = check(InputLanguage.ENGLISH, "password123" to "password123", "coffee" to "coffee", "DDIEENJ" to "DDIEENJ")
     @Test fun backspaceUndoesModifiersInsteadOfDestroyingWord() {

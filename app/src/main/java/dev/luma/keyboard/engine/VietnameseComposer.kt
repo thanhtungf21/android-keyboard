@@ -78,6 +78,9 @@ class VietnameseComposer {
             if (!language.vietnamese) return raw
             val word = StringBuilder()
             var tone = 0
+            var hornPairEnd = -1
+            var standaloneHorn = -1
+            var standaloneEscaped = false
             for (key in raw) {
                 val lower = key.lowercaseChar()
                 val wantedTone = if (language == InputLanguage.TELEX) when(lower) {
@@ -87,10 +90,10 @@ class VietnameseComposer {
                     if (tone == wantedTone) { tone = 0; word.append(key); onExplicitEdit() } else tone = wantedTone
                     continue
                 }
-                if (((language == InputLanguage.TELEX && lower == 'z') || (language == InputLanguage.VNI && key == '0')) && word.any { vowel(it) }) {
+                // As in UniKey/EVKey, z/0 removes only the tone; without a tone it is an ordinary letter (Ez, pizza, a0).
+                if (((language == InputLanguage.TELEX && lower == 'z') || (language == InputLanguage.VNI && key == '0')) && tone != 0) {
                     onExplicitEdit()
                     tone = 0
-                    if (language == InputLanguage.TELEX) for (i in word.indices) word.setCharAt(i, matchCase(word[i], base(word[i])))
                     continue
                 }
                 var consumed = false
@@ -120,6 +123,7 @@ class VietnameseComposer {
                         word.append(key)
                         onExplicitEdit()
                     }
+                    hornPairEnd = if (revert) -1 else end
                     consumed = true
                 }
                 if (language == InputLanguage.TELEX) {
@@ -133,10 +137,17 @@ class VietnameseComposer {
                         }
                         'w' -> {
                             val end = hornTarget(word)
-                            if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
+                            if (standaloneHorn >= 0 && standaloneHorn == word.lastIndex) {
+                                // ww → w: the second w undoes a standalone ư and stays literal for the rest of the word.
+                                word.setCharAt(standaloneHorn, key); standaloneHorn = -1; standaloneEscaped = true
+                                consumed = true; onExplicitEdit()
+                            } else if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
                                 changeHornPair(end)
                             } else if (end >= 0) when(base(word[end])) {
                                 'a' -> change(end, 'a', 'ă'); 'o' -> change(end, 'o', 'ơ'); 'u' -> change(end, 'u', 'ư')
+                            } else if (!standaloneEscaped && canStartHorn(word)) {
+                                // UniKey/EVKey Telex: a w with no vowel to mark is ư (w → ư, nhw → như, giwx → giữ).
+                                word.append(matchCase(key, 'ư')); standaloneHorn = word.lastIndex; consumed = true
                             }
                         }
                     }
@@ -162,6 +173,9 @@ class VietnameseComposer {
             for(i in 1 until word.length) {
                 if(word[i-1].lowercaseChar()=='ư' && word[i].lowercaseChar()=='o') word.setCharAt(i,matchCase(word[i],'ơ'))
             }
+            // Vietnamese has no open ươ rhyme: a pair horn with nothing after it is uơ (thuowr → thuở, huow → huơ).
+            if (hornPairEnd == word.lastIndex && hornPairEnd >= 1 && word[hornPairEnd].lowercaseChar() == 'ơ' &&
+                word[hornPairEnd - 1].lowercaseChar() == 'ư') word.setCharAt(hornPairEnd - 1, matchCase(word[hornPairEnd - 1], 'u'))
             if (tone == 0) return word.toString()
             val target = toneTarget(word.toString())
             if (target < 0) return word.toString()
@@ -186,6 +200,13 @@ class VietnameseComposer {
             if (indices.size == 1) return indices[0]
             if (indices.size >= 3) return indices[indices.size - 2]
             return if (indices.last() < end) indices.last() else indices.first()
+        }
+
+        private fun canStartHorn(word: CharSequence): Boolean {
+            val vowels = word.indices.filter { vowel(word[it]) }
+            if (vowels.isEmpty()) return true
+            val i = vowels.single().takeIf { vowels.size == 1 } ?: return false
+            return i == word.lastIndex && i >= 1 && word[i].lowercaseChar() == 'i' && word[i - 1].lowercaseChar() == 'g'
         }
 
         private fun canApplyCircumflex(word: CharSequence,index: Int,key: Char): Boolean {

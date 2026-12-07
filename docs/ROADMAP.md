@@ -167,6 +167,9 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [ ] Thanh gợi ý/sửa từ chưa chuẩn như Laban Key (kể cả khi Laban chưa học): đánh giá lại nguồn từ điển/bigram tiếng Việt, xếp hạng theo ngữ cảnh, sửa lỗi gõ Telex sai phổ biến; học thói quen nhanh hơn (Laban ~1 tuần đạt ~95% đúng ý). Cần bộ đo chất lượng trước/sau.
 - [ ] Giao diện thanh gợi ý "không hay lắm": làm lại kiểu iOS/Laban (3 ô, ô giữa đậm, vạch ngăn, từ đang gõ trong ngoặc kép).
 
+## Đối chiếu Telex với EVKey (2026-12-07)
+- [~] Sửa lỗi gõ `Ez` mất `z`. Trước đây `z` sau nguyên âm luôn bị nuốt và chặn khôi phục khi gõ dấu cách, nên `Pizza` thành `Pia`, `quiz` thành `qui`. Theo lựa chọn của tungnt, `z`/`0` chỉ xóa dấu thanh. Thêm `w` đứng riêng→`ư`, `ww`→`w`, và `uo`+`w` ở cuối từ→`uơ` (`thuở`, `huơ`). Ma trận 57 chuỗi đối chiếu khớp. Đã chạy 46 test JVM của engine bằng kotlinc vì máy thiếu Android SDK. Chưa chạy `./gradlew` đầy đủ, lint, Robolectric hoặc thử trên máy.
+
 ## Hỏi thêm của user (2026-12-06)
 - [x] Benchmark Telex ở 120 WPM trên máy ảo Android API 37. Khớp 528/528 ký tự qua ba ca gõ đều và chạm chồng. Ca đối chiếu khoảng 10 lần chạm/giây khớp 176/176. Build/test/lint đạt. Chưa đo chạm lệch, điện thoại thật hoặc ô nhập ứng dụng khác. [Kết quả benchmark](STATUS.md#benchmark-gõ-nhanh-telex)
 - [x] Kiểm tra một lượt độ nhạy/phản hồi: độ trễ chạm→vẽ/commit, rung/âm, jank khi gõ nhanh, glide, gợi ý; so ngưỡng iOS/Gboard và sửa điểm chậm. Đo 0.6.1 Redmi 120Hz gõ nhanh trong Brave: IME 200 khung, 0 jank, p50/p90/p99 5/5/6ms; jank chỉ ở màn Gõ thử Compose. Rung/âm phát trên key-down; đã cache Vibrator/AudioManager/VibrationEffect. Chưa đo độ trễ chạm→commit (cần bản debug probe).

@@ -36,7 +36,7 @@ class VietnameseShapeEditingTest {
     }
     @Test fun changingShapesDoesNotBreakEscapeOrClearMarks() {
         val pairs=listOf("aaa" to "aa","eee" to "ee","ooo" to "oo","ddd" to "dd","aww" to "aw","uoww" to "uow",
-            "cuuww" to "cuuw","laamswz" to "lam","lowmsoz" to "lom","duongdfwz" to "duong")
+            "cuuww" to "cuuw","laamswz" to "lăm","lowmsoz" to "lôm","duongdfwz" to "đương")
         for((raw,expected)in pairs)assertEquals(raw,expected,VietnameseComposer.render(raw,InputLanguage.TELEX))
     }
     @Test fun changingHornToCircumflexUpdatesTheWholeVowelCluster() {
