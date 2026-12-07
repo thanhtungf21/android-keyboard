@@ -261,6 +261,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [~] Mục 2 (commit `358073a`): viết tắt in hoa, token mã lệnh (`_`, `.`, `/`), đơn vị sau số, tên kèm chữ viết tắt. Build, 219 unit test và lint đạt; bộ ca VietTelex `restore_raw` 98,1%, `transform` 424/427. Chưa thử trên máy. Còn lại: `os.path`, `MAX_SIZE`, `is_valid` (từ đứng trước dấu nối), từ rút gọn (`didn't`).
 - [~] Mục 3 (commit `7aa0f88`): gõ Telex ở ô email, trả phím gốc khi gặp ký tự không phải chữ; ⌫ ở dải cử chỉ mép chỉ xoá khi nhấc tay. Build, 220 unit test và lint đạt. Chưa thử trên máy (Gmail, vuốt Quay lại từ mép phải).
 - [ ] Cân nhắc bật mặc định Khôi phục phím khi âm tiết sai.
+- [ ] Âm thanh và rung theo VietTelex: rung primitive/độ dài theo loại motor, rung theo hệ thống, âm hệ thống khi tắt âm riêng, giữ SoundPool khi ẩn ([viettelex-sound-haptics](systems/viettelex-sound-haptics.md)).
 - [~] Màn Cài đặt màu trung tính kiểu VietTelex (thay vàng nâu) và 7 theme bàn phím VietTelex ([settings-palette-plan](systems/settings-palette-plan.md)). Build, 222 unit test, lint đạt; ảnh Robolectric đã xem. Chưa thử trên máy.
 
 ## Vùng chạm phím như Gboard (2026-12-07)
