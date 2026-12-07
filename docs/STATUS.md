@@ -2,9 +2,16 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Release 0.8.0 với khóa ký mới (2026-12-07)
+
+- Khóa ký mới `tkeyboard-release` (RSA 4096) được tạo trên máy Linux, đặt tại `.signing/tkeyboard/{release.p12,password}`. Vân tay `0ff3e74a…cf357c` đã ghi vào `docs/tungnt-release-certificate.json`, vân tay khóa cũ giữ trong `previous`. Script ký mới `scripts/sign-release.sh`; script `.ps1` dùng chung cấu trúc, không còn DPAPI. Quy trình sao lưu và khôi phục viết trong `docs/release-signing.md`.
+- **Chưa sao lưu khóa vào trình quản lý mật khẩu.** tungnt phải làm việc này trước khi đăng release.
+- Build release với Temurin JDK 17 và Android SDK cài ở `~/Android/Sdk`. Kết quả: 198 unit test đạt (gồm Robolectric), 1 bỏ qua; `lintRelease` 0 lỗi, 22 cảnh báo. APK `outputs/tungnt-keyboard-0.8.0-release.apk` qua `apksigner verify` (v2+v3), căn chỉnh 16 KiB đạt và SHA-256 khớp tệp `.sha256`. Script `.ps1` mới chưa chạy thử trên Windows. Chưa cài thử trên máy ảo hay điện thoại thật. GitHub Release chưa tạo (máy không có `gh`). README đã trỏ asset `v0.8.0`, nên link chỉ hoạt động sau khi tải APK lên.
+- Hướng sao lưu và đồng bộ dữ liệu cho bản sau nằm trong [data-sync-plan](systems/data-sync-plan.md).
+
 ## Spell-check theo UniKey (2026-12-07, chưa build APK)
 
-- Đã nâng lên 0.7.9 (versionCode 34) và thêm ghi chú vào Lịch sử cập nhật. Chưa build, ký hay phát hành. Việc này cần làm trên máy Windows có khóa `.signing/tungnt-keyboard`. README vẫn trỏ APK 0.7.8 cho tới khi bản 0.7.9 được đăng.
+- Phát hành dưới tên 0.8.0 (versionCode 34), xem mục trên.
 
 - Đã build ukengine cục bộ làm bản đối chứng. Sửa crash `aiw` trong `canStartHorn` (do commit 2ae2092).
 - Theo UniKey: dừng biến đổi khi từ không thể là tiếng Việt (`class`, `website`); từ chối dấu làm sai chính tả (`micro`, `hocr`, `manha`); phím thoát dính (`asss`→`ass`); giữ `đc`/`vnđ`. Thêm luật p/t/c/ch chỉ sắc/nặng, không `-ing`, `-nh`/`-ch` sau a/ê/i/y/oa/uê/uy. Bảng âm tiết dựng sẵn ở luồng nền khi IME khởi động.

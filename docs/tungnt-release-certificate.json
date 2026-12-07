@@ -1,5 +1,13 @@
 {
-    "applicationId":  "dev.tungnt.keyboard",
-    "alias":  "tungnt-keyboard-release",
-    "sha256":  "a293a18d578a193dc10dd85ba3dbfdd388f3fa6adc03c9f5124385a7af35e07d"
+    "applicationId": "dev.tungnt.keyboard",
+    "alias": "tkeyboard-release",
+    "sha256": "0ff3e74a82d07431a2c8b789c24f7ee54c8017928dfbfa189dcb8829b0cf357c",
+    "since": "0.8.0",
+    "previous": [
+        {
+            "alias": "tungnt-keyboard-release",
+            "sha256": "a293a18d578a193dc10dd85ba3dbfdd388f3fa6adc03c9f5124385a7af35e07d",
+            "until": "before 0.8.0"
+        }
+    ]
 }

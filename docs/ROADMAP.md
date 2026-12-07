@@ -167,6 +167,12 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [ ] Thanh gợi ý/sửa từ chưa chuẩn như Laban Key (kể cả khi Laban chưa học): đánh giá lại nguồn từ điển/bigram tiếng Việt, xếp hạng theo ngữ cảnh, sửa lỗi gõ Telex sai phổ biến; học thói quen nhanh hơn (Laban ~1 tuần đạt ~95% đúng ý). Cần bộ đo chất lượng trước/sau.
 - [ ] Giao diện thanh gợi ý "không hay lắm": làm lại kiểu iOS/Laban (3 ô, ô giữa đậm, vạch ngăn, từ đang gõ trong ngoặc kép).
 
+## Khóa ký và dữ liệu (2026-12-07)
+- [~] Release 0.8.0 với khóa ký mới, sao lưu được qua trình quản lý mật khẩu, script ký cho Linux và Windows. Build, test và lint đạt; APK đã ký và kiểm tra. Còn lại: sao lưu khóa, đăng GitHub Release, kiểm tra link README, thử trên máy, chạy thử `.ps1` trên Windows.
+- [ ] Sao lưu/khôi phục dữ liệu, giai đoạn 1: xuất/nhập tệp JSON qua SAF, có mã hóa tùy chọn. [Kế hoạch](systems/data-sync-plan.md)
+- [ ] Giai đoạn 2: Android Backup cho cài đặt và từ điển (cùng khóa).
+- [ ] Giai đoạn 3 (tùy chọn): đồng bộ nhiều máy qua tệp trong thư mục của người dùng.
+
 ## Đối chiếu Telex với EVKey (2026-12-07)
 - [~] Sửa lỗi gõ `Ez` mất `z`. Trước đây `z` sau nguyên âm luôn bị nuốt và chặn khôi phục khi gõ dấu cách, nên `Pizza` thành `Pia`, `quiz` thành `qui`. Theo lựa chọn của tungnt, `z`/`0` chỉ xóa dấu thanh. Thêm `w` đứng riêng→`ư`, `ww`→`w`, và `uo`+`w` ở cuối từ→`uơ` (`thuở`, `huơ`). Ma trận 57 chuỗi đối chiếu khớp. Đã chạy 46 test JVM của engine bằng kotlinc vì máy thiếu Android SDK. Chưa chạy `./gradlew` đầy đủ, lint, Robolectric hoặc thử trên máy.
 - [~] Đối chiếu UniKey ukengine và làm theo: sửa crash `aiw`, spell-check khi gõ, luật dấu với âm cuối p/t/c/ch, phím thoát dính, viết tắt có đ. 49 test JVM và đối chiếu khoảng 64 000 chuỗi đều đạt. Chưa chạy build Gradle, lint, Robolectric hoặc thử trên máy. [Báo cáo](systems/unikey-comparison.md)

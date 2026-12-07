@@ -24,6 +24,6 @@ Dự án phát triển tiếp từ Luma Keyboard. Ưu tiên sửa lỗi khi dùn
 - OPPO/ColorOS16: root IME phải tính cả captionBar (nút hide/switch), không chỉ navigationBars. Password có thể chuyển OEM securekeyboard; không tắt để ép kiểm thử. Installer phải chọn continue→acknowledge→still install, tránh nút取消安装 và ads. Nếu tạm giữ máy sáng bằngsvc power stayon, ghi giá trị cũ và khôi phục cuối lượt.
 
 ## Release cá nhân đã được yêu cầu
-- `tungnt-keyboard` dùng applicationId `dev.tungnt.keyboard` và khóa riêng trong `.signing/tungnt-keyboard` (gitignored, DPAPI). Giữ cùng khóa cho mọi bản cập nhật tungnt-keyboard. Mã SHA-256 chứng thư công khai nằm trong `docs/tungnt-release-certificate.json`.
-- Build/test/lint và ký theo `docs/release-signing.md`, dùng `scripts/sign-tungnt-release.ps1`. Script ký và đóng gói Luma cũ dành cho lịch sử `dev.luma.keyboard`. Chỉ phát hành khi có yêu cầu.
+- `tungnt-keyboard` dùng applicationId `dev.tungnt.keyboard`. Từ 0.8.0 khóa ký là `.signing/tkeyboard/release.p12` kèm tệp `password` (gitignored). Bản gốc của khóa nằm trong trình quản lý mật khẩu của tungnt, không phụ thuộc DPAPI. Giữ cùng khóa cho mọi bản cập nhật. Vân tay chứng thư (hiện tại và trước đây) nằm trong `docs/tungnt-release-certificate.json`.
+- Build/test/lint và ký theo `docs/release-signing.md`, dùng `scripts/sign-release.sh` (Linux/macOS) hoặc `scripts/sign-tungnt-release.ps1` (Windows). Script ký và đóng gói Luma cũ dành cho lịch sử `dev.luma.keyboard`. Chỉ phát hành khi có yêu cầu.
 - Mỗi lần phát hành, cập nhật tên phiên bản và link tải APK trong `README.md` theo tag và tên asset mới. Sau khi phát hành, kiểm tra link README trỏ đúng APK vừa tải lên.

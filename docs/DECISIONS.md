@@ -80,3 +80,10 @@ tungnt chọn đưa Telex về hành vi UniKey/EVKey. `z` (VNI `0`) chỉ xóa d
 - Không áp luật `k` + e/i/y của UniKey, để giữ địa danh `Kạn`, `Krông`, `Đắk`.
 - Lý do: tiếng Anh xen giữa không còn bị biến dạng, kể cả khi tắt "Khôi phục phím". Đối chiếu ukengine cho thấy không làm hỏng từ tiếng Việt nào trong `vi.tsv`. Chi tiết: [unikey-comparison](systems/unikey-comparison.md).
 
+## 2026-12-07 — Đổi khóa ký từ 0.8.0
+
+- Khóa cũ có mật khẩu ngẫu nhiên chỉ được lưu bằng DPAPI. Cài lại Windows là mất khóa vĩnh viễn. tungnt chọn tạo khóa mới `tkeyboard-release`, có thể sao lưu và đồng bộ qua trình quản lý mật khẩu, và chấp nhận người dùng ≤ 0.7.8 phải gỡ bản cũ (mất cài đặt, từ điển, dữ liệu học).
+- Giữ applicationId `dev.tungnt.keyboard`. Đánh số 0.8.0 (versionCode 34) để báo hiệu cần cài lại.
+- Script ký Linux và Windows dùng chung cấu trúc `.signing/tkeyboard/{release.p12,password}`. Mật khẩu lấy từ biến môi trường, rồi tệp, rồi hỏi khi chạy. Vân tay khóa cũ giữ trong `previous`.
+- Bản sau làm xuất/nhập dữ liệu theo [data-sync-plan](systems/data-sync-plan.md), để các lần đổi máy hay đổi khóa sau không mất dữ liệu nữa.
+
