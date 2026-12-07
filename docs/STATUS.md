@@ -2,6 +2,12 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## GitHub Release 0.8.3 (2026-12-07)
+
+- [v0.8.3](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.8.3) là bản Latest, đăng bằng `scripts/publish-release.sh` (curl + REST API, không dùng `gh`). Tag trỏ `37f5eae`. Ghi chú phát hành gồm cả theme (0.8.2) và sao lưu (0.8.1), vì hai bản này không đăng riêng; tag `v0.8.1` và `v0.8.2` vẫn còn nhưng không có release.
+- Script xác nhận link README tải đúng APK, SHA-256 `14b54664…c2e` khớp tệp cục bộ.
+- Chưa cài thử APK release 0.8.3 trên máy ảo hay điện thoại.
+
 ## Tách/gộp phím emoji và hàng cuối theo loại ô nhập (2026-12-07, chưa commit, chưa thử trên máy)
 
 - **Cài đặt › Phím › Gộp emoji vào phím dấu phẩy** (`TypingOptions.mergeEmojiComma`, mặc định bật, giữ hành vi cũ). Công tắc hiện khi bật phím emoji và đang dùng Gboard style hoặc đã bật phím dấu phẩy. Khi tắt: iOS có phím emoji riêng cạnh phím dấu phẩy; Gboard style thêm phím emoji sau dấu phẩy, dấu cách hẹp lại (4.3 thay 5.3); Laban Key mở emoji bằng cách giữ Return như khi chưa gộp. Biểu tượng emoji nhỏ ở góc phím luôn hiện, không phụ thuộc **Hiện ký hiệu nhỏ trên phím**.
