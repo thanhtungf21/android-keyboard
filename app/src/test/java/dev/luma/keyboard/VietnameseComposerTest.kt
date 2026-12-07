@@ -52,6 +52,23 @@ class VietnameseComposerTest {
     @Test fun escapingAndRemovingMarks() = check(InputLanguage.TELEX,
         "aaa" to "aa", "eee" to "ee", "ooo" to "oo", "ddd" to "dd", "ass" to "as",
         "aww" to "aw", "uoww" to "uow", "asz" to "a", "ddawngz" to "đăngz", "ddawngfz" to "đăng", "asf" to "à")
+    @Test fun nonVietnameseWordsStayLiteralLikeUniKeySpellCheck() {
+        check(InputLanguage.TELEX, "class" to "class", "press" to "press", "staff" to "staff", "website" to "ưebsite",
+            "address" to "address", "david" to "david", "james" to "james", "for" to "for", "newsz" to "newsz",
+            "windows" to "ưindows", "google" to "gôgle", "tort" to "tỏt",
+            "nguoiwf" to "người", "duongdfwz" to "đương", "tieengs" to "tiếng", "quyeets" to "quyết", "looij" to "lội", "looijii" to "lộiii")
+        check(InputLanguage.VNI, "class1" to "class1", "tie6ng1" to "tiếng", "vnd9" to "vnđ", "hoc3" to "hoc3")
+        // A mark that no Vietnamese spelling allows stays a letter, as in UniKey.
+        check(InputLanguage.TELEX, "micro" to "micro", "metro" to "metro", "hocr" to "hocr", "tootf" to "tôtf", "sachf" to "sachf",
+            "manha" to "manha", "things" to "things", "toots" to "tốt", "hocj" to "học", "chinhs" to "chính", "oanhf" to "oành",
+            "thuowr" to "thuở", "chuaw" to "chưa", "quaw" to "quă", "lowmso" to "lốm", "yeue" to "yêu")
+    }
+    @Test fun keyThatUndidAMarkStaysLiteral() {
+        check(InputLanguage.TELEX, "asss" to "ass", "esss" to "ess", "offf" to "off", "aaaa" to "aaa", "oooo" to "ooo", "dddd" to "ddd")
+    }
+    @Test fun ddMakesDInVowelLessAbbreviations() {
+        check(InputLanguage.TELEX, "ddc" to "đc", "vndd" to "vnđ", "hddnd" to "hđnd", "ddt" to "đt", "add" to "add")
+    }
     @Test fun markRemovalKeyIsLiteralWhenThereIsNothingToRemove() {
         check(InputLanguage.TELEX, "Ez" to "Ez", "ez" to "ez", "az" to "az", "Pizza" to "Pizza", "Jazz" to "Jazz",
             "quiz" to "quiz", "hz" to "hz", "aszz" to "az", "vieetjz" to "viêt", "aaz" to "âz", "googlez" to "gôglez")
@@ -63,7 +80,7 @@ class VietnameseComposerTest {
     }
     @Test fun standaloneWIsHornedU() {
         check(InputLanguage.TELEX, "w" to "ư", "W" to "Ư", "nhw" to "như", "NHW" to "NHƯ", "tw" to "tư", "nhws" to "nhứ",
-            "giwx" to "giữ", "ww" to "w", "nhww" to "nhw", "www" to "ww", "wa" to "ưa", "uw" to "ư", "aw" to "ă", "hiw" to "hiw")
+            "giwx" to "giữ", "ww" to "w", "nhww" to "nhw", "www" to "ww", "wa" to "ưa", "uw" to "ư", "aw" to "ă", "hiw" to "hiw", "aiw" to "aiw", "yew" to "yew")
         val c = VietnameseComposer()
         "nhw".forEach { c.append(it, InputLanguage.TELEX) }
         assertEquals("nh", c.backspace(InputLanguage.TELEX))

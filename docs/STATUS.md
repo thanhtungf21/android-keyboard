@@ -2,6 +2,12 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Spell-check theo UniKey (2026-12-07, chưa build APK)
+
+- Đã build ukengine cục bộ làm bản đối chứng. Sửa crash `aiw` trong `canStartHorn` (do commit 2ae2092).
+- Theo UniKey: dừng biến đổi khi từ không thể là tiếng Việt (`class`, `website`); từ chối dấu làm sai chính tả (`micro`, `hocr`, `manha`); phím thoát dính (`asss`→`ass`); giữ `đc`/`vnđ`. Thêm luật p/t/c/ch chỉ sắc/nặng, không `-ing`, `-nh`/`-ch` sau a/ê/i/y/oa/uê/uy. Bảng âm tiết dựng sẵn ở luồng nền khi IME khởi động.
+- Kiểm chứng: 49 test JVM đạt. Đối chiếu ukengine trên khoảng 64 000 chuỗi cho kết quả 0 từ Việt sai, và tiếng Anh bị biến dạng giảm từ 12 321 xuống 2 790. Chưa chạy `./gradlew` (máy thiếu Android SDK), nên chưa biên dịch `LumaInputMethodService`. Chưa chạy lint, Robolectric (RawTelexTest, DirectTypingTest…) và chưa thử trên máy. Chi tiết trong [unikey-comparison](systems/unikey-comparison.md).
+
 ## Telex theo EVKey (2026-12-07, chưa build APK)
 
 - Đã sửa lỗi `Ez`/`Pizza`/`quiz` mất chữ `z`. `z` (VNI `0`) chỉ xóa dấu thanh, không còn xóa mũ/móc/đ. Thêm `w`→`ư` khi không có nguyên âm để gắn (`nhw`→`như`, `ww`→`w`), và `thuowr`→`thuở`. Quyết định ghi trong DECISIONS.

@@ -47,7 +47,7 @@ class BrowserFieldTest {
         assertEquals("chào bạn ",typing("chaof banj "));assertEquals("người việt ",typing("nguwowif vieetj "))
     }
     @Test fun syllableCheckerAcceptsVietnameseAndRejectsForeign() {
-        listOf("tiếng","việt","người","gì","quyển","nghiêng","khuya","lội","lộiii","oẳn","xoong","đường").forEach {assertTrue(it,VietnameseSpelling.valid(it))}
-        listOf("gôgle","facebôk","vnẽpress","ưw","bôk","tiêngs").forEach {assertFalse(it,VietnameseSpelling.valid(it))}
+        listOf("tiếng","việt","người","gì","quyển","nghiêng","khuya","lội","lộiii","oẳn","xoong","đường","tốt","hợp","sách","thạch","huỳnh","oanh","ếch","khuếch","huênh").forEach {assertTrue(it,VietnameseSpelling.valid(it))}
+        listOf("gôgle","facebôk","vnẽpress","ưw","bôk","tiêngs","tỏt","hỏp","sàch","thãc","thing","mânh","ônh").forEach {assertFalse(it,VietnameseSpelling.valid(it))}
     }
 }

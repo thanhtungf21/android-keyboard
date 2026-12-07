@@ -73,3 +73,10 @@ User hỏi về kho GIF, cho lên kế hoạch rồi trả lời "không cần g
 
 ## 2026-12-07 — Telex theo hành vi UniKey/EVKey
 tungnt chọn đưa Telex về hành vi UniKey/EVKey. `z` (VNI `0`) chỉ xóa dấu thanh. Khi từ chưa có dấu thanh, phím này là chữ thường: `Ez`, `Pizza`, `vieetjz`→`viêt`, `ddawngz`→`đăngz`. `w` không gắn được vào nguyên âm nào thì thành `ư`: `w`, `nhw`→`như`, `giwx`→`giữ`. `ww` trả lại `w`. Muốn gõ từ tiếng Anh có `w`, cần bật khôi phục từ nước ngoài hoặc gõ `ww`. Repo EVKey công khai không chứa mã engine gõ, chỉ có trình cập nhật `evkau` và binary, nên chỉ đối chiếu theo hành vi, không port mã nguồn.
+
+## 2026-12-07 — Spell-check khi gõ theo UniKey
+
+- Theo lựa chọn của tungnt, Telex/VNI ngừng biến đổi khi từ không thể là âm tiết Việt (`class`, `website`), như UniKey bật spell-check. Phím dấu làm từ sai chính tả được gõ thành chữ. Phím đã dùng để huỷ dấu gõ thành chữ thường trong phần còn lại của từ. `dd` vẫn ra đ trong viết tắt không nguyên âm. Từ toàn phụ âm không bị khôi phục.
+- Không áp luật `k` + e/i/y của UniKey, để giữ địa danh `Kạn`, `Krông`, `Đắk`.
+- Lý do: tiếng Anh xen giữa không còn bị biến dạng, kể cả khi tắt "Khôi phục phím". Đối chiếu ukengine cho thấy không làm hỏng từ tiếng Việt nào trong `vi.tsv`. Chi tiết: [unikey-comparison](systems/unikey-comparison.md).
+

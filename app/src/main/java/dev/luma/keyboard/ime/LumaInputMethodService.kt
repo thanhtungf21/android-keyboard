@@ -95,6 +95,8 @@ class LumaInputMethodService : InputMethodService() {
     override fun onCreate() {
         super.onCreate();store=SettingsStore(this)
         learningStore=LearningStore(this)
+        // Spell-check table for Telex/VNI (~50 ms once); build it before the first keystroke needs it.
+        scope.launch(Dispatchers.Default) { VietnameseSpelling.warmUp() }
         scope.launch(Dispatchers.IO) {
             for(first in learningEvents) {
                 delay(250)

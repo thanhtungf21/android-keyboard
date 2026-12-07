@@ -28,6 +28,8 @@ class VietnameseComposer {
         if (reopened || isEmpty) return null
         val keys = rawText
         if (keys == rendered || VietnameseSpelling.valid(rendered)) return null
+        // Consonant-only abbreviations keep their đ, as in UniKey (đc, vnđ, hđnd).
+        if (Normalizer.normalize(rendered, Normalizer.Form.NFD).none { vowel(it) }) return null
         var explicitlyEdited = false
         render(keys, language) { explicitlyEdited = true }
         return keys.takeUnless { explicitlyEdited }
@@ -81,93 +83,118 @@ class VietnameseComposer {
             var hornPairEnd = -1
             var standaloneHorn = -1
             var standaloneEscaped = false
+            val escapedKeys = HashSet<Char>()
             for (key in raw) {
                 val lower = key.lowercaseChar()
-                val wantedTone = if (language == InputLanguage.TELEX) when(lower) {
-                    's' -> 1; 'f' -> 2; 'r' -> 3; 'x' -> 4; 'j' -> 5; else -> 0
-                } else if (key in '1'..'5') key - '0' else 0
-                if (wantedTone != 0 && word.any { vowel(it) }) {
-                    if (tone == wantedTone) { tone = 0; word.append(key); onExplicitEdit() } else tone = wantedTone
+                // UniKey spell check: once the word cannot be Vietnamese (class, website), keys stay literal.
+                // A key that already undid a mark stays literal for the rest of the word (asss → ass, aaaa → aaa).
+                // dd still makes đ in vowel-less abbreviations (vnđ, hđnd).
+                val ddAbbreviation = (language == InputLanguage.TELEX && lower == 'd' || language == InputLanguage.VNI && key == '9') && word.isNotEmpty() &&
+                    word.last().lowercaseChar() == 'd' && word.none { vowel(it) }
+                if (lower in escapedKeys || (!ddAbbreviation && !VietnameseSpelling.prefix(word))) {
+                    word.append(key)
                     continue
                 }
-                // As in UniKey/EVKey, z/0 removes only the tone; without a tone it is an ordinary letter (Ez, pizza, a0).
-                if (((language == InputLanguage.TELEX && lower == 'z') || (language == InputLanguage.VNI && key == '0')) && tone != 0) {
-                    onExplicitEdit()
-                    tone = 0
-                    continue
-                }
-                var consumed = false
-                fun change(index: Int, from: Char, to: Char, escaped: Char = key) {
-                    if (index < 0) return
-                    val ch = word[index]
-                    if (ch.lowercaseChar() == to) {
-                        word.setCharAt(index, matchCase(ch, from)); word.append(escaped); consumed = true
-                        onExplicitEdit()
-                    } else if (base(ch) == from) {
-                        // Swap shapes within the same vowel family, retaining the separately stored tone.
-                        word.setCharAt(index, matchCase(ch, to)); consumed = true
-                        if (to == 'ô' && index > 0 && word[index - 1].lowercaseChar() == 'ư') {
-                            word.setCharAt(index - 1, matchCase(word[index - 1], 'u'))
-                        }
+                val before = word.toString(); val toneBefore = tone
+                val hornBefore = hornPairEnd; val standaloneBefore = standaloneHorn
+                var escapedNow = false
+                val edit = { escapedNow = true; onExplicitEdit() }
+                run step@{
+                    val wantedTone = if (language == InputLanguage.TELEX) when(lower) {
+                        's' -> 1; 'f' -> 2; 'r' -> 3; 'x' -> 4; 'j' -> 5; else -> 0
+                    } else if (key in '1'..'5') key - '0' else 0
+                    if (wantedTone != 0 && word.any { vowel(it) }) {
+                        if (tone == wantedTone) { tone = 0; word.append(key); escapedKeys.add(lower); edit() } else tone = wantedTone
+                        return@step
                     }
-                }
-                fun changeHornPair(end: Int) {
-                    // An immediate second modifier in thuwow/ng still belongs to the original ươ.
-                    // After a glide or a final consonant, ưo already displays as ươ.
-                    val hasHorn = word[end - 1].lowercaseChar() == 'ư'
-                    val revert = hasHorn && (word[end].lowercaseChar() == 'ơ' ||
-                        word[end].lowercaseChar() == 'o' && end < word.lastIndex)
-                    word.setCharAt(end - 1, matchCase(word[end - 1], if (revert) 'u' else 'ư'))
-                    word.setCharAt(end, matchCase(word[end], if (revert) 'o' else 'ơ'))
-                    if (revert) {
-                        word.append(key)
-                        onExplicitEdit()
+                    // As in UniKey/EVKey, z/0 removes only the tone; without a tone it is an ordinary letter (Ez, pizza, a0).
+                    if (((language == InputLanguage.TELEX && lower == 'z') || (language == InputLanguage.VNI && key == '0')) && tone != 0) {
+                        edit()
+                        tone = 0
+                        return@step
                     }
-                    hornPairEnd = if (revert) -1 else end
-                    consumed = true
-                }
-                if (language == InputLanguage.TELEX) {
-                    when(lower) {
-                        'd' -> change(word.indexOfLast { base(it)=='d' }, 'd', 'đ')
-                        'a', 'e', 'o' -> {
-                            val index = word.indexOfLast { base(it) == lower }
-                            // A deferred modifier may cross the glide in âu/ây/êu/ôi (yeue → yêu).
-                            if (index >= 0 && canApplyCircumflex(word,index,lower))
-                                change(index, lower, when(lower) { 'a' -> 'â'; 'e' -> 'ê'; else -> 'ô' })
-                        }
-                        'w' -> {
-                            val end = hornTarget(word)
-                            if (standaloneHorn >= 0 && standaloneHorn == word.lastIndex) {
-                                // ww → w: the second w undoes a standalone ư and stays literal for the rest of the word.
-                                word.setCharAt(standaloneHorn, key); standaloneHorn = -1; standaloneEscaped = true
-                                consumed = true; onExplicitEdit()
-                            } else if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
-                                changeHornPair(end)
-                            } else if (end >= 0) when(base(word[end])) {
-                                'a' -> change(end, 'a', 'ă'); 'o' -> change(end, 'o', 'ơ'); 'u' -> change(end, 'u', 'ư')
-                            } else if (!standaloneEscaped && canStartHorn(word)) {
-                                // UniKey/EVKey Telex: a w with no vowel to mark is ư (w → ư, nhw → như, giwx → giữ).
-                                word.append(matchCase(key, 'ư')); standaloneHorn = word.lastIndex; consumed = true
+                    var consumed = false
+                    fun change(index: Int, from: Char, to: Char, escaped: Char = key) {
+                        if (index < 0) return
+                        val ch = word[index]
+                        if (ch.lowercaseChar() == to) {
+                            word.setCharAt(index, matchCase(ch, from)); word.append(escaped); consumed = true
+                            escapedKeys.add(lower); edit()
+                        } else if (base(ch) == from) {
+                            // Swap shapes within the same vowel family, retaining the separately stored tone.
+                            word.setCharAt(index, matchCase(ch, to)); consumed = true
+                            if (to == 'ô' && index > 0 && word[index - 1].lowercaseChar() == 'ư') {
+                                word.setCharAt(index - 1, matchCase(word[index - 1], 'u'))
                             }
                         }
                     }
-                } else {
-                    when(key) {
-                        '6' -> {
-                            val end = word.indexOfLast { base(it) in "aeo" }
-                            if (end >= 0 && canApplyCircumflex(word,end,base(word[end]))) change(end, base(word[end]), when(base(word[end])) { 'a' -> 'â'; 'e' -> 'ê'; else -> 'ô' })
+                    fun changeHornPair(end: Int) {
+                        // An immediate second modifier in thuwow/ng still belongs to the original ươ.
+                        // After a glide or a final consonant, ưo already displays as ươ.
+                        val hasHorn = word[end - 1].lowercaseChar() == 'ư'
+                        val revert = hasHorn && (word[end].lowercaseChar() == 'ơ' ||
+                            word[end].lowercaseChar() == 'o' && end < word.lastIndex)
+                        word.setCharAt(end - 1, matchCase(word[end - 1], if (revert) 'u' else 'ư'))
+                        word.setCharAt(end, matchCase(word[end], if (revert) 'o' else 'ơ'))
+                        if (revert) {
+                            word.append(key)
+                            escapedKeys.add(lower); edit()
                         }
-                        '7' -> {
-                            val end = hornTarget(word,false)
-                            if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
-                                changeHornPair(end)
-                            } else if (end >= 0) change(end, base(word[end]), if (base(word[end]) == 'u') 'ư' else 'ơ')
-                        }
-                        '8' -> change(word.indexOfLast { base(it) == 'a' }, 'a', 'ă')
-                        '9' -> change(word.indexOfLast { base(it) == 'd' }, 'd', 'đ')
+                        hornPairEnd = if (revert) -1 else end
+                        consumed = true
                     }
+                    if (language == InputLanguage.TELEX) {
+                        when(lower) {
+                            'd' -> change(word.indexOfLast { base(it)=='d' }, 'd', 'đ')
+                            'a', 'e', 'o' -> {
+                                val index = word.indexOfLast { base(it) == lower }
+                                // A deferred modifier may cross the glide in âu/ây/êu/ôi (yeue → yêu).
+                                if (index >= 0 && canApplyCircumflex(word,index,lower))
+                                    change(index, lower, when(lower) { 'a' -> 'â'; 'e' -> 'ê'; else -> 'ô' })
+                            }
+                            'w' -> {
+                                val end = hornTarget(word)
+                                if (standaloneHorn >= 0 && standaloneHorn == word.lastIndex) {
+                                    // ww → w: the second w undoes a standalone ư and stays literal for the rest of the word.
+                                    word.setCharAt(standaloneHorn, key); standaloneHorn = -1; standaloneEscaped = true
+                                    consumed = true; edit()
+                                } else if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
+                                    changeHornPair(end)
+                                } else if (end >= 0) when(base(word[end])) {
+                                    'a' -> change(end, 'a', 'ă'); 'o' -> change(end, 'o', 'ơ'); 'u' -> change(end, 'u', 'ư')
+                                } else if (!standaloneEscaped && canStartHorn(word)) {
+                                    // UniKey/EVKey Telex: a w with no vowel to mark is ư (w → ư, nhw → như, giwx → giữ).
+                                    word.append(matchCase(key, 'ư')); standaloneHorn = word.lastIndex; consumed = true
+                                }
+                            }
+                        }
+                    } else {
+                        when(key) {
+                            '6' -> {
+                                val end = word.indexOfLast { base(it) in "aeo" }
+                                if (end >= 0 && canApplyCircumflex(word,end,base(word[end]))) change(end, base(word[end]), when(base(word[end])) { 'a' -> 'â'; 'e' -> 'ê'; else -> 'ô' })
+                            }
+                            '7' -> {
+                                val end = hornTarget(word,false)
+                                if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
+                                    changeHornPair(end)
+                                } else if (end >= 0) change(end, base(word[end]), if (base(word[end]) == 'u') 'ư' else 'ơ')
+                            }
+                            '8' -> change(word.indexOfLast { base(it) == 'a' }, 'a', 'ă')
+                            '9' -> change(word.indexOfLast { base(it) == 'd' }, 'd', 'đ')
+                        }
+                    }
+                    if (!consumed) word.append(key)
                 }
-                if (!consumed) word.append(key)
+                // UniKey refuses a mark that leaves no Vietnamese spelling: a grave/hook/tilde on a p/t/c/ch final
+                // (micro, hocr, tootf → tôtf) or a vowel shape that no rhyme has (manha, not mânha).
+                val shapeKey = if (language == InputLanguage.TELEX) lower in "aeow" else key in "678"
+                val badTone = tone != toneBefore && tone in 2..4 && stopFinal(word)
+                val badShape = shapeKey && word.toString() != before + key && !VietnameseSpelling.shapedPrefix(word)
+                if (!escapedNow && (badTone || badShape)) {
+                    word.setLength(0); word.append(before).append(key)
+                    tone = toneBefore; hornPairEnd = hornBefore; standaloneHorn = standaloneBefore
+                }
             }
             // Accept both "thuowng" and "thuwong" without breaking the repeated-w escape.
             for(i in 1 until word.length) {
@@ -202,10 +229,16 @@ class VietnameseComposer {
             return if (indices.last() < end) indices.last() else indices.first()
         }
 
+        private fun stopFinal(word: CharSequence): Boolean {
+            val w = word.toString().lowercase()
+            val final = if (w.endsWith("ch")) 2 else if (w.isNotEmpty() && w.last() in "cpt") 1 else return false
+            return w.dropLast(final).any { vowel(it) }
+        }
+
         private fun canStartHorn(word: CharSequence): Boolean {
             val vowels = word.indices.filter { vowel(word[it]) }
             if (vowels.isEmpty()) return true
-            val i = vowels.single().takeIf { vowels.size == 1 } ?: return false
+            val i = vowels.singleOrNull() ?: return false
             return i == word.lastIndex && i >= 1 && word[i].lowercaseChar() == 'i' && word[i - 1].lowercaseChar() == 'g'
         }
 

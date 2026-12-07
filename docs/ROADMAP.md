@@ -169,6 +169,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 
 ## Đối chiếu Telex với EVKey (2026-12-07)
 - [~] Sửa lỗi gõ `Ez` mất `z`. Trước đây `z` sau nguyên âm luôn bị nuốt và chặn khôi phục khi gõ dấu cách, nên `Pizza` thành `Pia`, `quiz` thành `qui`. Theo lựa chọn của tungnt, `z`/`0` chỉ xóa dấu thanh. Thêm `w` đứng riêng→`ư`, `ww`→`w`, và `uo`+`w` ở cuối từ→`uơ` (`thuở`, `huơ`). Ma trận 57 chuỗi đối chiếu khớp. Đã chạy 46 test JVM của engine bằng kotlinc vì máy thiếu Android SDK. Chưa chạy `./gradlew` đầy đủ, lint, Robolectric hoặc thử trên máy.
+- [~] Đối chiếu UniKey ukengine và làm theo: sửa crash `aiw`, spell-check khi gõ, luật dấu với âm cuối p/t/c/ch, phím thoát dính, viết tắt có đ. 49 test JVM và đối chiếu khoảng 64 000 chuỗi đều đạt. Chưa chạy build Gradle, lint, Robolectric hoặc thử trên máy. [Báo cáo](systems/unikey-comparison.md)
 
 ## Hỏi thêm của user (2026-12-06)
 - [x] Benchmark Telex ở 120 WPM trên máy ảo Android API 37. Khớp 528/528 ký tự qua ba ca gõ đều và chạm chồng. Ca đối chiếu khoảng 10 lần chạm/giây khớp 176/176. Build/test/lint đạt. Chưa đo chạm lệch, điện thoại thật hoặc ô nhập ứng dụng khác. [Kết quả benchmark](STATUS.md#benchmark-gõ-nhanh-telex)

@@ -63,8 +63,12 @@ class InputSessionTest {
         assertEquals("facebook ", commit("facebook"))
         assertEquals("go6gle ", commit("go6gle", language = InputLanguage.VNI))
         assertEquals("tiếng ", commit("tieengs"))
-        assertEquals("gôgle ", commit("googlesz"))
-        assertEquals("guitar ", commit("guitarr"))
+        assertEquals("googlesz ", commit("googlesz"))
+        assertEquals("guitarr ", commit("guitarr"))
+        assertEquals("pas ", commit("pass"))
+        assertEquals("tort ", commit("tort"))
+        assertEquals("đc ", commit("ddc"))
+        assertEquals("vnđ ", commit("vndd"))
         assertEquals("thuongw ", commit("thuwongw"))
     }
     @Test fun foreignRestoreDoesNotUseSyntheticKeysOfReopenedWords() {
@@ -75,9 +79,9 @@ class InputSessionTest {
         session.reset(EditorPolicy(1))
         port.commit("gôgle")
         session.type("s")
-        assertEquals("gốgle", session.compositionText)
+        assertEquals("gôgles", session.compositionText)
         session.type(" ")
-        assertEquals("gốgle ", port.text)
+        assertEquals("gôgles ", port.text)
     }
     @Test fun passwordAllVariantsRemainLiteralAndNeverReadContext() {
         for (type in listOf(0x81, 0x91, 0xe1, 0x12)) {
