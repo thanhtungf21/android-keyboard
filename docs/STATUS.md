@@ -2,11 +2,21 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Sao lưu và khôi phục bằng tệp JSON (2026-12-07, chưa thử trên máy)
+
+- **Cài đặt → Sao lưu và khôi phục** có **Xuất ra tệp** và **Nhập từ tệp**. App dùng trình chọn tệp của hệ thống, nên người dùng tự chọn nơi lưu (bộ nhớ máy, USB, Drive) và app không cần thêm quyền. Tệp `tkeyboard-backup-<ngày>.json` (`format`, `schema` 1) gồm cài đặt bàn phím và từ điển cá nhân.
+- Tệp không có từ đã học, bảng nhớ tạm, khóa API dịch, emoji gần đây hay nội dung đã gõ, và không được mã hóa.
+- Khi nhập, app đọc và kiểm tra cả tệp trước, rồi hiện xác nhận (ngày, phiên bản, số từ). Cài đặt bị ghi đè; giá trị sai kiểu hoặc ngoài khoảng dùng mặc định hoặc bị kẹp lại. Từ điển được gộp: từ đã có giữ id và nhận phím tắt trong tệp. App từ chối tệp lạ, tệp hỏng, tệp từ phiên bản mới hơn và tệp trên 5 MiB.
+- Mã nguồn: `settings/Backup.kt` (`BackupCodec`, `BackupRepository`). Đọc/ghi cài đặt tách thành `decodeKeyboardPreferences` / `writeKeyboardPreferences`, dùng chung cho luồng sống và khi nhập. Thêm `PersonalDictionary.merge`.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (204 test đạt, 1 bỏ qua, trong đó có 6 test mới của `BackupCodecTest`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt với JDK 17 trên Linux. Máy chưa có emulator, nên chưa thử luồng chọn tệp, việc IME nhận cài đặt sau khi nhập, hay Drive trên máy ảo hoặc điện thoại thật.
+- Tính năng này vào sau 0.8.0, nên người dùng ≤ 0.7.x vẫn không mang được dữ liệu sang khóa ký mới.
+
 ## Release 0.8.0 với khóa ký mới (2026-12-07)
 
 - Khóa ký mới `tkeyboard-release` (RSA 4096) được tạo trên máy Linux, đặt tại `.signing/tkeyboard/{release.p12,password}`. Vân tay `0ff3e74a…cf357c` đã ghi vào `docs/tungnt-release-certificate.json`, vân tay khóa cũ giữ trong `previous`. Script ký mới `scripts/sign-release.sh`; script `.ps1` dùng chung cấu trúc, không còn DPAPI. Quy trình sao lưu và khôi phục viết trong `docs/release-signing.md`.
-- **Chưa sao lưu khóa vào trình quản lý mật khẩu.** tungnt phải làm việc này trước khi đăng release.
-- Build release với Temurin JDK 17 và Android SDK cài ở `~/Android/Sdk`. Kết quả: 198 unit test đạt (gồm Robolectric), 1 bỏ qua; `lintRelease` 0 lỗi, 22 cảnh báo. APK `outputs/tungnt-keyboard-0.8.0-release.apk` qua `apksigner verify` (v2+v3), căn chỉnh 16 KiB đạt và SHA-256 khớp tệp `.sha256`. Script `.ps1` mới chưa chạy thử trên Windows. Chưa cài thử trên máy ảo hay điện thoại thật. GitHub Release chưa tạo (máy không có `gh`). README đã trỏ asset `v0.8.0`, nên link chỉ hoạt động sau khi tải APK lên.
+- tungnt đã sao lưu khóa vào trình quản lý mật khẩu.
+- Build release với Temurin JDK 17 và Android SDK cài ở `~/Android/Sdk`. Kết quả: 198 unit test đạt (gồm Robolectric), 1 bỏ qua; `lintRelease` 0 lỗi, 22 cảnh báo. APK `outputs/tungnt-keyboard-0.8.0-release.apk` qua `apksigner verify` (v2+v3), căn chỉnh 16 KiB đạt và SHA-256 khớp tệp `.sha256`. Script `.ps1` mới chưa chạy thử trên Windows. Chưa cài thử trên máy ảo hay điện thoại thật.
+- GitHub Release [v0.8.0](https://github.com/thanhtungf21/android-keyboard/releases/tag/v0.8.0) là bản Latest, tag trỏ commit af97f02. Link trong README trả HTTP 200. APK tải về từ GitHub có SHA-256 `39b7158b…644346`, khớp tệp cục bộ và tệp `.sha256` đã đăng, và được ký bằng chứng thư `0ff3e74a…cf357c`.
 - Hướng sao lưu và đồng bộ dữ liệu cho bản sau nằm trong [data-sync-plan](systems/data-sync-plan.md).
 
 ## Spell-check theo UniKey (2026-12-07, chưa build APK)

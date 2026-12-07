@@ -10,7 +10,7 @@ Mục tiêu: người dùng chuyển máy, cài lại hoặc sau một lần đ�
 | Từ điển tay, phím tắt | DataStore `personal_dictionary` | Có, mặc định |
 | Tần suất từ/cặp từ đã học | DataStore `typing_memory` | Chỉ khi người dùng chọn. Giữ `epoch` và `enabled` |
 | Lịch sử clipboard và ảnh | DataStore `clipboard_history`, `files/clipboard_images` | Không. Dữ liệu nhạy cảm, có TTL |
-| Cài đặt dịch | SharedPreferences `translation` | Có (chỉ cấu hình, không có câu dịch) |
+| Cài đặt dịch | SharedPreferences `translation` | Có, nhưng **bỏ `apiKey`** (khóa Google Cloud của người dùng, `TranslationEngine.kt:202`). Không có câu dịch |
 | Mô hình giọng nói, viết tay, dịch, pinyin | `files/voice_models`, ML Kit, `pinyin-system-v1.dat` | Không. Tải lại được |
 
 Manifest đang đặt `allowBackup="false"`, và `data_extraction_rules.xml` loại trừ mọi miền dữ liệu.
@@ -29,6 +29,15 @@ Manifest đang đặt `allowBackup="false"`, và `data_extraction_rules.xml` lo�
   - Unit test: serialize/parse round-trip, schema cũ, tệp hỏng hoặc sai mật khẩu báo lỗi rõ và không ghi dở.
   - Robolectric: xuất rồi nhập trên DataStore thật.
   - Máy ảo: thử SAF với Downloads và Drive giả lập.
+
+### Bản tối giản (đã code 2026-12-07, chưa thử trên máy)
+
+- Chỉ xuất/nhập JSON **không mã hóa** gồm `settings` (cả `themeId` sau khi có [theme-plan](theme-plan.md)) và `personalDictionary`. Dữ liệu học và mã hóa để bản sau.
+- `settings` đã gần sẵn: `TypingOptions` vốn lưu thành chuỗi JSON (`options`) và có hàm encode/decode dùng `org.json`. Các trường còn lại của `KeyboardPreferences` serialize theo tên khóa DataStore. Enum không nhận ra thì rơi về mặc định, giống `enumValue()` hiện có.
+- Tách `BackupCodec` thuần Kotlin (JSON ↔ data class, không phụ thuộc Android) để test bằng JVM. `BackupRepository` lo đọc/ghi DataStore, mỗi store ghi trong một lần `edit {}`. Parse và kiểm tra toàn bộ tệp trước khi ghi để không ghi dở.
+- Giới hạn kích thước tệp nhập (ví dụ 5 MiB) và số mục từ điển. Hiện hộp xác nhận tóm tắt ("Ghi đè cài đặt, thêm N từ") trước khi ghi.
+- Sau khi nhập, IME nhận thay đổi qua Flow DataStore như khi đổi cài đặt bình thường. Nếu ngôn ngữ đã bật cần mô hình (giọng nói, viết tay, dịch) mà máy chưa có, hiện nhắc tải lại.
+- 0.8.0 đã phát hành trước khi có tính năng này, nên nó chỉ có tác dụng từ bản sau 0.8.0.
 
 ## Giai đoạn 2: Android Backup (tự động, cùng khóa)
 

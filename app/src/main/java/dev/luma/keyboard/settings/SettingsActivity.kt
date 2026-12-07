@@ -92,6 +92,7 @@ private val DarkPalette = Palette(
 private val LocalPalette = staticCompositionLocalOf { LightPalette }
 private val LumaFont=FontFamily(Font(R.font.inter_keyboard,FontWeight.Normal))
 private const val UPDATE_HISTORY_SCREEN = 15
+private const val BACKUP_SCREEN = 16
 
 class SettingsActivity : ComponentActivity() {
     private var enabled by mutableStateOf(false)
@@ -130,7 +131,7 @@ class SettingsActivity : ComponentActivity() {
             BackHandler(enabled=screen!=0) { screen=0 }
             CompositionLocalProvider(LocalPalette provides palette) {
                 Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
-                    val title=when(screen) { 1->"Gõ thử";2->"Ngôn ngữ";3->"Giao diện";4->"Phản hồi bàn phím";5->"Quyền riêng tư";6->"Bàn phím một tay";7->"Nguồn và giấy phép";8->"Viết tay";9->"Lựa chọn ưu tiên";10->"Chỉnh sửa và đề xuất";11->"Từ điển cá nhân";12->"Bảng nhớ tạm";13->"Nhập bằng giọng nói";14->"Dịch";UPDATE_HISTORY_SCREEN->"Lịch sử cập nhật";else->appName }
+                    val title=when(screen) { 1->"Gõ thử";2->"Ngôn ngữ";3->"Giao diện";4->"Phản hồi bàn phím";5->"Quyền riêng tư";6->"Bàn phím một tay";7->"Nguồn và giấy phép";8->"Viết tay";9->"Lựa chọn ưu tiên";10->"Chỉnh sửa và đề xuất";11->"Từ điển cá nhân";12->"Bảng nhớ tạm";13->"Nhập bằng giọng nói";14->"Dịch";UPDATE_HISTORY_SCREEN->"Lịch sử cập nhật";BACKUP_SCREEN->"Sao lưu và khôi phục";else->appName }
                     Box(Modifier.fillMaxWidth().heightIn(min=54.dp).padding(horizontal=8.dp)) {
                         Row(
                             Modifier.align(Alignment.Center).padding(horizontal = 72.dp, vertical = 12.dp),
@@ -204,11 +205,15 @@ class SettingsActivity : ComponentActivity() {
                             Group("") {
                                 SettingsLink("Quyền riêng tư","") { screen=5 }
                                 Separator()
+                                SettingsLink("Sao lưu và khôi phục","") { screen=BACKUP_SCREEN }
+                                Separator()
                                 SettingsLink("Lịch sử cập nhật", BuildConfig.VERSION_NAME, openHistory)
                             }
                             Footnote("Giữ dấu cách để di chuyển con trỏ. Chạm Shift hai lần để khóa chữ hoa. Vuốt để gõ hỗ trợ Việt, Anh, Nga, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha và Ý.\n\n$appName ${BuildConfig.VERSION_NAME} · ${if(BuildConfig.DEBUG) "Bản phát triển" else "Bản release"}. Giọng nói xử lý ngoại tuyến; tiếng Việt có sẵn trong app. Độ chính xác gợi ý, tự sửa, vuốt và nhận giọng nói cần tiếp tục cải thiện.")
                         } else if (screen == UPDATE_HISTORY_SCREEN) {
                             UpdateHistoryScreen()
+                        } else if (screen == BACKUP_SCREEN) {
+                            BackupSettings()
                         } else if(screen==2) {
                             Group("ĐANG SỬ DỤNG") {
                                 Choices(prefs.enabledLanguages,prefs.language,{ it.label }) { scope.launch { store.setLanguage(it) } }
@@ -664,6 +669,78 @@ private fun UpdateHistoryScreen() {
         Label(label,14,color=p.secondary)
         BasicTextField(value,change,Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.surface).padding(16.dp).semantics { contentDescription=label },textStyle=TextStyle(color=p.text,fontFamily=LumaFont,fontSize=17.sp),keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled=false),minLines=1)
     }
+}
+@Composable private fun BackupSettings() {
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val backup=remember { BackupRepository(context.applicationContext) }
+    val scope=rememberCoroutineScope()
+    var pending by remember { mutableStateOf<BackupContent?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val exporter=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if(uri==null)return@rememberLauncherForActivityResult
+        busy=true
+        scope.launch {
+            message=runCatching {
+                val output=context.contentResolver.openOutputStream(uri,"wt") ?: error("no stream")
+                backup.export(output,BuildConfig.VERSION_NAME)
+                "Đã xuất bản sao lưu."
+            }.getOrElse { "Không ghi được tệp. Hãy chọn nơi lưu khác." }
+            busy=false
+        }
+    }
+    val importer=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri==null)return@rememberLauncherForActivityResult
+        busy=true;pending=null
+        scope.launch {
+            runCatching {
+                val input=context.contentResolver.openInputStream(uri) ?: error("no stream")
+                backup.read(input)
+            }.onSuccess { pending=it;message=null }
+                .onFailure { message=(it as? BackupFormatException)?.message ?: "Không đọc được tệp." }
+            busy=false
+        }
+    }
+    Group("") {
+        SettingsLink("Xuất ra tệp","") {
+            if(!busy)exporter.launch("tkeyboard-backup-${java.time.LocalDate.now()}.json")
+        }
+        Separator()
+        SettingsLink("Nhập từ tệp","") {
+            if(!busy)importer.launch(arrayOf("application/json","text/*","application/octet-stream"))
+        }
+    }
+    Footnote("Tệp gồm cài đặt bàn phím và từ điển cá nhân. Không gồm từ đã học, bảng nhớ tạm, khóa API dịch, emoji gần đây hay nội dung đã gõ. Tệp không được mã hóa, hãy cất ở nơi bạn tin cậy. Dùng tệp này để chuyển sang máy mới hoặc khôi phục sau khi cài lại.")
+    pending?.let { content ->
+        Group("XÁC NHẬN NHẬP") {
+            val created=content.createdAt.take(10).ifEmpty { "không rõ ngày" }
+            val version=content.appVersion.ifEmpty { "không rõ" }
+            Label("Bản sao lưu ngày $created, phiên bản $version.",15,modifier=Modifier.padding(16.dp))
+            Separator()
+            Label(buildString {
+                append(if(content.settings!=null)"Ghi đè cài đặt hiện tại." else "Tệp không có cài đặt.")
+                append(" Thêm hoặc cập nhật ${content.dictionary.size} từ trong từ điển cá nhân; từ đang có được giữ nguyên.")
+            },15,modifier=Modifier.padding(16.dp))
+            Separator()
+            SettingsLink("Nhập","") {
+                if(busy)return@SettingsLink
+                busy=true
+                scope.launch {
+                    message=runCatching { backup.apply(content) }.fold(
+                        { result -> buildString {
+                            append(if(result.settingsRestored)"Đã khôi phục cài đặt." else "Không có cài đặt để khôi phục.")
+                            if(result.wordsTotal>0)append(" Từ điển: thêm ${result.wordsAdded} từ mới.")
+                        } },
+                        { "Nhập chưa hoàn tất. Hãy thử lại." },
+                    )
+                    pending=null;busy=false
+                }
+            }
+            Separator()
+            SettingsLink("Hủy","") { pending=null }
+        }
+    }
+    message?.let { Footnote(it) }
 }
 @Composable private fun DictionarySettings(initialLanguage: String) {
     val context=androidx.compose.ui.platform.LocalContext.current

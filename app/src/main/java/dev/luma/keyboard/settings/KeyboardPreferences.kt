@@ -9,6 +9,7 @@ import dev.luma.keyboard.engine.EnabledLanguages
 import java.io.IOException
 import org.json.JSONObject
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.keyboardStore by preferencesDataStore(name = "keyboard_settings")
@@ -60,50 +61,9 @@ class SettingsStore(context: Context) {
         }
     }
 
-    val preferences = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }.map { p ->
-        val enabled=EnabledLanguages.normalize(p[stringPreferencesKey("enabledLanguages")]?.split('|')?.mapNotNull { name -> InputLanguage.entries.find { it.name==name } } ?: EnabledLanguages.defaults)
-        KeyboardPreferences(
-            language = EnabledLanguages.active(enumValue(p[stringPreferencesKey("language")], InputLanguage.TELEX),enabled),
-            enabledLanguages=enabled,
-            theme = enumValue(p[stringPreferencesKey("theme")], KeyboardTheme.SYSTEM),
-            rowHeight = (p[intPreferencesKey("height")] ?: 54).coerceIn(42, 76),
-            keyScale = (p[intPreferencesKey("keyScale")] ?: 100).coerceIn(70, 115),
-            landscapeRowHeight=(p[intPreferencesKey("landscapeHeight")] ?: minOf((p[intPreferencesKey("height")] ?: 54)*2/3,40)).coerceIn(28,48),
-            verticalGap=(p[intPreferencesKey("verticalGap")] ?: 6).coerceIn(2,12),
-            sound = p[booleanPreferencesKey("sound")] ?: false,
-            haptics = p[booleanPreferencesKey("haptics")] ?: true,
-            hapticStrength = (p[intPreferencesKey("strength")] ?: 35).coerceIn(1, 100),
-            autoCap = p[booleanPreferencesKey("autoCap")] ?: true,
-            doubleSpace = p[booleanPreferencesKey("doubleSpace")] ?: true,
-            preview = p[booleanPreferencesKey("preview")] ?: true,
-            oneHand = enumValue(p[stringPreferencesKey("oneHand")], OneHand.OFF),
-            recentEmoji = p[stringPreferencesKey("recent")]?.split('|')?.filter { it.isNotBlank() }?.take(32) ?: emptyList(),
-            glide=p[booleanPreferencesKey("glide")] ?: true,
-            handwritingTag=p[stringPreferencesKey("handwritingTag")] ?: "zh-Hans",
-            options=OptionsCodec.decode(p[typingOptionsKey]),
-            bottomSpacingDp = (p[bottomSpacingKey] ?: 0).coerceIn(0, MAX_BOTTOM_SPACING_DP),
-        )
-    }
-    suspend fun save(p: KeyboardPreferences) { store.edit {
-        it[stringPreferencesKey("language")] = p.language.name
-        it[stringPreferencesKey("enabledLanguages")]=EnabledLanguages.normalize(p.enabledLanguages).joinToString("|") { language -> language.name }
-        it[stringPreferencesKey("theme")] = p.theme.name
-        it[intPreferencesKey("height")] = p.rowHeight
-        it[intPreferencesKey("keyScale")] = p.keyScale
-        it[intPreferencesKey("landscapeHeight")]=p.landscapeRowHeight
-        it[intPreferencesKey("verticalGap")]=p.verticalGap
-        it[booleanPreferencesKey("sound")] = p.sound
-        it[booleanPreferencesKey("haptics")] = p.haptics
-        it[intPreferencesKey("strength")] = p.hapticStrength
-        it[booleanPreferencesKey("autoCap")] = p.autoCap
-        it[booleanPreferencesKey("doubleSpace")] = p.doubleSpace
-        it[booleanPreferencesKey("preview")] = p.preview
-        it[stringPreferencesKey("oneHand")] = p.oneHand.name
-        it[booleanPreferencesKey("glide")]=p.glide
-        it[stringPreferencesKey("handwritingTag")]=p.handwritingTag
-        it[typingOptionsKey]=OptionsCodec.encode(p.options)
-        it[bottomSpacingKey] = p.bottomSpacingDp.coerceIn(0, MAX_BOTTOM_SPACING_DP)
-    } }
+    val preferences = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }.map(::decodeKeyboardPreferences)
+    suspend fun current(): KeyboardPreferences = preferences.first()
+    suspend fun save(p: KeyboardPreferences) { store.edit { it.writeKeyboardPreferences(p) } }
     suspend fun setBottomSpacing(dp: Int) {
         store.edit { it[bottomSpacingKey] = dp.coerceIn(0, MAX_BOTTOM_SPACING_DP) }
     }
@@ -139,8 +99,57 @@ class SettingsStore(context: Context) {
         it[key] = (listOf(emoji) + old.filter { oldEmoji -> oldEmoji != emoji }).take(32).joinToString("|")
     } }
     suspend fun clearRecent() { store.edit { it.remove(stringPreferencesKey("recent")) } }
-    private inline fun <reified E : Enum<E>> enumValue(value: String?, fallback: E) = enumValues<E>().find { it.name == value } ?: fallback
 }
+
+/** Reads the user-facing settings from the store. Shared by the live flow and backup import, so both clamp values the same way. */
+internal fun decodeKeyboardPreferences(p: Preferences): KeyboardPreferences {
+    val enabled=EnabledLanguages.normalize(p[stringPreferencesKey("enabledLanguages")]?.split('|')?.mapNotNull { name -> InputLanguage.entries.find { it.name==name } } ?: EnabledLanguages.defaults)
+    return KeyboardPreferences(
+        language = EnabledLanguages.active(enumValue(p[stringPreferencesKey("language")], InputLanguage.TELEX),enabled),
+        enabledLanguages=enabled,
+        theme = enumValue(p[stringPreferencesKey("theme")], KeyboardTheme.SYSTEM),
+        rowHeight = (p[intPreferencesKey("height")] ?: 54).coerceIn(42, 76),
+        keyScale = (p[intPreferencesKey("keyScale")] ?: 100).coerceIn(70, 115),
+        landscapeRowHeight=(p[intPreferencesKey("landscapeHeight")] ?: minOf((p[intPreferencesKey("height")] ?: 54)*2/3,40)).coerceIn(28,48),
+        verticalGap=(p[intPreferencesKey("verticalGap")] ?: 6).coerceIn(2,12),
+        sound = p[booleanPreferencesKey("sound")] ?: false,
+        haptics = p[booleanPreferencesKey("haptics")] ?: true,
+        hapticStrength = (p[intPreferencesKey("strength")] ?: 35).coerceIn(1, 100),
+        autoCap = p[booleanPreferencesKey("autoCap")] ?: true,
+        doubleSpace = p[booleanPreferencesKey("doubleSpace")] ?: true,
+        preview = p[booleanPreferencesKey("preview")] ?: true,
+        oneHand = enumValue(p[stringPreferencesKey("oneHand")], OneHand.OFF),
+        recentEmoji = p[stringPreferencesKey("recent")]?.split('|')?.filter { it.isNotBlank() }?.take(32) ?: emptyList(),
+        glide=p[booleanPreferencesKey("glide")] ?: true,
+        handwritingTag=p[stringPreferencesKey("handwritingTag")] ?: "zh-Hans",
+        options=OptionsCodec.decode(p[typingOptionsKey]),
+        bottomSpacingDp = (p[bottomSpacingKey] ?: 0).coerceIn(0, MAX_BOTTOM_SPACING_DP),
+    )
+}
+
+/** Writes every user-facing setting. Recent emoji and the update-history marker are not written here, so backups leave them out. */
+internal fun MutablePreferences.writeKeyboardPreferences(p: KeyboardPreferences) {
+    this[stringPreferencesKey("language")] = p.language.name
+    this[stringPreferencesKey("enabledLanguages")]=EnabledLanguages.normalize(p.enabledLanguages).joinToString("|") { language -> language.name }
+    this[stringPreferencesKey("theme")] = p.theme.name
+    this[intPreferencesKey("height")] = p.rowHeight
+    this[intPreferencesKey("keyScale")] = p.keyScale
+    this[intPreferencesKey("landscapeHeight")]=p.landscapeRowHeight
+    this[intPreferencesKey("verticalGap")]=p.verticalGap
+    this[booleanPreferencesKey("sound")] = p.sound
+    this[booleanPreferencesKey("haptics")] = p.haptics
+    this[intPreferencesKey("strength")] = p.hapticStrength
+    this[booleanPreferencesKey("autoCap")] = p.autoCap
+    this[booleanPreferencesKey("doubleSpace")] = p.doubleSpace
+    this[booleanPreferencesKey("preview")] = p.preview
+    this[stringPreferencesKey("oneHand")] = p.oneHand.name
+    this[booleanPreferencesKey("glide")]=p.glide
+    this[stringPreferencesKey("handwritingTag")]=p.handwritingTag
+    this[typingOptionsKey]=OptionsCodec.encode(p.options)
+    this[bottomSpacingKey] = p.bottomSpacingDp.coerceIn(0, MAX_BOTTOM_SPACING_DP)
+}
+
+private inline fun <reified E : Enum<E>> enumValue(value: String?, fallback: E) = enumValues<E>().find { it.name == value } ?: fallback
 
 internal object OptionsCodec {
     fun encode(o: TypingOptions)=JSONObject().apply {

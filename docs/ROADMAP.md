@@ -168,7 +168,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [ ] Giao diện thanh gợi ý "không hay lắm": làm lại kiểu iOS/Laban (3 ô, ô giữa đậm, vạch ngăn, từ đang gõ trong ngoặc kép).
 
 ## Khóa ký và dữ liệu (2026-12-07)
-- [~] Release 0.8.0 với khóa ký mới, sao lưu được qua trình quản lý mật khẩu, script ký cho Linux và Windows. Build, test và lint đạt; APK đã ký và kiểm tra. Còn lại: sao lưu khóa, đăng GitHub Release, kiểm tra link README, thử trên máy, chạy thử `.ps1` trên Windows.
+- [~] Release 0.8.0 với khóa ký mới, sao lưu được qua trình quản lý mật khẩu, script ký cho Linux và Windows. Build, test và lint đạt. Đã sao lưu khóa. GitHub Release v0.8.0 đã đăng; link README và SHA-256 đều khớp. Còn lại: thử trên điện thoại, chạy thử `.ps1` trên Windows.
 - [ ] Sao lưu/khôi phục dữ liệu, giai đoạn 1: xuất/nhập tệp JSON qua SAF, có mã hóa tùy chọn. [Kế hoạch](systems/data-sync-plan.md)
 - [ ] Giai đoạn 2: Android Backup cho cài đặt và từ điển (cùng khóa).
 - [ ] Giai đoạn 3 (tùy chọn): đồng bộ nhiều máy qua tệp trong thư mục của người dùng.
@@ -239,3 +239,9 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [~] Đăng APK 0.6.9 đã ký lên GitHub Releases của repo hiện hành sau khi khôi phục `.signing`.
 - [x] Cài cùng APK0.5.1 release lên OPPO bằng install-r; xác minh version/chữ ký/SHA và giữ dữ liệu, không dùng debug/uninstall/UTP hoặc đụng SMS. Đã cài thành công, version14/0.5.1/non-debug/SHA APK khớp, firstInstallTime giữ nguyên, Luma mặc định và Settings mở được; không nghiệm thu lại toàn bộ tính năng/SMS trên OPPO.
 - [~] Rà soát thay đổi0.4.2–0.5.1, kiểm tra source/secrets/giấy phép/build/test/lint, commit và push source lên main theo yêu cầu mới; không tạo tag/GitHub Release hoặc upload APK.
+
+## Sao lưu và theme (2026-12-07)
+
+- [~] Sao lưu và khôi phục bằng tệp JSON (bản tối giản theo [data-sync-plan](systems/data-sync-plan.md)): đã có code, build, 204 unit test và lint. Chưa thử luồng chọn tệp và IME trên máy ảo hoặc điện thoại.
+- [ ] Sao lưu giai đoạn sau: dữ liệu học (tùy chọn), cài đặt dịch (bỏ `apiKey`), mã hóa bằng mật khẩu, Android Backup.
+- [ ] Đổi theme theo [theme-plan](systems/theme-plan.md): tách token màu, bộ chọn preset, màu theo hình nền.
