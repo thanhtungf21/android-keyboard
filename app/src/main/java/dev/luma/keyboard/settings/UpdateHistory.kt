@@ -8,6 +8,9 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(38, "0.8.4", listOf(
+        "Chạm vào khe giữa các phím, hay khoảng trống bên trái A và bên phải L, giờ được tính cho phím gần nhất như Gboard.",
+    )),
     KeyboardRelease(37, "0.8.3", listOf(
         "Bảng ký tự khi giữ phím ở hàng đầu nay nổi hẳn lên trên bàn phím, không còn che hàng phím.",
         "Thêm công tắc Hiện ký hiệu nhỏ trên phím để ẩn số và ký hiệu nhỏ ở góc phím.",

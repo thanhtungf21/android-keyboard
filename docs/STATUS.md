@@ -2,7 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Vùng chạm phím như Gboard (2026-12-07, chưa commit, chưa thử trên máy)
+## Release 0.8.4 (2026-12-07)
+
+- Bản 0.8.4 (versionCode 38) gồm vùng chạm phím như Gboard (mục dưới). Đã ghi [VietTelex](https://github.com/ptrinh/VietTelex) làm dự án tham chiếu trong `docs/DEVELOPMENT.md` và `AGENTS.md`.
+- `assembleRelease`, `testReleaseUnitTest` (215 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17 trên Linux. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `3877633b…3ffc`.
+- Chưa cài thử trên máy ảo hay điện thoại.
+
+## Vùng chạm phím như Gboard (2026-12-07, chưa thử trên máy)
 
 - Trước đây `hit()` chỉ nhận điểm nằm trong khung một phím. Khoảng trống hai bên hàng A–L (hàng này thụt vào nửa phím mỗi bên) và các khe giữa các phím không nhận chạm. Vuốt từ phím vào khe rồi nhả tay cũng làm mất ký tự.
 - Nay nếu điểm chạm không trúng khung phím nào, `KeyHit.nearest` (`ui/KeyHit.kt`) chọn phím gần nhất, đo khoảng cách tới mép khung nên phím cùng hàng được ưu tiên. Tầm với tối đa là `max(21dp, 0,6 × bề rộng phím)`, đủ phủ phần thụt nửa phím trên điện thoại và tablet, nhưng không phủ lề rộng của chế độ một tay hay lề công cụ trên tablet. Cách làm tham khảo [VietTelex](https://github.com/ptrinh/VietTelex) `TouchGeometry.kt`: nới khung phím, lấy phím gần nhất với tầm 21dp và bỏ qua dải gợi ý. Ở đây tầm với tính theo bề rộng phím để vẫn đúng trên màn rộng.

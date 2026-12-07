@@ -70,6 +70,12 @@ Mã ứng dụng do dự án viết chưa được chọn giấy phép mã ngu�
 
 Khi gặp lỗi đặt dấu, hoàn tác ký tự hoặc tương thích với ô nhập, có thể tra cứu các báo cáo tương tự trong EVKey để lấy chuỗi phím tái hiện và đối chiếu hành vi mong đợi. Kiểm chứng cách xử lý trên TKeyboard với kiểu gõ và ô nhập Android liên quan. [Repo EVKey](https://github.com/lamquangminh/EVKey) · [Báo cáo lỗi EVKey](https://github.com/lamquangminh/EVKey/issues)
 
+[VietTelex](https://github.com/ptrinh/VietTelex) (MIT, Phil Trinh) là bàn phím Telex/VNI đa nền tảng. Bản Android viết bằng Kotlin, chuyển từ mã Swift của bản iOS, không dựa trên LatinIME. Dùng làm dự án tham chiếu khi phát triển tính năng hoặc xử lý lỗi bàn phím, nhất là về vùng chạm và hành vi phím. Đã dùng cho:
+- **Vùng chạm phím** (0.8.4): `android/keyboard/.../TouchGeometry.kt` nới khung phím 3dp ngang và 5,5dp dọc, chọn phím gần nhất trong 21dp và bỏ qua dải gợi ý. TKeyboard làm theo trong `ui/KeyHit.kt`, nhưng tầm với là `max(21dp, 0,6 × bề rộng phím)` để đúng trên màn rộng.
+- `TouchTarget.kt` của VietTelex có bộ xếp hạng lại theo ngữ cảnh Telex (thử nghiệm), có thể đối chiếu với `engine/TouchDecoder.kt` khi tinh chỉnh smart touch.
+
+Chỉ học cách làm. Nếu chép mã thì giữ giấy phép MIT và ghi công trong Nguồn và giấy phép.
+
 ## Dịch và cá nhân hóa
 Từ 0.6.0, bản dịch được ghi thẳng vào ô nhập khi bạn gõ (Xong/Return để chốt). Tùy chọn **Dịch trực tuyến** (Cài đặt › Dịch, mặc định tắt) gửi câu trong bảng dịch tới Google Cloud Translation bằng API key do bạn tự tạo; mất mạng/lỗi key thì tự dùng gói trên máy và không gửi câu lên mạng.
 
