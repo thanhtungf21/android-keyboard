@@ -11,8 +11,8 @@ android {
         applicationId = "dev.tungnt.keyboard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 33
-        versionName = "0.7.8"
+        versionCode = 34
+        versionName = "0.7.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a","x86_64") }
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }

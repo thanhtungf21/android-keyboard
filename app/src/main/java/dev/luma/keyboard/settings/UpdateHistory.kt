@@ -8,6 +8,12 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(34, "0.7.9", listOf(
+        "Telex và VNI kiểm tra chính tả như UniKey: từ tiếng Anh như class, website, micro không còn bị thêm dấu.",
+        "Gõ được z sau nguyên âm (Ez, pizza, quiz), w đứng riêng thành ư (nhw → như), thuowr → thuở.",
+        "Gõ lặp sau khi đã hủy dấu giữ nguyên chữ (asss → ass). Viết tắt có đ (đc, vnđ) không bị khôi phục về phím gốc.",
+        "Sửa lỗi bàn phím đóng đột ngột khi gõ w sau một số nguyên âm.",
+    )),
     KeyboardRelease(33, "0.7.8", listOf(
         "Xem tính năng mới và các bản sửa lỗi trong Cài đặt › Lịch sử cập nhật.",
         "Sau khi cập nhật, thẻ Có gì mới xuất hiện khi bạn mở Cài đặt.",

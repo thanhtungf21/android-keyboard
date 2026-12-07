@@ -4,6 +4,8 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 
 ## Spell-check theo UniKey (2026-12-07, chưa build APK)
 
+- Đã nâng lên 0.7.9 (versionCode 34) và thêm ghi chú vào Lịch sử cập nhật. Chưa build, ký hay phát hành. Việc này cần làm trên máy Windows có khóa `.signing/tungnt-keyboard`. README vẫn trỏ APK 0.7.8 cho tới khi bản 0.7.9 được đăng.
+
 - Đã build ukengine cục bộ làm bản đối chứng. Sửa crash `aiw` trong `canStartHorn` (do commit 2ae2092).
 - Theo UniKey: dừng biến đổi khi từ không thể là tiếng Việt (`class`, `website`); từ chối dấu làm sai chính tả (`micro`, `hocr`, `manha`); phím thoát dính (`asss`→`ass`); giữ `đc`/`vnđ`. Thêm luật p/t/c/ch chỉ sắc/nặng, không `-ing`, `-nh`/`-ch` sau a/ê/i/y/oa/uê/uy. Bảng âm tiết dựng sẵn ở luồng nền khi IME khởi động.
 - Kiểm chứng: 49 test JVM đạt. Đối chiếu ukengine trên khoảng 64 000 chuỗi cho kết quả 0 từ Việt sai, và tiếng Anh bị biến dạng giảm từ 12 321 xuống 2 790. Chưa chạy `./gradlew` (máy thiếu Android SDK), nên chưa biên dịch `LumaInputMethodService`. Chưa chạy lint, Robolectric (RawTelexTest, DirectTypingTest…) và chưa thử trên máy. Chi tiết trong [unikey-comparison](systems/unikey-comparison.md).
