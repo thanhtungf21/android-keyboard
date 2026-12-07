@@ -2,7 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Cài đặt màu trung tính và theme VietTelex (2026-12-07, chưa commit, chưa thử trên máy)
+## Release 0.8.5 (2026-12-07)
+
+- Bản 0.8.5 (versionCode 39) gồm: màn Cài đặt màu trung tính và 7 theme VietTelex, Telex ở ô email, ⌫ an toàn ở mép, và các luật khôi phục từ tiếng Anh/viết tắt/mã lệnh (mục 1–3 của [viettelex-comparison](systems/viettelex-comparison.md)).
+- `assembleRelease`, `testReleaseUnitTest` (222 test đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 23 cảnh báo) đạt với JDK 17 trên Linux. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `10cc6927…d108`.
+- Chưa cài thử trên máy ảo hay điện thoại.
+
+## Cài đặt màu trung tính và theme VietTelex (2026-12-07, commit `0b4d419`, chưa thử trên máy)
 
 - Phương án A của [settings-palette-plan](systems/settings-palette-plan.md): màn Cài đặt bỏ bảng "vàng nâu" (kem, nhấn nâu `#8C4605`). Nay nền xám `#F2F2F7` / khung trắng, chữ phụ `#6C6C70`, nhấn xanh `#0A5BD3`; tối nền đen / khung `#1C1C1E`, nhấn `#5E9BFF`. Công tắc dùng màu nhấn. Ô icon tiêu đề giữ màu kem như icon launcher (`Palette.iconTile`).
 - Thêm 7 theme bàn phím lấy màu từ VietTelex (MIT): Hồng đào, Trời xanh, Oải hương, Xanh lá dịu, Xám trung tính, Máy chữ cổ (có sáng + tối) và Neon (chỉ tối). Mã `vt-*` nên không đụng theme cũ; không lấy hoạ tiết, hiệu ứng viền hay âm thanh. Ghi công trong `licenses/VIETTELEX-MIT.txt` và màn Nguồn và giấy phép.

@@ -8,6 +8,12 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(39, "0.8.5", listOf(
+        "Màn Cài đặt đổi sang màu trung tính, dễ đọc hơn. Thêm 7 theme bàn phím: Hồng đào, Trời xanh, Oải hương, Xanh lá dịu, Xám trung tính, Máy chữ cổ và Neon.",
+        "Ô email gõ được tiếng Việt để tìm danh bạ theo tên (Sown → Sơn); địa chỉ email vẫn giữ đúng phím đã gõ.",
+        "Vuốt Quay lại từ mép phải trên phím Xóa không còn xóa nhầm một ký tự.",
+        "Khi bật Khôi phục phím khi âm tiết sai: từ tiếng Anh (office, message, posts), viết tắt in hoa (NAS, ASAP), tên biến (my_var), đơn vị (100W) và tên kèm chữ viết tắt (PhươngTH) được giữ đúng.",
+    )),
     KeyboardRelease(38, "0.8.4", listOf(
         "Chạm vào khe giữa các phím, hay khoảng trống bên trái A và bên phải L, giờ được tính cho phím gần nhất như Gboard.",
     )),
