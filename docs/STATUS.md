@@ -2,6 +2,12 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Khôi phục từ tiếng Anh theo VietTelex (2026-12-07, chưa commit, chưa thử trên máy)
+
+- Khi bật **Khôi phục phím khi âm tiết sai**, từ tiếng Anh như `office`, `message`, `password`, `posts`, `more`, `those` nay được trả đúng phím đã gõ khi chốt từ. Trước đây chúng thành ofice, mesage, pasword, pots, mỏe, thóe. Từ tiếng Việt thật luôn được ưu tiên: `cast` vẫn ra cát, `rest` ra rét, `test` ra tét. Phím thoát ở cuối từ giữ chữ đang hiện (`pass` → pas, `passs` → pass).
+- Mã nguồn: `engine/EnglishWords.kt` (519 từ, lọc từ danh sách MIT của VietTelex, ghi công trong Nguồn và giấy phép) và `VietnameseComposer.foreignKeys`. Chi tiết và số đo: [viettelex-comparison](systems/viettelex-comparison.md).
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (216 đạt, 1 bỏ qua; thêm `LexiconRestoreTest` và các ca trong `InputSessionTest`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt. Đo trên bộ ca của VietTelex: từ Anh bị biến đổi được trả đúng tăng từ 88,5% lên 97,9%. Khi tắt khôi phục (mặc định), kết quả không đổi. Chưa thử gõ trên máy.
+
 ## Release 0.8.4 (2026-12-07)
 
 - Bản 0.8.4 (versionCode 38) gồm vùng chạm phím như Gboard (mục dưới). Đã ghi [VietTelex](https://github.com/ptrinh/VietTelex) làm dự án tham chiếu trong `docs/DEVELOPMENT.md` và `AGENTS.md`.

@@ -27,12 +27,19 @@ class VietnameseComposer {
     fun foreignKeys(language: InputLanguage, rendered: String): String? {
         if (reopened || isEmpty) return null
         val keys = rawText
-        if (keys == rendered || VietnameseSpelling.valid(rendered)) return null
+        if (keys == rendered) return null
+        var deliberate = false; var trailingEscape = false
+        render(keys, language) { adjacent, at -> if (adjacent) deliberate = true; if (at == keys.lastIndex) trailingEscape = true }
+        // A common English word (office, message, more) goes back to its keys even after a double-letter escape,
+        // unless the screen shows a real Vietnamese word (filtered into EnglishWords), or the escape was the last
+        // key: the screen already showed "pas" for pass, so commit what was seen (passs gives pass).
+        if (language == InputLanguage.TELEX && !trailingEscape && EnglishWords.restores(keys)) return keys
+        if (VietnameseSpelling.valid(rendered)) return null
         // Consonant-only abbreviations keep their đ, as in UniKey (đc, vnđ, hđnd).
         if (Normalizer.normalize(rendered, Normalizer.Form.NFD).none { vowel(it) }) return null
-        var explicitlyEdited = false
-        render(keys, language) { explicitlyEdited = true }
-        return keys.takeUnless { explicitlyEdited }
+        // A deliberate escape is a doubled key (hoass, tessted), z/0 or a mark escape (gooogle, thuwongw). A tone undone
+        // by a key typed further on (posts → pots, costs → cots, basis → bais) is English spelling, not an escape.
+        return keys.takeUnless { deliberate }
     }
     /** Reconstruct editing state from an existing word; never accepts a lossy Latin/modifier conversion. */
     fun restore(text: String,language: InputLanguage): Boolean {
@@ -74,9 +81,10 @@ class VietnameseComposer {
         private fun vowel(c: Char) = base(c) in "aeiouy"
         private fun matchCase(original: Char, replacement: Char) = if (original.isUpperCase()) replacement.uppercaseChar() else replacement
 
-        fun render(raw: String, language: InputLanguage): String = render(raw, language) {}
+        fun render(raw: String, language: InputLanguage): String = render(raw, language) { _, _ -> }
 
-        private fun render(raw: String, language: InputLanguage, onExplicitEdit: () -> Unit): String {
+        /** [onExplicitEdit] gets the key position, and false only for a tone undone by a key typed further on (posts); doubled keys, z/0 and mark escapes are deliberate. */
+        private fun render(raw: String, language: InputLanguage, onExplicitEdit: (Boolean, Int) -> Unit): String {
             if (!language.vietnamese) return raw
             val word = StringBuilder()
             var tone = 0
@@ -84,8 +92,10 @@ class VietnameseComposer {
             var standaloneHorn = -1
             var standaloneEscaped = false
             val escapedKeys = HashSet<Char>()
-            for (key in raw) {
+            for (pos in raw.indices) {
+                val key = raw[pos]
                 val lower = key.lowercaseChar()
+                val adjacent = pos > 0 && raw[pos - 1].lowercaseChar() == lower
                 // UniKey spell check: once the word cannot be Vietnamese (class, website), keys stay literal.
                 // A key that already undid a mark stays literal for the rest of the word (asss → ass, aaaa → aaa).
                 // dd still makes đ in vowel-less abbreviations (vnđ, hđnd).
@@ -98,18 +108,18 @@ class VietnameseComposer {
                 val before = word.toString(); val toneBefore = tone
                 val hornBefore = hornPairEnd; val standaloneBefore = standaloneHorn
                 var escapedNow = false
-                val edit = { escapedNow = true; onExplicitEdit() }
+                val edit = { deliberate: Boolean -> escapedNow = true; onExplicitEdit(deliberate, pos) }
                 run step@{
                     val wantedTone = if (language == InputLanguage.TELEX) when(lower) {
                         's' -> 1; 'f' -> 2; 'r' -> 3; 'x' -> 4; 'j' -> 5; else -> 0
                     } else if (key in '1'..'5') key - '0' else 0
                     if (wantedTone != 0 && word.any { vowel(it) }) {
-                        if (tone == wantedTone) { tone = 0; word.append(key); escapedKeys.add(lower); edit() } else tone = wantedTone
+                        if (tone == wantedTone) { tone = 0; word.append(key); escapedKeys.add(lower); edit(adjacent) } else tone = wantedTone
                         return@step
                     }
                     // As in UniKey/EVKey, z/0 removes only the tone; without a tone it is an ordinary letter (Ez, pizza, a0).
                     if (((language == InputLanguage.TELEX && lower == 'z') || (language == InputLanguage.VNI && key == '0')) && tone != 0) {
-                        edit()
+                        edit(true)
                         tone = 0
                         return@step
                     }
@@ -119,7 +129,7 @@ class VietnameseComposer {
                         val ch = word[index]
                         if (ch.lowercaseChar() == to) {
                             word.setCharAt(index, matchCase(ch, from)); word.append(escaped); consumed = true
-                            escapedKeys.add(lower); edit()
+                            escapedKeys.add(lower); edit(true)
                         } else if (base(ch) == from) {
                             // Swap shapes within the same vowel family, retaining the separately stored tone.
                             word.setCharAt(index, matchCase(ch, to)); consumed = true
@@ -138,7 +148,7 @@ class VietnameseComposer {
                         word.setCharAt(end, matchCase(word[end], if (revert) 'o' else 'ơ'))
                         if (revert) {
                             word.append(key)
-                            escapedKeys.add(lower); edit()
+                            escapedKeys.add(lower); edit(true)
                         }
                         hornPairEnd = if (revert) -1 else end
                         consumed = true
@@ -157,7 +167,7 @@ class VietnameseComposer {
                                 if (standaloneHorn >= 0 && standaloneHorn == word.lastIndex) {
                                     // ww → w: the second w undoes a standalone ư and stays literal for the rest of the word.
                                     word.setCharAt(standaloneHorn, key); standaloneHorn = -1; standaloneEscaped = true
-                                    consumed = true; edit()
+                                    consumed = true; edit(true)
                                 } else if (end >= 1 && base(word[end]) == 'o' && base(word[end - 1]) == 'u' && !(end >= 2 && word[end - 2].lowercaseChar() == 'q')) {
                                     changeHornPair(end)
                                 } else if (end >= 0) when(base(word[end])) {

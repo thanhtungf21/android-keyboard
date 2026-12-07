@@ -65,7 +65,26 @@ class InputSessionTest {
         assertEquals("tiếng ", commit("tieengs"))
         assertEquals("googlesz ", commit("googlesz"))
         assertEquals("guitarr ", commit("guitarr"))
+        // An escape on the last key commits what the screen showed; a third key gives the English word.
         assertEquals("pas ", commit("pass"))
+        assertEquals("pass ", commit("passs"))
+        assertEquals("Mis ", commit("Miss"))
+        // Doubled-key escapes outside the English list keep what the screen shows (VietTelex rule).
+        assertEquals("tested ", commit("tessted"))
+        assertEquals("hoas ", commit("hoass"))
+        // English words with doubled consonants come back whole (VietTelex EnglishCollisions list).
+        for (word in listOf("office", "message", "password", "different", "traffic", "Session", "OFFICE"))
+            assertEquals("$word ", commit(word))
+        // A tone undone by a key typed further on is English spelling, not an escape.
+        for (word in listOf("posts", "costs", "lists", "basis", "uses")) assertEquals("$word ", commit(word))
+        // English words that look like a rare Vietnamese syllable (more → mỏe) go back to their keys...
+        for (word in listOf("more", "those", "does", "post", "war")) assertEquals("$word ", commit(word))
+        // ...but a real Vietnamese word always wins, including tones typed mid-word.
+        assertEquals("cát ", commit("cast"))
+        assertEquals("rét ", commit("rest"))
+        assertEquals("tét ", commit("test"))
+        assertEquals("thế ", commit("these"))
+        assertEquals("mỏe ", commit("more", enabled = false))
         assertEquals("tort ", commit("tort"))
         assertEquals("đc ", commit("ddc"))
         assertEquals("vnđ ", commit("vndd"))

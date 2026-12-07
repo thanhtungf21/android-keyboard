@@ -74,6 +74,8 @@ Khi gặp lỗi đặt dấu, hoàn tác ký tự hoặc tương thích với ô
 - **Vùng chạm phím** (0.8.4): `android/keyboard/.../TouchGeometry.kt` nới khung phím 3dp ngang và 5,5dp dọc, chọn phím gần nhất trong 21dp và bỏ qua dải gợi ý. TKeyboard làm theo trong `ui/KeyHit.kt`, nhưng tầm với là `max(21dp, 0,6 × bề rộng phím)` để đúng trên màn rộng.
 - `TouchTarget.kt` của VietTelex có bộ xếp hạng lại theo ngữ cảnh Telex (thử nghiệm), có thể đối chiếu với `engine/TouchDecoder.kt` khi tinh chỉnh smart touch.
 
+Bảng so sánh nhập liệu, đo bằng bộ 9.164 ca của VietTelex, và thứ tự nên học: [viettelex-comparison](systems/viettelex-comparison.md).
+
 Chỉ học cách làm. Nếu chép mã thì giữ giấy phép MIT và ghi công trong Nguồn và giấy phép.
 
 ## Dịch và cá nhân hóa

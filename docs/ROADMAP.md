@@ -255,6 +255,13 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [~] Đổi theme theo [theme-plan](systems/theme-plan.md): đã có token màu, 16 preset, bộ chọn, viền phím, màu theo hình nền. Build, 211 unit test (1 bỏ qua) và lint 0 lỗi, 50 cảnh báo đạt; ảnh dựng Robolectric đã xem. Chưa thử trên máy.
 - [ ] Theme giai đoạn sau: thẻ và chữ trong panel clipboard/giọng nói/viết tay theo token, theme tự chỉnh, ảnh nền riêng.
 
+## Học từ VietTelex (2026-12-07)
+
+- [~] Mục 1: luật huỷ dấu thanh ở xa và danh sách từ tiếng Anh khi chốt từ ([viettelex-comparison](systems/viettelex-comparison.md)). Build, 216 unit test và lint đạt; từ Anh bị biến đổi được trả đúng 88,5% → 97,9%. Chưa thử trên máy.
+- [ ] Mục 2: viết tắt in hoa, token mã lệnh (`_`, `.`, `/`), đơn vị sau số, tên biến chữ hoa giữa từ.
+- [ ] Mục 3: gõ Telex ở ô email đến khi gặp `@`/`.`; ⌫ ở dải mép chỉ xoá khi nhấc tay.
+- [ ] Cân nhắc bật mặc định Khôi phục phím khi âm tiết sai.
+
 ## Vùng chạm phím như Gboard (2026-12-07)
 
 - [~] Chạm vào khe giữa các phím hoặc khoảng trống hai bên hàng A–L được tính cho phím gần nhất (`ui/KeyHit.kt`). Build, 215 unit test (1 bỏ qua) và lint 0 lỗi, 50 cảnh báo đạt. Chưa thử trên máy.
