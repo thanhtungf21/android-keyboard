@@ -56,4 +56,20 @@ wisconsin workers writer writers wrong xanax
 
     /** [keys] are the raw keys of one word, any case. */
     fun restores(keys: String): Boolean = keys.length in 2..16 && keys.lowercase() in words
+
+    /**
+     * ALL-CAPS acronyms Telex mangles even into a common syllable or an escape (ASAP → ẤP, WWDC → WDC). From VietTelex
+     * EnglishContextWords.capsAcronyms; it leaves out HDD (HĐ), DDOS (ĐÓ) and every vowel-less đ abbreviation (HĐND).
+     */
+    private val capsAcronyms = setOf("asap", "isp", "ussr", "wwdc", "wwf", "aapl", "eeg", "eek", "ootd", "awe")
+    fun capsAcronym(keys: String) = keys.length in 3..5 && keys.all { it in 'A'..'Z' } && keys.lowercase() in capsAcronyms
+
+    /**
+     * Code acronyms glued after a capitalised name (MaxID, PosURL): not Vietnamese name initials such as PhươngTH.
+     * From VietTelex EnglishContextWords.codeAcronyms, which leaves out pairs that are real initials (DB, PK, TS, VM…).
+     */
+    private val codeAcronyms = """
+        id ids url uri api ui ux ok ip io os fk sql json xml html css js pdf csv uuid guid dto dao gb en vi us uk ai qr nft faq
+    """.trim().split(' ').toHashSet()
+    fun codeAcronym(letters: String) = letters.lowercase() in codeAcronyms
 }

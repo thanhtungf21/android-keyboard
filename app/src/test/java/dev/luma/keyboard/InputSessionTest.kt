@@ -90,6 +90,46 @@ class InputSessionTest {
         assertEquals("vnđ ", commit("vndd"))
         assertEquals("thuongw ", commit("thuwongw"))
     }
+    @Test fun foreignRestoreKeepsAcronymsCodeUnitsAndNameInitials() {
+        fun commit(keys: String, enabled: Boolean = true, language: InputLanguage = InputLanguage.TELEX): String {
+            val port = FakePort()
+            val session = InputSession(port)
+            session.autoCap = false
+            session.restoreInvalidVietnamese = enabled
+            session.language = language
+            session.reset(EditorPolicy(1))
+            keys.forEach { session.type(it.toString()) }
+            session.type(" ")
+            return port.text
+        }
+        // ALL-CAPS acronyms whose reading is a rare syllable, or that are on the closed list.
+        for (word in listOf("NAS", "AWS", "OS", "SAS", "RAS", "NOW", "HOW", "ASAP", "WWDC", "USSR")) assertEquals("$word ", commit(word))
+        // Common syllables in capitals stay Vietnamese; one letter is not an acronym; a tone before the last key is Vietnamese (ÚP).
+        for ((keys, text) in listOf("COS" to "CÓ", "DDI" to "ĐI", "OWR" to "Ở", "OWI" to "ƠI", "AA" to "Â", "DDAF" to "ĐÀ", "USP" to "ÚP", "DAJ" to "DẠ", "DDU" to "ĐU", "UAR" to "ỦA", "MAX" to "MÃ"))
+            assertEquals("$text ", commit(keys))
+        assertEquals("ná ", commit("nas"))
+        // Code: a tone-only word after _ or after a code word and . goes back; a letter mark stays.
+        assertEquals("my_var ", commit("my_var"))
+        assertEquals("self.bar ", commit("self.bar"))
+        assertEquals("ok.đi ", commit("ok.ddi"))
+        assertEquals("xong.vả ", commit("xong.var"))
+        // Units after a number: a lone-w ư is W; Vietnamese words glued to a number stay.
+        assertEquals("100W ", commit("100W"))
+        assertEquals("10kW ", commit("10kW"))
+        assertEquals("5trăm ", commit("5trawm"))
+        assertEquals("100đ ", commit("100dd"))
+        // A name with initials keeps the name's Telex and the initials.
+        for ((keys, text) in listOf("PhuwowngTH" to "PhươngTH", "NguyeenXJ" to "NguyênXJ", "DDinhNV" to "ĐinhNV", "HungfVM" to "HùngVM", "TuaansPX" to "TuấnPX"))
+            assertEquals("$text ", commit(keys))
+        // Code acronyms after a name and camelCase stay as typed.
+        assertEquals("MaxID ", commit("MaxID"))
+        assertEquals("DataDB ", commit("DataDB"))
+        assertEquals("MySQL ", commit("MySQL"))
+        // Restore off: unchanged behaviour.
+        assertEquals("NÁ ", commit("NAS", enabled = false))
+        assertEquals("my_vả ", commit("my_var", enabled = false))
+        assertEquals("100Ư ", commit("100W", enabled = false))
+    }
     @Test fun foreignRestoreDoesNotUseSyntheticKeysOfReopenedWords() {
         val port = FakePort(allowRecompose = true)
         val session = InputSession(port)

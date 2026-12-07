@@ -92,10 +92,29 @@ Trong câu đang là tiếng Anh, `is`, `as`, `of` được khôi phục. Thán 
 
 `LexiconRestoreTest` gõ 10.344 từ của `vi.tsv` (11.059 lượt, dấu cuối từ và giữa từ) và kiểm rằng không từ nào bị trả về phím gốc, trừ 8 từ mượn nhiều âm tiết đã bị như vậy từ trước (`đôla`, `lênin`, `rôma`…).
 
+## Đã làm: mục 2 (2026-12-07)
+
+Cũng chỉ chạy khi bật **Khôi phục phím khi âm tiết sai**, chỉ với Telex, chỉ lúc chốt từ.
+
+- **Viết tắt in hoa.** Token 2–3 phím toàn chữ in hoa, ra âm tiết hợp lệ nhưng hiếm, được trả phím gốc (`NAS`, `OS`, `AWS`, `NOW`). Nếu có dấu thanh thì phím dấu phải là phím cuối, còn dấu giữa từ là chính tả Việt (`USP` → ÚP). Bảng âm tiết thường gặp (`engine/CommonSyllables.kt`) gồm 359 âm tiết 1–2 chữ, Zipf ≥ 4 trong `vi.tsv`. Vì wordfreq không có từ một chữ, bảng thêm 16 âm tiết một chữ của VietTelex và 5 thán từ hay gõ khi chat (ủa, ừm, ối, ây, ới). Âm tiết chỉ có đ (`ĐU`) vẫn giữ. Danh sách đóng `ASAP ISP USSR WWDC WWF AAPL EEG EEK OOTD AWE` luôn trả phím gốc.
+- **Dính mã lệnh.** `InputSession` đọc ký tự ngay trước phím đầu của từ (chỉ khi bật khôi phục). Sau `_`, hoặc sau `.`/`/` khi từ trước là chữ ASCII thường không phải âm tiết Việt, một từ chỉ có dấu thanh được trả phím gốc (`my_var`, `self.bar`). Từ có â ê ô ă ơ ư đ được giữ (`ok.đi`).
+- **Đơn vị sau số.** Sau chữ số, ư do một mình phím `w` tạo (không gõ `u`) là đơn vị: `100W`, `10kW`. `5trăm`, `100đ` giữ nguyên.
+- **Tên kèm chữ viết tắt.** Tên viết hoa chữ đầu, theo sau là 2–4 chữ in hoa, thì giữ phần tên tiếng Việt và giữ chữ viết tắt: `PhuwowngTH` → PhươngTH, `NguyeenXJ` → NguyênXJ, `DDinhNV` → ĐinhNV. Không áp cho viết tắt mã (`MaxID`, `PosURL`), cho phần tên có phím huỷ dấu, hay cho dấu mũ gõ cách phụ âm (`DataDB`: tên thật gõ `aa`, `ee`, `oo` liền nhau).
+
+| Nhóm (khôi phục bật) | Sau mục 1 | Sau mục 2 | VietTelex |
+|---|---|---|---|
+| `restore_raw` | 7.101/7.251 (97,9%) | **7.113/7.251 (98,1%)** | 98,9% |
+| `transform` | 415/427 | **424/427** | 100% |
+| `keep_as_typed` | 371/373 | 371/373 | 100% |
+| `cancel_keep_composed` | 66/66 | 66/66 | 100% |
+| `ambiguous_needs_context` | 37/1.047 | 90/1.047 | 60% |
+
+Đánh đổi: 118 âm tiết trong `vi.tsv` có Zipf dưới 4, gõ in hoa 2–3 phím, sẽ thành phím gốc (`VÒ` → VOF, `BÚ` → BUS, `MỲ` → MYF). VietTelex có cùng đánh đổi. Chưa làm: từ đứng trước dấu nối (`os.path`, `MAX_SIZE`, `is_valid`) và từ rút gọn (`didn't`), vì cần biết ký tự sau từ.
+
 ## Thứ tự đề xuất
 
 1. ~~Luật phím thanh huỷ ở xa và từ điển tiếng Anh nhỏ dùng lúc chốt từ.~~ Đã làm, xem trên.
-2. Viết tắt in hoa, token mã lệnh, đơn vị sau số, tên biến chữ hoa giữa từ.
+2. ~~Viết tắt in hoa, token mã lệnh, đơn vị sau số, tên kèm chữ viết tắt.~~ Đã làm, xem trên.
 3. EmailTokenGuard và EdgeTouch cho ⌫.
 4. Cân nhắc bật mặc định **Khôi phục phím khi âm tiết sai** sau khi làm mục 1–2. Khi tắt, chỉ 54% ca tiếng Anh bị biến đổi được trả đúng.
 5. Ngữ cảnh tiếng Anh, Thêm dấu, vuốt ⌫ xoá theo từ.

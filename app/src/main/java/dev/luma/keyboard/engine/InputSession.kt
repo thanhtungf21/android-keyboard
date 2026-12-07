@@ -52,6 +52,7 @@ class InputSession(private val port: EditorPort) {
     private var direct=false
     private var written=""
     private var directBlocked=false
+    private var glue=WordGlue.NONE
     /** True while the current word lives in the editor as plain committed text instead of a composing region. */
     val directWord get()=direct
     var compositionText = ""
@@ -110,6 +111,7 @@ class InputSession(private val port: EditorPort) {
         if (lettersOrVni && (policy.compose && (language.vietnamese || composeWords) || policy.vietnameseInUrl && language.vietnamese || policy.raw && language.vietnamese && (direct || canDirect()))) {
             if (composer.length >= 64) finish()
             val char = if (shifted && value[0].isLetter()) value[0].uppercaseChar() else value[0]
+            if(composer.isEmpty)glue=glueBefore()
             if(composer.isEmpty && canDirect()) { direct=true;written="" }
             val wasDirect=direct
             compositionText = composer.append(char, language)
@@ -145,7 +147,19 @@ class InputSession(private val port: EditorPort) {
     }
     fun foreignKeysAtBoundary(): String? {
         if (!restoreInvalidVietnamese || !language.vietnamese || !policy.compose || policy.noLearning) return null
-        return composer.foreignKeys(language, compositionText)
+        return composer.foreignKeys(language, compositionText, glue)
+    }
+    /** Read only when restoring is on: one short read at the first key of a word. */
+    private fun glueBefore(): WordGlue {
+        if(!restoreInvalidVietnamese || language!=InputLanguage.TELEX)return WordGlue.NONE
+        val before=port.beforeCursor(33)
+        val last=before.lastOrNull() ?: return WordGlue.NONE
+        if(last.isDigit())return WordGlue.DIGIT
+        if(last=='_')return WordGlue.CODE
+        if(last!='.' && last!='/')return WordGlue.NONE
+        // self.bar, os.path: the word before is lowercase ASCII that is no Vietnamese syllable. Not xong.bao, 5k/tháng.
+        val word=before.dropLast(1).takeLastWhile { it.isLetterOrDigit() || it=='_' }
+        return if(word.isNotEmpty() && word[0] in 'a'..'z' && word.all { it.code<128 } && !VietnameseSpelling.valid(word))WordGlue.CODE else WordGlue.NONE
     }
     private fun restoreVietnameseBoundary() {
         val keys = foreignKeysAtBoundary() ?: return

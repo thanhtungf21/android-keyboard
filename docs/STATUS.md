@@ -2,7 +2,16 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Khôi phục từ tiếng Anh theo VietTelex (2026-12-07, chưa commit, chưa thử trên máy)
+## Viết tắt in hoa, mã lệnh, đơn vị và tên kèm chữ viết tắt (2026-12-07, chưa commit, chưa thử trên máy)
+
+- Mục 2 của [viettelex-comparison](systems/viettelex-comparison.md). Chỉ có tác dụng khi bật **Khôi phục phím khi âm tiết sai** (mặc định tắt), chỉ với Telex.
+- Viết tắt in hoa 2–3 phím có cách đọc là âm tiết hiếm được trả phím gốc: `NAS`, `OS`, `AWS`, `NOW`, `HOW`. Âm tiết thường gặp vẫn là tiếng Việt (`CÓ`, `ĐI`, `Ở`, `ỦA`). Bảng âm tiết thường gặp `engine/CommonSyllables.kt` sinh từ `vi.tsv` (Zipf ≥ 4) cộng các âm tiết một chữ của VietTelex. Thêm danh sách đóng `ASAP`, `WWDC`, `USSR`…
+- Từ ngay sau `_`, hoặc sau `.`/`/` khi từ trước là mã (`self.bar`), chỉ mang dấu thanh thì trả phím gốc (`my_var`). Từ có â ê ô ă ơ ư đ vẫn giữ (`ok.đi`). Sau số, ư do một mình phím w tạo là đơn vị (`100W`, `10kW`); `5trăm`, `100đ` vẫn giữ.
+- Tên kèm 2–4 chữ viết tắt in hoa giữ phần tên tiếng Việt: `PhuwowngTH` → PhươngTH, `NguyeenXJ` → NguyênXJ. Không áp cho viết tắt mã (`MaxID`) hay tên biến (`DataDB`).
+- Đánh đổi: 118 âm tiết hiếm (Zipf < 4) gõ in hoa 2–3 phím sẽ thành phím gốc, ví dụ `VÒ`, `BÚ`, `MỲ`. Âm tiết chỉ có đ (`ĐU`) vẫn giữ.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (219 đạt, 1 bỏ qua) và `lintDebug` (0 lỗi, 51 cảnh báo, bằng code cũ) đạt. Bộ ca VietTelex khi bật khôi phục: `restore_raw` 7.101 → 7.113/7.251 (98,1%), `transform` 415 → 424/427, `keep_as_typed` giữ 371/373. Chưa thử gõ trên máy.
+
+## Khôi phục từ tiếng Anh theo VietTelex (2026-12-07, commit `14b468d`, chưa thử trên máy)
 
 - Khi bật **Khôi phục phím khi âm tiết sai**, từ tiếng Anh như `office`, `message`, `password`, `posts`, `more`, `those` nay được trả đúng phím đã gõ khi chốt từ. Trước đây chúng thành ofice, mesage, pasword, pots, mỏe, thóe. Từ tiếng Việt thật luôn được ưu tiên: `cast` vẫn ra cát, `rest` ra rét, `test` ra tét. Phím thoát ở cuối từ giữ chữ đang hiện (`pass` → pas, `passs` → pass).
 - Mã nguồn: `engine/EnglishWords.kt` (519 từ, lọc từ danh sách MIT của VietTelex, ghi công trong Nguồn và giấy phép) và `VietnameseComposer.foreignKeys`. Chi tiết và số đo: [viettelex-comparison](systems/viettelex-comparison.md).

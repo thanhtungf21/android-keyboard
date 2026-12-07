@@ -2,6 +2,9 @@ package dev.luma.keyboard.engine
 
 import java.text.Normalizer
 
+/** What the word is typed right after: [CODE] is `_`, or `.`/`/` after a code word (my_var, self.bar); [DIGIT] is a number (100W). */
+enum class WordGlue { NONE, CODE, DIGIT }
+
 /** Owns only the active, uncommitted word. Backspace undoes a keystroke, including a tone. */
 class VietnameseComposer {
     private val raw = StringBuilder()
@@ -23,17 +26,27 @@ class VietnameseComposer {
         return render(raw.toString(), language)
     }
     fun text(language: InputLanguage) = render(raw.toString(), language)
-    /** Only restore real keystrokes, and respect an explicit escape or mark removal. */
-    fun foreignKeys(language: InputLanguage, rendered: String): String? {
+    /**
+     * The text to commit instead of [rendered] at a word boundary, or null to keep it: usually the raw keys, or for a
+     * name with initials the name plus the initials (NguyeenXJ → NguyênXJ). Only restores real keystrokes, and
+     * respects an explicit escape or mark removal. [glue] is what the word is typed right after.
+     */
+    fun foreignKeys(language: InputLanguage, rendered: String, glue: WordGlue = WordGlue.NONE): String? {
         if (reopened || isEmpty) return null
         val keys = rawText
         if (keys == rendered) return null
+        val telex = language == InputLanguage.TELEX
+        if (telex) {
+            initialsSplit(keys)?.let { split -> return (render(keys.substring(0, split), language) + keys.substring(split)).takeUnless { it == rendered } }
+            if (EnglishWords.capsAcronym(keys) || glueRestores(keys, rendered, glue)) return keys
+        }
         var deliberate = false; var trailingEscape = false
         render(keys, language) { adjacent, at -> if (adjacent) deliberate = true; if (at == keys.lastIndex) trailingEscape = true }
         // A common English word (office, message, more) goes back to its keys even after a double-letter escape,
         // unless the screen shows a real Vietnamese word (filtered into EnglishWords), or the escape was the last
         // key: the screen already showed "pas" for pass, so commit what was seen (passs gives pass).
-        if (language == InputLanguage.TELEX && !trailingEscape && EnglishWords.restores(keys)) return keys
+        if (telex && !trailingEscape && EnglishWords.restores(keys)) return keys
+        if (telex && rareCapsAcronym(keys, rendered)) return keys
         if (VietnameseSpelling.valid(rendered)) return null
         // Consonant-only abbreviations keep their đ, as in UniKey (đc, vnđ, hđnd).
         if (Normalizer.normalize(rendered, Normalizer.Form.NFD).none { vowel(it) }) return null
@@ -41,6 +54,58 @@ class VietnameseComposer {
         // by a key typed further on (posts → pots, costs → cots, basis → bais) is English spelling, not an escape.
         return keys.takeUnless { deliberate }
     }
+    /**
+     * A Title-case name followed by 2–4 capital initials (PhuwowngTH, DDinhNV, HungfNV): the raw index where the
+     * initials start, so the name keeps its Telex and the initials stay. One capital is camelCase (SaaS, PhD), and a
+     * code acronym (MaxID, PosURL) is not initials.
+     */
+    private fun initialsSplit(keys: String): Int? {
+        if (keys.length < 4 || keys[0] !in 'A'..'Z') return null
+        var split = keys.length
+        while (split > 0 && keys[split - 1] in 'A'..'Z') split--
+        if (keys.length - split !in 2..4 || split < 2) return null
+        // The head is lowercase after its capital, except the second D of Đ (DDinh).
+        for (i in 1 until split) if (keys[i] !in 'a'..'z' && !(i == 1 && keys[0] == 'D' && keys[1] == 'D')) return null
+        if (keys.substring(1, split).none { it in 'a'..'z' } || EnglishWords.codeAcronym(keys.substring(split))) return null
+        val head = keys.substring(0, split)
+        var escaped = false
+        val name = render(head, InputLanguage.TELEX) { _, _ -> escaped = true }
+        // A name types its circumflex as a doubled vowel (Tuaans, Kieen); Data → Dât is an identifier (DataDB).
+        val circumflex = Normalizer.normalize(name, Normalizer.Form.NFD).contains('̂')
+        if (circumflex && listOf("aa", "ee", "oo").none { head.contains(it, ignoreCase = true) }) return null
+        return split.takeIf { !escaped && name != head && VietnameseSpelling.valid(name) }
+    }
+
+    /**
+     * A word glued to code or a number (VietTelex glue rule). After `_`, or `.`/`/` after a code word, a tone-only
+     * result is code (my_var, not my_vả; self.bar); one with â ê ô ă ơ ư đ was typed on purpose (ok.ddi → ok.đi).
+     * After a digit, an ư made by a lone w is a unit (100W, 10kW); 5trăm, 2tiếng, 100đ stay Vietnamese.
+     */
+    private fun glueRestores(keys: String, rendered: String, glue: WordGlue): Boolean {
+        val decomposed = Normalizer.normalize(rendered, Normalizer.Form.NFD)
+        if (decomposed.none { it.code > 127 }) return false
+        return when (glue) {
+            WordGlue.NONE -> false
+            WordGlue.CODE -> decomposed.none { it in "̛̂̆đĐ" }
+            WordGlue.DIGIT -> keys.none { it == 'u' || it == 'U' } && decomposed.contains("ư", ignoreCase = true)
+        }
+    }
+
+    /**
+     * An ALL-CAPS token of 2–3 keys whose Telex reading is a valid but rare syllable is an acronym: NAS → NÁ, OS → Ó,
+     * AWS → Ắ go back to their keys. Common syllables stay (CÓ, ĐI, Ở), one letter is not an acronym (Â, Đ), and a
+     * tone typed before the last key is Vietnamese spelling (DAJA → DẠA). Longer English words are in [EnglishWords].
+     */
+    private fun rareCapsAcronym(keys: String, rendered: String): Boolean {
+        if (keys.length !in 2..3 || keys.any { it !in 'A'..'Z' }) return false
+        val decomposed = Normalizer.normalize(rendered, Normalizer.Form.NFD)
+        val toned = decomposed.any { it in tones }
+        // Only đ changed (ĐU, ĐO): acronyms are rarely typed with DD.
+        if (rendered.length + (if (toned) 1 else 0) < 2 || decomposed.none { it.code > 127 && it != 'đ' && it != 'Đ' } || decomposed.none { vowel(it) }) return false
+        if (toned && keys.last().lowercaseChar() !in "sfrxj") return false
+        return VietnameseSpelling.valid(rendered) && !CommonSyllables.commonShort(rendered)
+    }
+
     /** Reconstruct editing state from an existing word; never accepts a lossy Latin/modifier conversion. */
     fun restore(text: String,language: InputLanguage): Boolean {
         if(!language.vietnamese || text.isEmpty() || text.length>64)return false
