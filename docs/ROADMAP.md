@@ -279,3 +279,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 ## Vùng chạm phím như Gboard (2026-12-07)
 
 - [~] Chạm vào khe giữa các phím hoặc khoảng trống hai bên hàng A–L được tính cho phím gần nhất (`ui/KeyHit.kt`). Build, 215 unit test (1 bỏ qua) và lint 0 lỗi, 50 cảnh báo đạt. Chưa thử trên máy.
+
+## Phiên xem giao diện và gõ thử (2026-12-08)
+
+- [ ] Xem giao diện bàn phím và gõ thử theo kịch bản trong [preview-typing-test](systems/preview-typing-test.md). Gộp luôn các mục đang chờ thử trên máy (0.8.5–0.8.8). Chưa chạy.
