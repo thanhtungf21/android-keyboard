@@ -458,7 +458,8 @@ class IosKeyboardView(context: Context) : View(context) {
             return
         }
         if(!footer && !emoji && !header) {
-            val gap=(if(sideWidth>0)4.5f else 3f)*unit
+            // Gboard draws ~5.3dp between keys on a 411dp phone (measured on Gboard 14.2); 2.4 units per side matches it.
+            val gap=(if(sideWidth>0)4.5f else if(gboard)2.4f else 3f)*unit
             val extra=(100-preferences.keyScale.coerceIn(70,115))*.08f*unit
             rect.set(key.bounds); rect.inset(min(key.bounds.width()*.25f,max(dp,gap+extra)),min(key.bounds.height()*.22f,preferences.verticalGap.coerceIn(2,12)*unit))
             paint.color=Color.argb(if(dark) 105 else 65,0,0,0)
@@ -578,7 +579,16 @@ class IosKeyboardView(context: Context) : View(context) {
         }
         paint.style=Paint.Style.FILL;c.restore()
     }
-    private fun hit(x: Float,y: Float): Int {
+    /** Gboard gives the whole gap between two rows to the upper key: lift the touch by the drawn vertical
+     *  inset, so the gap above a key's cap reads as the row above. The bottom row also reaches down by the
+     *  same amount (capped by the spacing before the tool row), like Gboard's space bar. */
+    private fun hitY(y: Float): Float {
+        if(!gboard) return y
+        val lift=min(rowHeight*.22f,preferences.verticalGap.coerceIn(2,12)*unit)
+        return KeyHit.liftToUpperRow(y,rowsTop,rowsBottom,lift,min(lift,appliedBottomSpacingPx.toFloat()))
+    }
+    private fun hit(x: Float,rawY: Float): Int {
+        val y=hitY(rawY)
         val exact=keys.indexOfFirst { it.bounds.contains(x,y) }
         if(exact>=0)return exact
         // Gaps and the inset margins beside the middle row belong to the nearest key, like Gboard.
@@ -588,7 +598,7 @@ class IosKeyboardView(context: Context) : View(context) {
     private fun hitTap(x: Float,y: Float,physical: Int): Int {
         if(mode!=LayoutMode.LETTERS || searching || !preferences.options.smartTouch || preferences.language.glideTag==null || !policy.smartTyping || policy.noLearning)return physical
         val letter=keys.getOrNull(physical)?.value?.singleOrNull()?.takeIf {it.isLetter()} ?: return physical
-        val decoded=touchDecoder.resolve(x,y,letter,touchPriorSource?.invoke() ?: touchPriors)
+        val decoded=touchDecoder.resolve(x,hitY(y),letter,touchPriorSource?.invoke() ?: touchPriors)
         return if(decoded==letter)physical else keys.indexOfFirst {it.value.singleOrNull()==decoded}.takeIf {it>=0} ?: physical
     }
     private fun alternativeBounds(p: Press): RectF {

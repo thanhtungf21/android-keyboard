@@ -144,6 +144,26 @@ class KeyboardViewTest {
         assertEquals(-1,near(2f,-1f))     // suggestion strip
         assertEquals(-1,near(70f,20f))    // beyond reach (max(5, .6*20)=12)
     }
+    @Test fun liftToUpperRowGivesTheGapBelowARowToThatRow() {
+        fun lift(y: Float)=dev.luma.keyboard.ui.KeyHit.liftToUpperRow(y,100f,300f,10f,6f)
+        assertEquals(105f,lift(115f),0f)  // moves up by the drawn inset
+        assertEquals(100f,lift(103f),0f)  // never above the first row
+        assertEquals(294f,lift(304f),0f)  // just under the last row still hits it
+        assertEquals(307f,lift(307f),0f)  // past the allowed reach: unchanged, stays dead
+        assertEquals(50f,lift(50f),0f)    // suggestion strip untouched
+    }
+    @Test fun gboardStyleGivesTheRowGapToTheUpperKeyAndIosSplitsIt() {
+        // Taps at D's x: once on the row above, once just inside the top of D's cell (the drawn gap under that row).
+        fun typed(style: KeyboardLayoutStyle): Pair<String,String> {
+            val view=create(options=TypingOptions(layoutStyle=style,smartTouch=false));val keys=mutableListOf<String>();view.onKey={keys.add(it)}
+            val (_,ey)=center(view,"e");val (dx,dy)=center(view,"d")
+            for(y in listOf(ey,(ey+dy)/2+2f)) { event(view,MotionEvent.ACTION_DOWN,dx,y);event(view,MotionEvent.ACTION_UP,dx,y) }
+            return keys[0] to keys[1]
+        }
+        val (gboardUpper,gboardGap)=typed(KeyboardLayoutStyle.GBOARD)
+        assertEquals(gboardUpper,gboardGap)
+        assertEquals("d",typed(KeyboardLayoutStyle.IOS).second)
+    }
     @Test fun tapCommitsExactlyOnceAndCancelDoesNotCommit() {
         val view=create();val keys=mutableListOf<String>();view.onKey={keys.add(it)}
         val (x,y)=center(view,"q")

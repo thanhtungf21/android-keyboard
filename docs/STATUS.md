@@ -2,6 +2,24 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Khe giữa hai hàng thuộc phím hàng trên, Gboard style (2026-12-08, chưa thử trên điện thoại)
+
+- Ở Gboard style, chạm vào khe giữa hai hàng nay ra phím hàng trên, như Gboard. Điểm chạm được đẩy lên bằng đúng khoảng hở dọc đã vẽ (`KeyHit.liftToUpperRow`, gọi từ `hit` và `hitTap` của `IosKeyboardView`). Chạm phím thông minh dùng cùng vị trí đã đẩy. Hàng trên cùng không lấn lên thanh gợi ý. Phím cách nhận thêm phía dưới tối đa bằng khoảng hở đó nhưng không lấn vào hàng công cụ. iOS và Laban Key giữ cách chia đôi khe.
+- Quét lại trên máy ảo `gaptest35` (Chạm phím thông minh tắt): E/D, F/C, góc E|R/D, V/Dấu cách nay đổi sang phím dưới đúng ở mép trên của phím dưới, giống Gboard (trước đổi ở giữa khe). Dưới phím cách vẫn khoảng 15 px (Gboard khoảng 33 px) vì giới hạn không lấn hàng công cụ.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (236 đạt, 1 bỏ qua; thêm `liftToUpperRowGivesTheGapBelowARowToThatRow`, `gboardStyleGivesTheRowGapToTheUpperKeyAndIosSplitsIt`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt. Chưa thử trên điện thoại; chưa đo khi bật Chạm phím thông minh, khi xoay ngang hay chế độ một tay.
+
+## Khe phím Gboard style và so vùng chạm với Gboard (2026-12-08, chưa thử trên điện thoại)
+
+- Gboard style vẽ khe ngang giữa hai phím 2,4 unit mỗi bên thay vì 3 (`IosKeyboardView`, nhánh `gboard`). Trên máy ảo 1080×2400 mật độ 420, khe ở giữa phím nay khoảng 13 px, Gboard 14.2 khoảng 14 px (trước là khoảng 20 px). Vùng chạm không đổi; iOS và Laban Key giữ nguyên.
+- Đã so khung phím với Gboard 14.2 trên máy ảo: hàng cao bằng nhau (khoảng 155 px một hàng, phím 121–123 px), hàng A–L thụt nửa phím, Shift/⌫ rộng 1,5 phím. Cụm phím của TKeyboard cao hơn khoảng 50 dp vì Gboard có thanh công cụ phía trên, còn TKeyboard có hàng quả địa cầu phía dưới. tungnt giữ cách này vì đã chỉnh được vị trí dọc trong Cài đặt.
+- Đã chạm quét từng 3 px qua các khe (máy ảo riêng `gaptest35`, script trong scratchpad, không đưa vào repo), mỗi bàn phím đo theo khung phím của chính nó:
+  - Khe ngang (Q|W, G|H): cả hai chia đôi khe.
+  - Khe giữa hai hàng (E/D, F/C, góc E|R/D, C/Dấu cách): **Gboard tính cả khe cho phím hàng trên**; phải vào khung phím dưới mới ra phím dưới. TKeyboard chia đôi khe: khi tắt Chạm phím thông minh, nửa dưới khe (khoảng 19 px ≈ 7 dp) ra phím hàng dưới.
+  - Khi bật Chạm phím thông minh (mặc định), ranh giới đổi ngay theo tần suất chữ đầu từ. Ở đầu ô trống, chạm khe F/C ra C từ +3 px, góc E|R ra R, khe Q|W nghiêng về Q. Gboard luôn hiện đúng phím theo hình học, sửa từ sau.
+  - Dưới phím cách: Gboard nhận thêm khoảng 33 px; TKeyboard khoảng 15 px, phần còn lại là hàng công cụ (bỏ qua chạm).
+  - Lề trái/phải hàng A–L và mép màn hình: giống nhau.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (234 đạt, 1 bỏ qua) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt với JDK 17. Ảnh và số đo chỉ từ máy ảo API 35; chưa so trên điện thoại thật, khi xoay ngang hay chế độ một tay.
+
 ## Kiểu âm tổng hợp theo VietTelex (2026-12-08, chưa thử trên máy)
 
 - Thêm 4 kiểu âm vào **Cài đặt › Phản hồi bàn phím › Kiểu âm thanh**: **Gõ gỗ**, **Bàn phím cơ**, **Máy chữ**, **Bong bóng**. Công thức và seed lấy từ `KeySoundSynth` của VietTelex (MIT), port ở `audio/KeySoundSynth.kt`: vài sóng sin tắt dần cộng nhiễu lọc, có lọc thông thấp nên không chói.
