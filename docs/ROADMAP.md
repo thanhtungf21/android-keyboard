@@ -271,6 +271,10 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [~] Âm thanh và rung theo VietTelex ([viettelex-sound-haptics](systems/viettelex-sound-haptics.md)): rung primitive/độ dài theo loại motor, công tắc **Rung theo hệ thống**, kiểu âm **Âm của máy**, đọc chế độ chuông ≤ 1 lần/2 s, dừng tiếng khi ẩn bàn phím. Thêm 4 kiểu âm tổng hợp Gõ gỗ, Bàn phím cơ, Máy chữ (chuông khi Nhập), Bong bóng. Build, 232 unit test (1 bỏ qua) và lint 0 lỗi đạt. Chưa thử trên máy.
 - [~] Màn Cài đặt màu trung tính kiểu VietTelex (thay vàng nâu) và 7 theme bàn phím VietTelex ([settings-palette-plan](systems/settings-palette-plan.md)). Build, 222 unit test, lint đạt; ảnh Robolectric đã xem. Chưa thử trên máy.
 
+## Chữ trên phím (2026-12-08)
+
+- [~] Phím Enter dùng icon theo action (như VietTelex) và Gboard style giữ `?123` ở ô email, web, mật khẩu, tìm emoji. Build, 237 unit test (1 bỏ qua) và lint 0 lỗi đạt; ảnh Robolectric đã xem. Phát hành trong 0.8.7. Chưa thử trên máy.
+
 ## Vùng chạm phím như Gboard (2026-12-07)
 
 - [~] Chạm vào khe giữa các phím hoặc khoảng trống hai bên hàng A–L được tính cho phím gần nhất (`ui/KeyHit.kt`). Build, 215 unit test (1 bỏ qua) và lint 0 lỗi, 50 cảnh báo đạt. Chưa thử trên máy.

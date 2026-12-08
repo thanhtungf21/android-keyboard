@@ -2,6 +2,19 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Release 0.8.7 (2026-12-08)
+
+- Bản 0.8.7 (versionCode 41) gồm: icon phím Enter theo action và `?123` ở mọi hàng chữ của Gboard style (commit `9d06139`).
+- `assembleRelease`, `testReleaseUnitTest` (237 test, 1 bỏ qua, 0 lỗi) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `42eea519…d97f3e`.
+- Đã cài APK đã ký trên máy ảo API 35 (`gaptest35`): IME khởi động, ô Tên trong Danh bạ hiện mũi tên ở phím Enter (bố cục iOS), không crash. Chưa thử trên điện thoại.
+
+## Icon phím Enter và nhãn ?123 ở Gboard style (2026-12-08, chưa thử trên điện thoại)
+
+- Phím Enter hiện icon thay chữ tiếng Anh, ở cả ba bố cục, theo cách của VietTelex: **go**/**next** mũi tên, **send** máy bay giấy, **done** dấu ✓, **search** kính lúp, **previous** và mặc định ↵. Icon vẽ bằng path của TKeyboard, cùng nét với các icon khác. TalkBack đọc bằng tiếng Việt: Đi, Tìm kiếm, Gửi, Tiếp theo, Xong, Ô trước, Xuống dòng.
+- Gboard style giữ nhãn `?123` ở ô email, địa chỉ web, mật khẩu và khi tìm emoji (trước đổi về `123`). Hàng phím và độ rộng không đổi.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (237 test, 1 bỏ qua, 0 lỗi) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt với JDK 17. Đã xem ảnh dựng Robolectric giao diện sáng cho mọi action. Chưa thử trên điện thoại, giao diện tối, xoay ngang hay TalkBack.
+- Chưa làm: app đặt nhãn Enter riêng (VietTelex hiện ✓) vẫn bị bỏ qua; ô nhiều dòng có action vẫn hiện icon action.
+
 ## Release 0.8.6 (2026-12-08)
 
 - Bản 0.8.6 (versionCode 40) gồm: khe phím và khe giữa hai hàng theo Gboard (Gboard style), rung và âm phím theo VietTelex, và sửa crash khi khởi động IME do `KeyVibrator` đọc `applicationContext` trước khi service gắn context (commit `f9317f8`, phát hiện ở phiên đo typo).
