@@ -45,8 +45,9 @@ internal object HapticPlan {
 }
 
 /** Key-tap vibration shared by the IME and the strength preview in Settings. Main thread only. */
-internal class KeyVibrator(context: Context) {
-    private val appContext = context.applicationContext
+internal class KeyVibrator(private val context: Context) {
+    // Resolved on first use: the IME constructs this before its base context is attached.
+    private val appContext by lazy { context.applicationContext }
     private var loaded = false
     private var vibrator: Vibrator? = null
     private var primitives = false
