@@ -8,6 +8,11 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(40, "0.8.6", listOf(
+        "Bố cục Gboard: khe giữa các phím hẹp như Gboard, và chạm vào khe giữa hai hàng phím được tính cho phím hàng trên như Gboard.",
+        "Rung phím theo cách của VietTelex: mỗi mức cường độ rung cảm khác nhau rõ hơn. Thêm công tắc Rung theo hệ thống.",
+        "Thêm các kiểu âm phím Gõ gỗ, Bàn phím cơ, Máy chữ, Bong bóng và Âm của máy, có tiếng riêng cho Dấu cách, Xóa và Nhập.",
+    )),
     KeyboardRelease(39, "0.8.5", listOf(
         "Màn Cài đặt đổi sang màu trung tính, dễ đọc hơn. Thêm 7 theme bàn phím: Hồng đào, Trời xanh, Oải hương, Xanh lá dịu, Xám trung tính, Máy chữ cổ và Neon.",
         "Ô email gõ được tiếng Việt để tìm danh bạ theo tên (Sown → Sơn); địa chỉ email vẫn giữ đúng phím đã gõ.",

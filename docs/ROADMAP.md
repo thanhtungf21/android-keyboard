@@ -10,6 +10,8 @@ Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtu
 - [~] Gboard style: khe giữa hai hàng thuộc phím hàng trên như Gboard. Build, unit test, lint và quét chạm trên máy ảo API 35 đạt. Chưa thử trên điện thoại.
 - [ ] Xem lại Chạm phím thông minh ở chữ đầu từ (đổi phím ngay theo tần suất chữ, Gboard thì không). Chờ tungnt quyết.
 
+- [x] Phát hành TKeyboard 0.8.6 (khe phím Gboard, rung và âm theo VietTelex, sửa crash khởi động). Release build, 236 unit test, lint và ký đạt; cài thử trên máy ảo. Chưa thử trên điện thoại.
+
 - [x] Phát hành TKeyboard 0.8.4 (vùng chạm phím như Gboard). Release build, 215 unit test, lint và ký đạt. Chưa thử trên máy.
 
 - [x] Phát hành TKeyboard 0.8.3 (bảng giữ phím nổi, ẩn ký hiệu nhỏ, tách/gộp emoji, phím `/` cho ô web). Release build, 213 unit test, lint và ký đạt. Chưa thử trên máy.

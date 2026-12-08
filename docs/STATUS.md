@@ -2,7 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Khe giữa hai hàng thuộc phím hàng trên, Gboard style (2026-12-08, chưa thử trên điện thoại)
+## Release 0.8.6 (2026-12-08)
+
+- Bản 0.8.6 (versionCode 40) gồm: khe phím và khe giữa hai hàng theo Gboard (Gboard style), rung và âm phím theo VietTelex, và sửa crash khi khởi động IME do `KeyVibrator` đọc `applicationContext` trước khi service gắn context (commit `f9317f8`, phát hiện ở phiên đo typo).
+- `assembleRelease`, `testReleaseUnitTest` (236 đạt, 1 bỏ qua) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `be45e2bc…0b0801`.
+- Đã cài APK đã ký trên máy ảo API 35 (`gaptest35`): IME khởi động, bàn phím hiện trong ô nhập Danh bạ, không crash. Chưa thử trên điện thoại.
+
+, Gboard style (2026-12-08, chưa thử trên điện thoại)
 
 - Ở Gboard style, chạm vào khe giữa hai hàng nay ra phím hàng trên, như Gboard. Điểm chạm được đẩy lên bằng đúng khoảng hở dọc đã vẽ (`KeyHit.liftToUpperRow`, gọi từ `hit` và `hitTap` của `IosKeyboardView`). Chạm phím thông minh dùng cùng vị trí đã đẩy. Hàng trên cùng không lấn lên thanh gợi ý. Phím cách nhận thêm phía dưới tối đa bằng khoảng hở đó nhưng không lấn vào hàng công cụ. iOS và Laban Key giữ cách chia đôi khe.
 - Quét lại trên máy ảo `gaptest35` (Chạm phím thông minh tắt): E/D, F/C, góc E|R/D, V/Dấu cách nay đổi sang phím dưới đúng ở mép trên của phím dưới, giống Gboard (trước đổi ở giữa khe). Dưới phím cách vẫn khoảng 15 px (Gboard khoảng 33 px) vì giới hạn không lấn hàng công cụ.
