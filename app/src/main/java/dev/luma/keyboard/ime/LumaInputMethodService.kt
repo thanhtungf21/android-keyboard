@@ -13,6 +13,7 @@ import android.widget.Toast
 import dev.luma.keyboard.emoji.EmojiRepository
 import dev.luma.keyboard.audio.KeyboardSounds
 import dev.luma.keyboard.audio.KeySound
+import dev.luma.keyboard.audio.KeyVibrator
 import dev.luma.keyboard.engine.*
 import dev.luma.keyboard.settings.*
 import dev.luma.keyboard.ui.IosKeyboardView
@@ -197,7 +198,7 @@ class LumaInputMethodService : InputMethodService() {
     override fun onFinishInput() { learningContext.reset();voice?.close();generation++;inkRequest++;session.finish();clearConversion();keyboard?.resetTouchState();super.onFinishInput() }
     override fun onFinishInputView(finishingInput: Boolean) { learningContext.reset();captureAllowed=false;showLetters();inkRequest++;session.finish();clearConversion();keyboard?.resetTouchState();super.onFinishInputView(finishingInput) }
     override fun onWindowShown() { super.onWindowShown();updateUi() }
-    override fun onWindowHidden() { captureAllowed=false;showLetters();super.onWindowHidden() }
+    override fun onWindowHidden() { captureAllowed=false;keyboardSounds.pause();showLetters();super.onWindowHidden() }
     override fun onEvaluateFullscreenMode() = false
     override fun onUpdateSelection(oldSelStart: Int,oldSelEnd: Int,newSelStart: Int,newSelEnd: Int,candidatesStart: Int,candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart,oldSelEnd,newSelStart,newSelEnd,candidatesStart,candidatesEnd)
@@ -752,27 +753,18 @@ class LumaInputMethodService : InputMethodService() {
     }
     // Resolved once: feedback runs on every key-down, before the key is processed.
     private val keyboardSounds = KeyboardSounds(this)
-    @Suppress("DEPRECATION") private val vibrator by lazy { (getSystemService(VIBRATOR_SERVICE) as Vibrator).takeIf { it.hasVibrator() } }
-    private val amplitudeControl by lazy { vibrator?.hasAmplitudeControl()==true }
-    private var tick: VibrationEffect?=null
-    private var tickStrength=-1
+    private val keyVibrator = KeyVibrator(this)
     private fun feedback(key: String, repeat: Boolean) {
         if (preferences.sound) {
             val sound = when (key) {
                 "SPACE" -> KeySound.SPACE
                 "DELETE" -> KeySound.DELETE
+                "RETURN" -> KeySound.RETURN
                 else -> KeySound.PRESS
             }
             keyboardSounds.play(preferences.options.keySoundStyle, preferences.options.soundVolume, sound)
         }
-        if(preferences.haptics && !repeat) {
-            val device=vibrator ?: return
-            if(tick==null || tickStrength!=preferences.hapticStrength) {
-                tickStrength=preferences.hapticStrength
-                tick=VibrationEffect.createOneShot(8,if(amplitudeControl) (tickStrength*255/100).coerceIn(1,255) else VibrationEffect.DEFAULT_AMPLITUDE)
-            }
-            device.vibrate(tick)
-        }
+        if(preferences.haptics && !repeat) keyVibrator.tap(keyboard, preferences.hapticStrength, preferences.options.systemHaptics)
     }
     override fun onDestroy() { captureAllowed=false;translator?.close();translator=null;voice?.close();voice=null;if(::clipboardMonitor.isInitialized)clipboardMonitor.close();scope.cancel();keyboardSounds.close();handwriting?.close();worker.close();keyboard=null;inkPanel=null;clipPanel=null;rootView=null;super.onDestroy() }
 }

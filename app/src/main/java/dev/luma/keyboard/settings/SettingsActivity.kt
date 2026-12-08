@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -65,6 +66,7 @@ import dev.luma.keyboard.R
 import dev.luma.keyboard.BuildConfig
 import dev.luma.keyboard.audio.KeyboardSounds
 import dev.luma.keyboard.audio.KeySound
+import dev.luma.keyboard.audio.KeyVibrator
 import dev.luma.keyboard.clipboard.ClipboardHistory
 import dev.luma.keyboard.voice.VoiceModels
 import dev.luma.keyboard.ui.IosKeyboardView
@@ -359,9 +361,24 @@ class SettingsActivity : ComponentActivity() {
                                     Separator()
                                     SettingsLink("Nghe thử phím Xóa", "") { keyboardSounds.play(style, volume, KeySound.DELETE) }
                                 }
+                                if (style == KeySoundStyle.SYSTEM) Footnote("Âm của máy chỉ kêu khi bật Âm thanh khi chạm trong cài đặt điện thoại.")
                             }
-                            if(prefs.haptics) Group("") { Stepper("Cường độ rung",prefs.hapticStrength,5,100,5,"${prefs.hapticStrength}%") { sampleVibration(it);scope.launch { store.updateFeedback(strength = it) } } }
-                            Footnote("Cường độ rung phụ thuộc phần cứng và cài đặt rung của điện thoại.")
+                            if(prefs.haptics) {
+                                val view = LocalView.current
+                                val systemHaptics = prefs.options.systemHaptics
+                                Group("") {
+                                    Toggle("Rung theo hệ thống", systemHaptics) { on ->
+                                        if (on) KeyVibrator.systemTap(view) else keyVibrator.vibrate(prefs.hapticStrength)
+                                        scope.launch { store.updateTypingOptions { it.copy(systemHaptics = on) } }
+                                    }
+                                    if (!systemHaptics) {
+                                        Separator()
+                                        Stepper("Cường độ rung",prefs.hapticStrength,10,100,5,"${prefs.hapticStrength}%") { keyVibrator.tap(view, it, false);scope.launch { store.updateFeedback(strength = it) } }
+                                    }
+                                }
+                                Footnote(if (systemHaptics) "Dùng kiểu rung bàn phím của điện thoại. Bật/tắt và độ mạnh theo cài đặt rung của máy."
+                                    else "Cường độ rung phụ thuộc phần cứng và cài đặt rung của điện thoại.")
+                            }
                         } else if(screen==5) {
                             Footnote("Học thói quen mặc định tắt. Khi bạn bật trong Chỉnh sửa và đề xuất, Bàn phím lưu tần suất từ/cặp từ cục bộ, không lưu nguyên câu hoặc gửi model lên mạng; có công tắc dừng và nút Xóa từ đã học. Không học từ ô nhạy cảm, dữ liệu dán hay giọng nói.")
                             Footnote("Dịch trên bàn phím mặc định dùng Google Translate qua ML Kit trên thiết bị. Gói dịch khoảng30MB/ngôn ngữ chỉ tải khi bạn chọn; SDK có thể tải cập nhật và gửi số liệu sử dụng/hiệu năng cho Google. Nếu bạn bật Dịch trực tuyến (Cài đặt › Dịch) và nhập API key của mình, câu trong bảng dịch được gửi tới Google Cloud Translation khi có mạng. Bàn phím không lưu lịch sử dịch; bản dịch được ghi vào ô nhập của ứng dụng đang dùng.\n\nDịch tự động do Google Translate cung cấp; Google không bảo đảm độ chính xác, độ tin cậy, tính thương mại, sự phù hợp cho mục đích cụ thể hoặc việc không xâm phạm quyền. Hãy kiểm tra bản dịch trước khi chèn.\n\nhttps://translate.google.com · developers.google.com/ml-kit/terms")
@@ -373,7 +390,7 @@ class SettingsActivity : ComponentActivity() {
                                 SettingsLink("Nguồn và giấy phép", "") { screen=7 }
                             }
                         } else if(screen==7) {
-                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt","Bảng màu Nord, Dracula, Catppuccin · MIT" to "THEME-PALETTES.txt","VietTelex: từ tiếng Anh, theme bàn phím · MIT" to "VIETTELEX-MIT.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
+                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt","Bảng màu Nord, Dracula, Catppuccin · MIT" to "THEME-PALETTES.txt","VietTelex: từ tiếng Anh, theme bàn phím, rung phím · MIT" to "VIETTELEX-MIT.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
                             Footnote(license)
                         } else if(screen==8) {
                             HandwritingSettings(prefs) { next -> scope.launch { store.save(next) } }
@@ -393,11 +410,8 @@ class SettingsActivity : ComponentActivity() {
             }
         }
     }
-    /** Preview of the strength being chosen: same 8 ms one-shot the keyboard uses. */
-    private fun sampleVibration(strength: Int) {
-        @Suppress("DEPRECATION") val vibrator=getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator
-        if(vibrator.hasVibrator())vibrator.vibrate(android.os.VibrationEffect.createOneShot(8,if(vibrator.hasAmplitudeControl())(strength*255/100).coerceIn(1,255) else android.os.VibrationEffect.DEFAULT_AMPLITUDE))
-    }
+    /** Preview of the strength being chosen: the same effect the keyboard plays. */
+    private val keyVibrator by lazy { KeyVibrator(this) }
     private val keyboardSounds = KeyboardSounds(this)
     override fun onDestroy() {
         keyboardSounds.close()

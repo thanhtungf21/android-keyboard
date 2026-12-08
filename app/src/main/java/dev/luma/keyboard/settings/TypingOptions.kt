@@ -9,7 +9,9 @@ enum class KeyboardLayoutStyle(val label: String) {
 enum class KeySoundStyle(val label: String) {
     TKEYBOARD("default TKeyboard sound"),
     LIGHT("Tiếng nhẹ"),
-    DEEP("Tiếng trầm")
+    DEEP("Tiếng trầm"),
+    /** The phone's own key click: plays only when the system "Touch sounds" setting is on. */
+    SYSTEM("Âm của máy")
 }
 
 /** Independent switches; defaults preserve the existing iPhone-like layout. */
@@ -63,6 +65,8 @@ data class TypingOptions(
     val keyHints: Boolean = true,
     /** Emoji on long-press of the comma key (true) or as its own key beside it (false). */
     val mergeEmojiComma: Boolean = true,
+    /** Key haptics through the phone's keyboard-tap effect and its settings instead of the strength slider. */
+    val systemHaptics: Boolean = false,
 ) {
     val roundedIos get() = layoutStyle == KeyboardLayoutStyle.IOS && ios26Style
     val usesGlass get() = layoutStyle == KeyboardLayoutStyle.IOS && glassBackground

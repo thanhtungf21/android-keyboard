@@ -2,6 +2,15 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Âm thanh và rung theo VietTelex (2026-12-08, chưa thử trên máy)
+
+- Rung phím đi qua `audio/KeyHaptics.kt` (port `HapticStrength` của VietTelex, MIT). Máy API 30+ có primitive dùng `Composition` TICK (≤ 70%) hoặc CLICK (> 70%) có scale. Máy chỉnh được biên độ dùng nhịp 7–16 ms. Motor ERM cũ chỉ đổi độ dài 5–30 ms, nên các mức % nay cảm khác nhau. Trước đây luôn là nhịp 8 ms. Máy không có motor dùng `performHapticFeedback(KEYBOARD_TAP)`.
+- **Cài đặt › Phản hồi bàn phím** thêm công tắc **Rung theo hệ thống** (mặc định tắt). Bật thì bàn phím dùng hiệu ứng rung bàn phím của máy, theo cài đặt rung của máy, và ẩn ô Cường độ rung. Cường độ rung nay từ 10%; giá trị đã lưu dưới 10% được tính như 10%. Nút +/− rung thử bằng đúng hiệu ứng bàn phím dùng.
+- Kiểu âm mới **Âm của máy** (`KeySoundStyle.SYSTEM`) gọi `AudioManager.playSoundEffect(FX_KEYPRESS_*)`, có âm riêng cho Dấu cách, Xóa và Nhập. Chỉ kêu khi máy bật Âm thanh khi chạm. Khác VietTelex: không tự phát âm máy khi tắt Âm thanh, để người đã tắt âm không bỗng nghe tiếng sau khi cập nhật.
+- `KeyboardSounds` đọc chế độ chuông tối đa 1 lần mỗi 2 s thay vì mỗi phím. Khi ẩn bàn phím chỉ `autoPause`, giữ mẫu đã nạp. Không thêm việc nhả SoundPool sau 3 phút vì 6 mẫu ngắn tốn ít RAM.
+- Mặc định không đổi (Rung bật, 35%; Âm tắt). Sao lưu JSON mang theo `systemHaptics`.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (227 đạt, 1 bỏ qua; thêm `KeyHapticsTest` 6 test và kiểm tra mã hóa `systemHaptics`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt với JDK 17. Chưa thử trên máy ảo hay điện thoại: chưa cảm nhận rung trên LRA/ERM, chưa nghe Âm của máy, chưa xem màn Phản hồi bàn phím mới.
+
 ## Release 0.8.5 (2026-12-07)
 
 - Bản 0.8.5 (versionCode 39) gồm: màn Cài đặt màu trung tính và 7 theme VietTelex, Telex ở ô email, ⌫ an toàn ở mép, và các luật khôi phục từ tiếng Anh/viết tắt/mã lệnh (mục 1–3 của [viettelex-comparison](systems/viettelex-comparison.md)).
