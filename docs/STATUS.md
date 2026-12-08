@@ -2,6 +2,14 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Kiểu âm tổng hợp theo VietTelex (2026-12-08, chưa thử trên máy)
+
+- Thêm 4 kiểu âm vào **Cài đặt › Phản hồi bàn phím › Kiểu âm thanh**: **Gõ gỗ**, **Bàn phím cơ**, **Máy chữ**, **Bong bóng**. Công thức và seed lấy từ `KeySoundSynth` của VietTelex (MIT), port ở `audio/KeySoundSynth.kt`: vài sóng sin tắt dần cộng nhiễu lọc, có lọc thông thấp nên không chói.
+- Mỗi kiểu có 3 tiếng: phím chữ, Xóa (trầm hơn), phím chức năng cho Dấu cách và Nhập (trầm và dài hơn). Máy chữ có thêm tiếng chuông khi bấm Nhập (280 ms).
+- Không thêm tệp vào APK. Lần đầu bật âm, một luồng phụ dựng WAV 16-bit mono vào `cache/key-sounds/v1/` (13 tệp: 12 tệp khoảng 4 KB và tiếng chuông khoảng 25 KB) rồi nạp vào SoundPool. Đổi công thức thì tăng `KeySoundSynth.VERSION`. Nếu cache bị xóa, tệp được dựng lại ở lần nạp sau.
+- Màn cài đặt hiện **Nghe thử Dấu cách** cho mọi kiểu có tiếng riêng (trừ Tiếng nhẹ, Tiếng trầm) và **Nghe thử phím Nhập** cho Máy chữ và Âm của máy.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (232 đạt, 1 bỏ qua; thêm `KeySoundSynthTest` 5 test: độ dài, chuẩn hóa đỉnh, tắt dần, tất định, các tiếng khác nhau, chuông chỉ ở Máy chữ, định dạng WAV) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt. Chưa nghe trên máy; chưa so tai với VietTelex; chưa đo thời gian dựng cache trên điện thoại.
+
 ## Âm thanh và rung theo VietTelex (2026-12-08, chưa thử trên máy)
 
 - Rung phím đi qua `audio/KeyHaptics.kt` (port `HapticStrength` của VietTelex, MIT). Máy API 30+ có primitive dùng `Composition` TICK (≤ 70%) hoặc CLICK (> 70%) có scale. Máy chỉnh được biên độ dùng nhịp 7–16 ms. Motor ERM cũ chỉ đổi độ dài 5–30 ms, nên các mức % nay cảm khác nhau. Trước đây luôn là nhịp 8 ms. Máy không có motor dùng `performHapticFeedback(KEYBOARD_TAP)`.

@@ -35,4 +35,4 @@ Cần thử trên điện thoại thật: cảm giác rung khác nhau giữa má
 - Bước 1: `audio/KeyHaptics.kt` (`HapticPlan` thuần + `KeyVibrator`), công tắc Rung theo hệ thống.
 - Bước 2: kiểu âm **Âm của máy** thay cho việc tự phát âm máy khi tắt âm (tránh tiếng bất ngờ); cache chế độ chuông 2 s; `autoPause` khi ẩn, không nhả sau 3 phút.
 - Bước 3: màn cài đặt dùng nút +/−, mỗi lần bấm đã rung/nghe thử bằng đúng hiệu ứng thật; không có thanh kéo nên không cần giới hạn 120 ms.
-- Bước 4 (kiểu âm tổng hợp mới) chưa làm.
+- Bước 4: `audio/KeySoundSynth.kt` với 4 kiểu wood, mechanical, typewriter (chuông Nhập), bubble; WAV dựng vào cache theo `VERSION`. Chưa lấy các kiểu khác (rock, pop, water…) và âm tự chọn từ tệp.

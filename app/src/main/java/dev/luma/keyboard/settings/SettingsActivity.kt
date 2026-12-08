@@ -354,9 +354,13 @@ class SettingsActivity : ComponentActivity() {
                                     }
                                     Separator()
                                     SettingsLink("Nghe thử phím thường", "") { keyboardSounds.play(style, volume) }
-                                    if (style == KeySoundStyle.TKEYBOARD) {
+                                    if (style != KeySoundStyle.LIGHT && style != KeySoundStyle.DEEP) {
                                         Separator()
                                         SettingsLink("Nghe thử Dấu cách", "") { keyboardSounds.play(style, volume, KeySound.SPACE) }
+                                    }
+                                    if (style == KeySoundStyle.TYPEWRITER || style == KeySoundStyle.SYSTEM) {
+                                        Separator()
+                                        SettingsLink("Nghe thử phím Nhập", "") { keyboardSounds.play(style, volume, KeySound.RETURN) }
                                     }
                                     Separator()
                                     SettingsLink("Nghe thử phím Xóa", "") { keyboardSounds.play(style, volume, KeySound.DELETE) }
@@ -390,7 +394,7 @@ class SettingsActivity : ComponentActivity() {
                                 SettingsLink("Nguồn và giấy phép", "") { screen=7 }
                             }
                         } else if(screen==7) {
-                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt","Bảng màu Nord, Dracula, Catppuccin · MIT" to "THEME-PALETTES.txt","VietTelex: từ tiếng Anh, theme bàn phím, rung phím · MIT" to "VIETTELEX-MIT.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
+                            val license=remember { listOf("Inter · SIL OFL" to "INTER-OFL.txt","AOSP Pinyin · Apache 2.0" to "AOSP-PINYIN-NOTICE.txt","wordfreq · Ghi công dữ liệu" to "WORDFREQ-NOTICE.md","Dữ liệu vuốt · CC BY-SA 4.0" to "CC-BY-SA-4.0.txt","Giọng nói · Nguồn" to "VOICE-NOTICE.txt","Vosk · Apache 2.0" to "VOSK-APACHE-2.0.txt","Sherpa/VietASR · Apache 2.0" to "SHERPA-APACHE-2.0.txt","Silero VAD · MIT" to "SILERO-MIT.txt","Sherpa · Thư viện phụ thuộc" to "SHERPA-DEPENDENCIES.txt","ONNX Runtime · MIT" to "ONNXRUNTIME-LICENSE.txt","ONNX Runtime · Notice" to "ONNXRUNTIME-NOTICE.txt","JNA · Notice" to "JNA-NOTICE.txt","JNA · Apache 2.0" to "JNA-AL2.0.txt","Bảng màu Nord, Dracula, Catppuccin · MIT" to "THEME-PALETTES.txt","VietTelex: từ tiếng Anh, theme bàn phím, rung và âm phím · MIT" to "VIETTELEX-MIT.txt").joinToString("\n\n") { (name,path) -> name+"\n"+assets.open("licenses/$path").bufferedReader().use { it.readText() } } }
                             Footnote(license)
                         } else if(screen==8) {
                             HandwritingSettings(prefs) { next -> scope.launch { store.save(next) } }

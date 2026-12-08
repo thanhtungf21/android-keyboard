@@ -5,6 +5,8 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
 import android.os.SystemClock
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import dev.luma.keyboard.R
 import dev.luma.keyboard.settings.KeySoundStyle
 
@@ -12,12 +14,13 @@ internal enum class KeySound { PRESS, SPACE, DELETE, RETURN }
 
 /** Owned by the IME or settings screen and called on the main thread. */
 internal class KeyboardSounds(private val context: Context) {
-    private data class Samples(val press: Int, val delete: Int, val space: Int = press)
+    private data class Samples(val press: Int, val delete: Int, val space: Int = press, val enter: Int = space)
 
     private val audio by lazy { context.getSystemService(AudioManager::class.java) }
-    private val samples = mutableMapOf<KeySoundStyle, Samples>()
-    private val loaded = mutableSetOf<Int>()
-    private var pool: SoundPool? = null
+    // Synthesized styles are filled from a worker thread.
+    private val samples = ConcurrentHashMap<KeySoundStyle, Samples>()
+    private val loaded: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    @Volatile private var pool: SoundPool? = null
     private var ringerNormal = true
     private var ringerCheckedAt = Long.MIN_VALUE
 
@@ -47,6 +50,34 @@ internal class KeyboardSounds(private val context: Context) {
             player.load(context, R.raw.key_deep_press, 1),
             player.load(context, R.raw.key_deep_delete, 1),
         )
+        Thread({ loadSynthesized(player) }, "key-sound-synth").start()
+    }
+
+    /** Renders the synthesized styles to cached WAV files once per [KeySoundSynth.VERSION], then loads them. */
+    private fun loadSynthesized(player: SoundPool) {
+        val dir = File(context.cacheDir, "key-sounds/v${KeySoundSynth.VERSION}")
+        runCatching {
+            dir.mkdirs()
+            for (style in KeySoundSynth.styles) {
+                fun file(name: String, render: () -> FloatArray): String {
+                    val target = File(dir, "${style.name.lowercase()}_$name.wav")
+                    if (!target.isFile || target.length() <= 44) {
+                        val temp = File(dir, target.name + ".tmp")
+                        temp.writeBytes(KeySoundSynth.wav(render()))
+                        temp.renameTo(target)
+                    }
+                    return target.path
+                }
+                val press = file("letter") { KeySoundSynth.samples(style, KeySoundSynth.Kind.LETTER) }
+                val delete = file("delete") { KeySoundSynth.samples(style, KeySoundSynth.Kind.DELETE) }
+                val modifier = file("modifier") { KeySoundSynth.samples(style, KeySoundSynth.Kind.MODIFIER) }
+                val enter = KeySoundSynth.returnRecipe(style)?.let { file("return") { KeySoundSynth.returnSamples(style)!! } } ?: modifier
+                if (pool !== player) return
+                val space = player.load(modifier, 1)
+                val loadedStyle = Samples(player.load(press, 1), player.load(delete, 1), space, if (enter == modifier) space else player.load(enter, 1))
+                if (pool === player) samples[style] = loadedStyle
+            }
+        }
     }
 
     fun play(style: KeySoundStyle, volume: Int, key: KeySound = KeySound.PRESS) {
@@ -62,7 +93,7 @@ internal class KeyboardSounds(private val context: Context) {
             KeySound.PRESS -> styleSamples.press
             KeySound.SPACE -> styleSamples.space
             KeySound.DELETE -> styleSamples.delete
-            KeySound.RETURN -> styleSamples.press
+            KeySound.RETURN -> styleSamples.enter
         }
         if (sample in loaded) {
             val gain = volume / 100f

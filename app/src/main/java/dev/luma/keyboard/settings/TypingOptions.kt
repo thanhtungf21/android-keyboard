@@ -10,6 +10,11 @@ enum class KeySoundStyle(val label: String) {
     TKEYBOARD("default TKeyboard sound"),
     LIGHT("Tiếng nhẹ"),
     DEEP("Tiếng trầm"),
+    // Synthesized at run time from VietTelex recipes (audio/KeySoundSynth.kt).
+    WOOD("Gõ gỗ"),
+    MECHANICAL("Bàn phím cơ"),
+    TYPEWRITER("Máy chữ"),
+    BUBBLE("Bong bóng"),
     /** The phone's own key click: plays only when the system "Touch sounds" setting is on. */
     SYSTEM("Âm của máy")
 }

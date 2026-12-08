@@ -261,7 +261,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 - [~] Mục 2 (commit `358073a`): viết tắt in hoa, token mã lệnh (`_`, `.`, `/`), đơn vị sau số, tên kèm chữ viết tắt. Build, 219 unit test và lint đạt; bộ ca VietTelex `restore_raw` 98,1%, `transform` 424/427. Chưa thử trên máy. Còn lại: `os.path`, `MAX_SIZE`, `is_valid` (từ đứng trước dấu nối), từ rút gọn (`didn't`).
 - [~] Mục 3 (commit `7aa0f88`): gõ Telex ở ô email, trả phím gốc khi gặp ký tự không phải chữ; ⌫ ở dải cử chỉ mép chỉ xoá khi nhấc tay. Build, 220 unit test và lint đạt. Chưa thử trên máy (Gmail, vuốt Quay lại từ mép phải).
 - [ ] Cân nhắc bật mặc định Khôi phục phím khi âm tiết sai.
-- [~] Âm thanh và rung theo VietTelex ([viettelex-sound-haptics](systems/viettelex-sound-haptics.md)): rung primitive/độ dài theo loại motor, công tắc **Rung theo hệ thống**, kiểu âm **Âm của máy**, đọc chế độ chuông ≤ 1 lần/2 s, dừng tiếng khi ẩn bàn phím. Build, 227 unit test (1 bỏ qua) và lint 0 lỗi đạt. Chưa thử trên máy. Còn lại: kiểu âm tổng hợp mới (wood, mechanical, typewriter, bubble).
+- [~] Âm thanh và rung theo VietTelex ([viettelex-sound-haptics](systems/viettelex-sound-haptics.md)): rung primitive/độ dài theo loại motor, công tắc **Rung theo hệ thống**, kiểu âm **Âm của máy**, đọc chế độ chuông ≤ 1 lần/2 s, dừng tiếng khi ẩn bàn phím. Thêm 4 kiểu âm tổng hợp Gõ gỗ, Bàn phím cơ, Máy chữ (chuông khi Nhập), Bong bóng. Build, 232 unit test (1 bỏ qua) và lint 0 lỗi đạt. Chưa thử trên máy.
 - [~] Màn Cài đặt màu trung tính kiểu VietTelex (thay vàng nâu) và 7 theme bàn phím VietTelex ([settings-palette-plan](systems/settings-palette-plan.md)). Build, 222 unit test, lint đạt; ảnh Robolectric đã xem. Chưa thử trên máy.
 
 ## Vùng chạm phím như Gboard (2026-12-07)
