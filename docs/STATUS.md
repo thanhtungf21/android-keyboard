@@ -2,6 +2,11 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Nhãn phím cách ở ô mật khẩu (2026-12-08, chưa thử trên máy)
+
+- Ô mật khẩu nay để trống phím cách, không ghi tên ngôn ngữ đang chọn (ví dụ `Tiếng Việt`). Cách gõ không đổi: ô mật khẩu vốn đã dùng hàng QWERTY tiếng Anh, giữ đúng phím, không Telex/VNI, không tự viết hoa.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (238 test, 1 bỏ qua, 0 lỗi; thêm `passwordFieldsLeaveTheSpaceBarBlank`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt. Chưa thử trên máy ảo hay điện thoại; trên OPPO/ColorOS ô mật khẩu có thể chuyển sang bàn phím bảo mật của hãng.
+
 ## Release 0.8.7 (2026-12-08)
 
 - Bản 0.8.7 (versionCode 41) gồm: icon phím Enter theo action và `?123` ở mọi hàng chữ của Gboard style (commit `9d06139`).

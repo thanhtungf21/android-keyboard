@@ -313,6 +313,8 @@ class IosKeyboardView(context: Context) : View(context) {
                 val label = when {
                     spec.value != "SPACE" -> spec.label
                     searching -> "tìm emoji"
+                    // Password fields leave the space bar blank: they always type plain English, whatever language is chosen.
+                    policy.password -> ""
                     else -> preferences.language.spaceLabel
                 }
                 if(spec.value!="EMPTY") add(spec.value,label,left,offset+row*rowHeight,keyWidth,rowHeight,spec.value in setOf("SHIFT","DELETE","RETURN","MODE","SYMBOLS","EMOJI","LANG","VOICE","CLOSE_TRANSLATION"),spec.longPressAction)

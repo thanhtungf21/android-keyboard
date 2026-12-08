@@ -84,6 +84,18 @@ class KeyboardViewTest {
         assertEquals(originalGlobe, globeFromBottom(), 1f)
     }
 
+    @Test fun passwordFieldsLeaveTheSpaceBarBlank() {
+        val view=create()
+        fun labels()=(0..100).mapNotNull { view.accessibilityNodeProvider.createAccessibilityNodeInfo(it) }
+            .mapNotNull { if(android.os.Build.VERSION.SDK_INT>=30) it.stateDescription?.toString() else null }
+        for(type in listOf(0x81,0x91,0xe1)) {
+            view.updateState(KeyboardPreferences(),EditorPolicy(type),false,false)
+            assertEquals(listOf(""),labels())
+        }
+        view.updateState(KeyboardPreferences(),EditorPolicy(1),false,false)
+        assertEquals(listOf("Tiếng Việt"),labels())
+    }
+
     private fun create(width: Int=786, options: TypingOptions=TypingOptions()): IosKeyboardView {
         val c: Context=RuntimeEnvironment.getApplication()
         return IosKeyboardView(c).apply {
