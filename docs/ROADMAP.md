@@ -274,7 +274,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 ## Chữ trên phím (2026-12-08)
 
 - [~] Phím Enter dùng icon theo action (như VietTelex) và Gboard style giữ `?123` ở ô email, web, mật khẩu, tìm emoji. Build, 237 unit test (1 bỏ qua) và lint 0 lỗi đạt; ảnh Robolectric đã xem. Phát hành trong 0.8.7. Chưa thử trên máy.
-- [~] Ô mật khẩu để trống phím cách. Build, 238 unit test (1 bỏ qua) và lint 0 lỗi đạt. Chưa thử trên máy, chưa phát hành.
+- [~] Ô mật khẩu để trống phím cách. Build, 238 unit test (1 bỏ qua) và lint 0 lỗi đạt. Phát hành trong 0.8.8; đã xem trên máy ảo API 35. Chưa thử trên điện thoại.
 
 ## Vùng chạm phím như Gboard (2026-12-07)
 

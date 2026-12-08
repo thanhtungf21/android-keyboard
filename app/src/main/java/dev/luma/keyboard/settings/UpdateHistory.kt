@@ -8,6 +8,9 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(42, "0.8.8", listOf(
+        "Ô mật khẩu để trống phím cách, không còn ghi tên ngôn ngữ đang chọn. Mật khẩu vẫn gõ đúng phím tiếng Anh như trước.",
+    )),
     KeyboardRelease(41, "0.8.7", listOf(
         "Phím Enter hiện biểu tượng theo thao tác của ô nhập (đi, gửi, tiếp theo, xong, tìm kiếm) thay cho chữ tiếng Anh. TalkBack đọc tên thao tác bằng tiếng Việt.",
         "Bố cục Gboard giữ phím ?123 ở ô email, địa chỉ web, mật khẩu và khi tìm emoji.",

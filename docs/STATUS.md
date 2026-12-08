@@ -2,7 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
-## Nhãn phím cách ở ô mật khẩu (2026-12-08, chưa thử trên máy)
+## Release 0.8.8 (2026-12-08)
+
+- Bản 0.8.8 (versionCode 42) gồm: phím cách để trống ở ô mật khẩu (commit `9e9338e`).
+- `assembleRelease`, `testReleaseUnitTest` (238 test, 1 bỏ qua, 0 lỗi) và `lintRelease` (0 lỗi, 22 cảnh báo) đạt với JDK 17. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `0cd2b480…fb1314`.
+- Đã cài APK đã ký trên máy ảo API 35 (`gaptest35`), bố cục iOS, giao diện sáng: trong form thêm mạng Wi-Fi, ô SSID hiện `Tiếng Việt` ở phím cách, ô Password để trống; không crash. Chưa thử trên điện thoại.
+
+## Nhãn phím cách ở ô mật khẩu (2026-12-08, chưa thử trên điện thoại)
 
 - Ô mật khẩu nay để trống phím cách, không ghi tên ngôn ngữ đang chọn (ví dụ `Tiếng Việt`). Cách gõ không đổi: ô mật khẩu vốn đã dùng hàng QWERTY tiếng Anh, giữ đúng phím, không Telex/VNI, không tự viết hoa.
 - Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (238 test, 1 bỏ qua, 0 lỗi; thêm `passwordFieldsLeaveTheSpaceBarBlank`) và `lintDebug` (0 lỗi, 50 cảnh báo) đạt. Chưa thử trên máy ảo hay điện thoại; trên OPPO/ColorOS ô mật khẩu có thể chuyển sang bàn phím bảo mật của hãng.
