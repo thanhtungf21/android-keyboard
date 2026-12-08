@@ -71,10 +71,21 @@ class KeyboardLayoutTest {
             for (type in listOf(0x81,0x21,0x11,2,3)) {
                 val policy=EditorPolicy(type)
                 val mode=if(policy.numeric) LayoutMode.NUMBER_PAD else LayoutMode.LETTERS
-                assertEquals(KeyboardLayout.rows(mode,policy,prefs=prefs.copy(options=prefs.options.copy(layoutStyle=KeyboardLayoutStyle.IOS))),
+                // Same rows as iOS, except Gboard keeps its "?123" label.
+                val iosRows=KeyboardLayout.rows(mode,policy,prefs=prefs.copy(options=prefs.options.copy(layoutStyle=KeyboardLayoutStyle.IOS)))
+                assertEquals(iosRows.map { row -> row.map { if(it.value=="MODE") it.copy(label="?123") else it } },
                     KeyboardLayout.rows(mode,policy,prefs=prefs))
             }
         }
+    }
+
+    @Test fun gboardKeepsQuestionMarkModeLabelInEveryLetterLayout() {
+        val prefs=KeyboardPreferences(options=TypingOptions(layoutStyle=KeyboardLayoutStyle.GBOARD))
+        fun mode(type: Int, emojiSearch: Boolean=false) = KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(type),prefs=prefs,emojiSearch=emojiSearch)
+            .last().first { it.value=="MODE" }.label
+        for (type in listOf(1,0x81,0x21,0x11)) assertEquals("?123",mode(type))
+        assertEquals("?123",mode(1,emojiSearch=true))
+        assertEquals("ABC",KeyboardLayout.rows(LayoutMode.NUMBERS,EditorPolicy(0x21),prefs=prefs).last().first().label)
     }
 
     @Test fun emojiCanBeSplitFromTheCommaKey() {

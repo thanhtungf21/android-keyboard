@@ -488,12 +488,11 @@ class IosKeyboardView(context: Context) : View(context) {
             }
         }
         val label=if(key.value.length==1 && shifted) key.upperLabel else key.label
-        val icon=key.value in iconKeys && (key.value!="RETURN" || policy.actionLabel=="return")
+        val icon=key.value in iconKeys
         val commaEmoji=gboard && key.value=="," && key.longPressAction=="EMOJI"
         val labelColor=if(key.value=="RETURN" && !(ios26 && policy.actionLabel=="return" && !searching)) actionInk else if(key.value=="SHIFT" && shifted) Color.BLACK else foregroundColor
         canvas.save();if(header)canvas.clipRect(key.bounds.left+4*unit,key.bounds.top,key.bounds.right-4*unit,key.bounds.bottom)
-        if(key.value=="RETURN" && (policy.actionLabel=="search" || searching)) icon(canvas,"SEARCH",key.bounds.centerX(),key.bounds.centerY(),actionInk)
-        else if(icon) icon(canvas,key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor)
+        if(icon) icon(canvas,if(key.value=="RETURN") returnIcon() else key.value,key.bounds.centerX(),key.bounds.centerY(),labelColor)
         else if(commaEmoji) {
             drawCommaEmoji(canvas, rect, labelColor)
             text(canvas,label,rect.centerX(),rect.top+rect.height()*.61f,22.5f,labelColor,rect.width(),rect.height()*.58f)
@@ -516,6 +515,14 @@ class IosKeyboardView(context: Context) : View(context) {
             val hint=if(preferences.options.longPressSymbols || preferences.options.flickSymbols) KeyboardLayout.symbolFor(key.value) else numberHint(key.value)
             hint?.let { text(canvas,it,key.bounds.right-9*unit,key.bounds.top+11*unit,9f,foregroundColor) }
         }
+    }
+    /** The Enter key shows the editor's action as an icon, never as English text. */
+    private fun returnIcon(): String = if(searching) "SEARCH" else when(policy.actionLabel) {
+        "search" -> "SEARCH"
+        "send" -> "SEND"
+        "done" -> "DONE"
+        "go", "next" -> "FORWARD"
+        else -> "RETURN"
     }
     private fun drawCommaEmoji(canvas: Canvas, face: RectF, color: Int) {
         val radius=min(5.5f*frameUnit,min(face.width()*.24f,face.height()*.16f))
@@ -567,6 +574,9 @@ class IosKeyboardView(context: Context) : View(context) {
             "DELETE" -> { iconPath.moveTo(-12f,0f);iconPath.lineTo(-5f,-9f);iconPath.lineTo(12f,-9f);iconPath.lineTo(12f,9f);iconPath.lineTo(-5f,9f);iconPath.close();c.drawPath(iconPath,paint);c.drawLine(-2f,-4f,6f,4f,paint);c.drawLine(-2f,4f,6f,-4f,paint) }
             "RETURN" -> { iconPath.moveTo(9f,-7f);iconPath.lineTo(9f,1f);iconPath.lineTo(-9f,1f);iconPath.moveTo(-4f,-4f);iconPath.lineTo(-9f,1f);iconPath.lineTo(-4f,6f);c.drawPath(iconPath,paint) }
             "SEARCH" -> { c.drawCircle(-2f,-2f,7f,paint);c.drawLine(3f,3f,10f,10f,paint) }
+            "SEND" -> { iconPath.moveTo(-9f,-9f);iconPath.lineTo(11f,0f);iconPath.lineTo(-9f,9f);iconPath.lineTo(-9f,2f);iconPath.lineTo(2f,0f);iconPath.lineTo(-9f,-2f);iconPath.close();paint.style=Paint.Style.FILL;c.drawPath(iconPath,paint) }
+            "DONE" -> { iconPath.moveTo(-9f,0f);iconPath.lineTo(-3f,6f);iconPath.lineTo(9f,-6f);c.drawPath(iconPath,paint) }
+            "FORWARD" -> { iconPath.moveTo(-9f,0f);iconPath.lineTo(9f,0f);iconPath.moveTo(3f,-6f);iconPath.lineTo(9f,0f);iconPath.lineTo(3f,6f);c.drawPath(iconPath,paint) }
             "CLOSE_SEARCH" -> { c.drawLine(-6f,-6f,6f,6f,paint);c.drawLine(6f,-6f,-6f,6f,paint) }
             "HANDWRITING" -> { iconPath.moveTo(-8f,5f);iconPath.lineTo(4f,-9f);iconPath.lineTo(10f,-3f);iconPath.lineTo(-3f,10f);iconPath.lineTo(-10f,12f);iconPath.close();c.drawPath(iconPath,paint);c.drawLine(2f,-7f,8f,-1f,paint) }
             "CLIPBOARD" -> { c.drawRoundRect(-9f,-10f,9f,12f,2f,2f,paint);c.drawRoundRect(-4f,-13f,4f,-7f,1f,1f,paint);c.drawLine(-5f,0f,5f,0f,paint);c.drawLine(-5f,5f,5f,5f,paint) }
@@ -824,7 +834,10 @@ class IosKeyboardView(context: Context) : View(context) {
     private fun accessibleLabel(key: DrawKey): String = when(key.value) {
         "SHIFT" -> if(capsLock) "Khóa chữ hoa" else if(shifted) "Chữ hoa đang bật" else "Chữ hoa"
         "DELETE" -> "Xóa"; "EMOJI" -> "Emoji"; "SPACE" -> "Dấu cách. Giữ để di chuyển con trỏ"
-        "RETURN" -> if(searching)"Xem kết quả emoji"else if(policy.actionLabel=="return") "Xuống dòng" else key.label
+        "RETURN" -> if(searching)"Xem kết quả emoji"else when(policy.actionLabel) {
+            "go" -> "Đi"; "search" -> "Tìm kiếm"; "send" -> "Gửi"; "next" -> "Tiếp theo"; "done" -> "Xong"; "previous" -> "Ô trước"
+            else -> "Xuống dòng"
+        }
         else -> if(key.value.startsWith("GROUP:"))repository?.groups?.getOrNull(key.value.removePrefix("GROUP:").toIntOrNull() ?: -1).orEmpty()else key.label
     }
     private fun sendVirtualEvent(id: Int,type: Int) {

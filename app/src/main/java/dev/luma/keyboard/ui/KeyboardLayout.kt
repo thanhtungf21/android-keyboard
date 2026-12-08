@@ -22,10 +22,12 @@ object KeyboardLayout {
         val androidRows = o.layoutStyle == KeyboardLayoutStyle.GBOARD && usesStandardTextRows(policy, emojiSearch)
         val mergeCommaAndEmoji = o.commaKey && o.emojiKey && o.mergeEmojiComma && !emojiSearch
         val commaHold = if (mergeCommaAndEmoji) "EMOJI" else null
+        // Gboard keeps "?123" in the fields that fall back to the standard rows (password, email, web, emoji search).
+        val modeLabel = if (o.layoutStyle == KeyboardLayoutStyle.GBOARD) "?123" else "123"
         val bottom = if(androidRows) buildList {
             // Gboard style: emoji hides on long-press of comma (merged) or gets its own key beside it (split).
             val splitEmoji = o.emojiKey && !o.mergeEmojiComma && !emojiSearch
-            add(KeySpec("MODE", 1.4f, "?123"))
+            add(KeySpec("MODE", 1.4f, modeLabel))
             add(KeySpec(",", .95f, longPressAction = if (o.emojiKey && o.mergeEmojiComma) "EMOJI" else null))
             if (splitEmoji) add(KeySpec("EMOJI", 1f, "Emoji"))
             add(KeySpec("SPACE", if (splitEmoji) 4.3f else 5.3f, "space"))
@@ -37,8 +39,8 @@ object KeyboardLayout {
             KeySpec("SPACE", 4.75f, "space"),
             KeySpec("."),
             KeySpec("RETURN", 1.75f, policy.actionLabel, longPressAction = if (o.emojiKey && !mergeCommaAndEmoji) "EMOJI" else null)
-        ) else if(policy.password) listOf(KeySpec("MODE",1.5f,"123"),KeySpec("SPACE",6f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else buildList {
-            add(KeySpec("MODE",1.25f,"123"))
+        ) else if(policy.password) listOf(KeySpec("MODE",1.5f,modeLabel),KeySpec("SPACE",6f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else buildList {
+            add(KeySpec("MODE",1.25f,modeLabel))
             val emojiWeight = if (o.emojiKey && !mergeCommaAndEmoji) 1.25f else 0f
             val commaWeight = if (mergeCommaAndEmoji) 1.25f else if (o.commaKey) .8f else 0f
             val periodWeight = if (o.periodKey) .8f else 0f
@@ -63,7 +65,7 @@ object KeyboardLayout {
         return when(mode) {
             LayoutMode.LETTERS -> (if(numberRow(policy,prefs))listOf(letters("1234567890"))else emptyList()) + listOf(letters(alphabet[0]), letters(alphabet[1]), rowWithEdgeKeys("SHIFT", letters(alphabet[2])),
                 // Like Gboard/AOSP LatinIME: "/" for web addresses, "@" for email; hold "." for domain endings.
-                if(policy.email || policy.url) listOf(KeySpec("MODE",1.2f,"123"),KeySpec(if(policy.url) "/" else "@"),KeySpec("."),KeySpec("SPACE",4f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else bottom)
+                if(policy.email || policy.url) listOf(KeySpec("MODE",1.2f,modeLabel),KeySpec(if(policy.url) "/" else "@"),KeySpec("."),KeySpec("SPACE",4f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else bottom)
             LayoutMode.NUMBERS -> listOf(letters("1234567890"), letters("-/:;()₫&@\""), symbolRow("#+="), bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
             LayoutMode.SYMBOLS -> listOf(letters("[]{}#%^*+="), letters("_\\|~<>€£¥•"),symbolRow("123"),bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
             LayoutMode.NUMBER_PAD -> listOf(letters("123"),letters("456"),letters("789"),listOf(
