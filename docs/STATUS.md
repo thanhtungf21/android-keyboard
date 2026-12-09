@@ -2,6 +2,29 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Release 0.8.9 (2026-12-09)
+
+- Bản 0.8.9 (versionCode 43) gồm: xem trước bàn phím ghim ở Giao diện, Bài gõ mẫu trong Gõ thử và âm phím sát VietTelex (commit `ae3534d`, `e264c84`).
+- `assembleRelease`, `testReleaseUnitTest` (245 test, 1 bỏ qua, 0 lỗi) và `lintRelease` (0 lỗi) đạt với JDK 17. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `1905b81d…8dca33`.
+- Chưa cài APK này lên máy ảo hay điện thoại; mọi tính năng trong bản mới chưa thử trên máy.
+
+## Xem trước cố định ở Giao diện và bài gõ mẫu (2026-12-09, chưa thử trên máy)
+
+- Màn **Giao diện** có khung **Xem trước bàn phím** ghim phía trên danh sách cuộn, nên đổi theme, bố cục, kích thước, khoảng cách hàng hay cỡ chữ đều thấy ngay mà không phải cuộn xuống. Có nút Ẩn/Hiện và chọn Dọc/Ngang. Khung cũ nằm cuối trang đã bỏ.
+- Giao diện có mục **Gõ thử bàn phím**; từ đó vào Gõ thử rồi Quay lại sẽ về Giao diện, không về màn chính.
+- **Gõ thử** có **Bài gõ mẫu** (5 câu Telex): hiện phím cần gõ, kết quả mong đợi và trạng thái đúng/sai theo từng ký tự (chữ, không chỉ màu; đọc bằng TalkBack). Có Làm lại và Bài tiếp theo. So khớp không phân biệt hoa/thường để tự viết hoa không bị tính lỗi. Logic ở `settings/TypingPractice.kt`.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (thêm `TypingPracticeTest`, 7 ca) và `lintDebug` đạt với JDK 17. Chưa chạy trên máy ảo hay điện thoại: chưa xem chiều cao khung ghim trên màn nhỏ/xoay ngang, chưa thử bài mẫu bằng IME thật.
+
+## Âm phím sát VietTelex hơn (2026-12-09, chưa thử trên máy)
+
+- Thêm kiểu **Nhẹ nhàng** (công thức `SUBTLE` của VietTelex, 32 ms) và đặt làm mặc định cho cài đặt mới. Người đã lưu kiểu khác giữ nguyên kiểu đó.
+- Âm lượng nay tính bình phương như VietTelex (50% → biên độ 0,25). Mặc định 50%. Giá trị đã lưu được đổi bằng căn bậc hai (`soundCurve` = 2) nên âm lượng nghe như cũ.
+- SoundPool cho 6 tiếng cùng lúc (trước 2), gõ nhanh không cắt tiếng, chuông Máy chữ không đứt.
+- Shift, `?123`, emoji, ngôn ngữ, micro, viết tay, clipboard, dịch, cài đặt dùng tiếng phím chức năng (trầm, dài hơn) ở các kiểu tổng hợp.
+- **Âm của máy** gọi `playSoundEffect(loại)` không kèm âm lượng. Bản có âm lượng dành cho app tự quản việc bật/tắt, có thể bỏ qua cài đặt Âm thanh khi chạm. Thanh âm lượng không còn tác dụng với kiểu này.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (đạt; thêm kiểm tra gain, chuyển đổi âm lượng cũ, mặc định mới) và `lintDebug` đạt với JDK 17. Chưa nghe trên máy; chưa xác nhận Âm của máy tôn trọng Âm thanh khi chạm.
+- Chưa làm (phương án B/C): rung mặc định 30%, rung khi giữ lâu, các kiểu âm và nhạc cụ khác của VietTelex.
+
 ## Release 0.8.8 (2026-12-08)
 
 - Bản 0.8.8 (versionCode 42) gồm: phím cách để trống ở ô mật khẩu (commit `9e9338e`).

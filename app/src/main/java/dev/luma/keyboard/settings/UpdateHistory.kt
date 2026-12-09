@@ -8,6 +8,11 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(43, "0.8.9", listOf(
+        "Màn Giao diện có khung xem trước bàn phím ghim phía trên: đổi theme, bố cục hay kích thước là thấy ngay. Có nút Ẩn/Hiện và chọn Dọc/Ngang.",
+        "Gõ thử có Bài gõ mẫu: hiện phím cần gõ, kết quả mong đợi và báo đúng/sai theo từng ký tự. Từ Giao diện vào Gõ thử rồi Quay lại sẽ về Giao diện.",
+        "Âm phím gần VietTelex hơn: thêm kiểu Nhẹ nhàng (mặc định cho cài đặt mới), âm lượng chỉnh mượt hơn, gõ nhanh không cắt tiếng, phím chức năng có tiếng riêng.",
+    )),
     KeyboardRelease(42, "0.8.8", listOf(
         "Ô mật khẩu để trống phím cách, không còn ghi tên ngôn ngữ đang chọn. Mật khẩu vẫn gõ đúng phím tiếng Anh như trước.",
     )),

@@ -273,6 +273,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 
 ## Chữ trên phím (2026-12-08)
 
+- [~] Âm phím sát VietTelex: kiểu Nhẹ nhàng mặc định, âm lượng bình phương, 6 tiếng cùng lúc, tiếng phím chức năng cho Shift/?123/emoji, Âm của máy không kèm âm lượng. Build, unit test, lint đạt. Chưa nghe trên máy. Còn lại: rung mặc định 30%, rung giữ lâu, thêm kiểu âm.
 - [~] Phím Enter dùng icon theo action (như VietTelex) và Gboard style giữ `?123` ở ô email, web, mật khẩu, tìm emoji. Build, 237 unit test (1 bỏ qua) và lint 0 lỗi đạt; ảnh Robolectric đã xem. Phát hành trong 0.8.7. Chưa thử trên máy.
 - [~] Ô mật khẩu để trống phím cách. Build, 238 unit test (1 bỏ qua) và lint 0 lỗi đạt. Phát hành trong 0.8.8; đã xem trên máy ảo API 35. Chưa thử trên điện thoại.
 
@@ -283,3 +284,4 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 ## Phiên xem giao diện và gõ thử (2026-12-08)
 
 - [ ] Xem giao diện bàn phím và gõ thử theo kịch bản trong [preview-typing-test](systems/preview-typing-test.md). Gộp luôn các mục đang chờ thử trên máy (0.8.5–0.8.8). Chưa chạy.
+- [~] Xem trước bàn phím ghim trên màn Giao diện và Bài gõ mẫu trong Gõ thử. Build, unit test và lint đạt; phát hành trong 0.8.9. Còn kiểm trên máy: chiều cao khung ghim ở màn nhỏ và xoay ngang, gõ bài mẫu bằng IME thật.
