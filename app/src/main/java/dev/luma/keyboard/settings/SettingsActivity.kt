@@ -46,6 +46,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -134,7 +136,11 @@ class SettingsActivity : ComponentActivity() {
                 scope.launch { store.markUpdateHistorySeen(BuildConfig.VERSION_CODE) }
             }
             val scrollStates=remember { mutableMapOf<Int,ScrollState>() }
-            BackHandler(enabled=screen!=0) { screen=0 }
+            var practiceFrom by rememberSaveable { mutableIntStateOf(0) }
+            var previewOpen by rememberSaveable { mutableStateOf(true) }
+            var previewLandscape by rememberSaveable { mutableStateOf(false) }
+            val goBack: () -> Unit = { if(screen==1 && practiceFrom!=0) { screen=practiceFrom;practiceFrom=0 } else screen=0 }
+            BackHandler(enabled=screen!=0,onBack=goBack)
             CompositionLocalProvider(LocalPalette provides palette) {
                 Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
                     val title=when(screen) { 1->"Gõ thử";2->"Ngôn ngữ";3->"Giao diện";4->"Phản hồi bàn phím";5->"Quyền riêng tư";6->"Bàn phím một tay";7->"Nguồn và giấy phép";8->"Viết tay";9->"Lựa chọn ưu tiên";10->"Chỉnh sửa và đề xuất";11->"Từ điển cá nhân";12->"Bảng nhớ tạm";13->"Nhập bằng giọng nói";14->"Dịch";UPDATE_HISTORY_SCREEN->"Lịch sử cập nhật";BACKUP_SCREEN->"Sao lưu và khôi phục";else->appName }
@@ -154,9 +160,10 @@ class SettingsActivity : ComponentActivity() {
                             }
                             Label(title, 17, true)
                         }
-                        if(screen!=0) Box(Modifier.align(Alignment.CenterStart).size(48.dp).semantics { contentDescription="Quay lại $appName" }.clickable(role=Role.Button) { screen=0 },contentAlignment=Alignment.Center) { Chevron(false,palette.accent) }
+                        if(screen!=0) Box(Modifier.align(Alignment.CenterStart).size(48.dp).semantics { contentDescription="Quay lại $appName" }.clickable(role=Role.Button,onClick=goBack),contentAlignment=Alignment.Center) { Chevron(false,palette.accent) }
                         if(screen==0) Box(Modifier.align(Alignment.CenterEnd).heightIn(min=48.dp).clickable(role=Role.Button) { screen=1 }.padding(horizontal=12.dp,vertical=14.dp)) { Label("Gõ thử",17,color=palette.accent) }
                     }
+                    if(screen==3) LivePreview(prefs,previewOpen,previewLandscape,{ previewOpen=!previewOpen },{ previewLandscape=it })
                     Column(Modifier.weight(1f).verticalScroll(scrollStates.getOrPut(screen){ScrollState(0)}).padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
                         Spacer(Modifier.height(0.dp))
                         if(screen==0) {
@@ -283,8 +290,8 @@ class SettingsActivity : ComponentActivity() {
                                     }
                                 }
                             }
-                            KeyboardSizePreview(prefs)
                             Footnote("Chiều cao dọc và ngang được lưu riêng. Mặt phím lớn làm khe hở nhỏ hơn; vùng chạm vẫn liền nhau. Nếu màn hình không đủ chỗ, Bàn phím tự thu chiều cao để giữ các nút ở đáy.")
+                            Group("") { SettingsLink("Gõ thử bàn phím","") { practiceFrom=3;screen=1 } }
                             Group("") {SettingsLink("Khôi phục kích thước mặc định","") {scope.launch {store.save(prefs.copy(rowHeight=54,landscapeRowHeight=36,keyScale=100,verticalGap=6,bottomSpacingDp=0,options=prefs.options.copy(systemFontSize=true,fontSize=100)))}}}
                             FontOptions(prefs.options) { scope.launch { store.save(prefs.copy(options=it)) } }
                         } else if(screen==9) {
@@ -400,6 +407,7 @@ class SettingsActivity : ComponentActivity() {
                             HandwritingSettings(prefs) { next -> scope.launch { store.save(next) } }
                         } else if(screen==1) {
                             Label("Ví dụ Telex: tieengs Vieetj → tiếng Việt. VNI: tie6ng1 Vie6t5. Văn bản thử chỉ nằm trong màn hình này.",15,color=palette.secondary)
+                            PracticeCard()
                             TrialField("Văn bản",InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,EditorInfo.IME_FLAG_NO_ENTER_ACTION,112)
                             TrialField("Email",InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
                             TrialField("Địa chỉ web",InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
@@ -469,17 +477,53 @@ private fun UpdateHistoryScreen() {
         }
     }
 }
-@Composable private fun KeyboardSizePreview(prefs: KeyboardPreferences) {
-    var horizontal by remember {mutableStateOf(false)}
+/** Keyboard preview pinned above the Giao diện settings so every change is visible while scrolling. */
+@Composable private fun LivePreview(prefs: KeyboardPreferences,open: Boolean,horizontal: Boolean,toggle: ()->Unit,setHorizontal: (Boolean)->Unit) {
     val p=LocalPalette.current
-    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Group("XEM TRƯỚC") {Choices(listOf(false,true),horizontal,{if(it)"Xoay ngang" else "Dựng dọc"}) {horizontal=it}}
-        Column(Modifier.clip(RoundedCornerShape(12.dp)).background(p.surface)) {
-            KeyboardPreview(prefs, horizontal)
+    Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f).heightIn(min=48.dp).clickable(role=Role.Button,onClick=toggle).semantics { stateDescription=if(open) "Đang hiện" else "Đang ẩn" },contentAlignment=Alignment.CenterStart) {
+                Label(if(open) "Xem trước bàn phím · Ẩn" else "Xem trước bàn phím · Hiện",15,true,p.accent)
+            }
+            if(open) for(land in listOf(false,true)) Box(Modifier.heightIn(min=48.dp).selectable(land==horizontal,role=Role.RadioButton) { setHorizontal(land) }.padding(horizontal=10.dp),contentAlignment=Alignment.Center) {
+                Label(if(land) "Ngang" else "Dọc",15,land==horizontal,if(land==horizontal) p.accent else p.secondary)
+            }
+        }
+        if(open) Column(Modifier.clip(RoundedCornerShape(12.dp)).background(p.surface)) {
+            KeyboardPreview(prefs,horizontal)
             PreviewNavigationBar()
         }
-        Footnote("Thay đổi được áp dụng ngay. Dùng Gõ thử ở màn hình chính để thử cảm giác chạm.")
     }
+}
+
+@Composable private fun PracticeCard() {
+    val p=LocalPalette.current
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    var attempt by rememberSaveable { mutableIntStateOf(0) }
+    var typed by remember { mutableStateOf("") }
+    val samples=TypingPractice.samples
+    val sample=samples[index]
+    val progress=TypingPractice.progress(sample.expected,typed)
+    val wrong=Color(0xFFD93025)
+    Group("BÀI GÕ MẪU ${index+1}/${samples.size}") {
+        Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Label("Gõ các phím (Telex)",13,color=p.secondary)
+            Label(sample.keys,20,true)
+            Label("Kết quả mong đợi",13,color=p.secondary)
+            Label(sample.expected,17)
+            Label(when {
+                progress.done -> "Đúng rồi. Bấm Bài tiếp theo."
+                progress.wrongAt!=null -> "Sai ở ký tự ${progress.wrongAt+1}. Xóa và gõ lại từ đó."
+                typed.isBlank() -> "Chạm ô bên dưới rồi gõ."
+                else -> "Đã đúng ${progress.matched}/${progress.total} ký tự."
+            },15,true,when { progress.done -> p.accent;progress.wrongAt!=null -> wrong;else -> p.secondary },Modifier.semantics { liveRegion=LiveRegionMode.Polite })
+        }
+        Separator()
+        SettingsLink("Làm lại bài này","") { attempt++ }
+        Separator()
+        SettingsLink("Bài tiếp theo","${(index+1)%samples.size+1}/${samples.size}") { index=(index+1)%samples.size;attempt++ }
+    }
+    TrialField("Ô gõ bài mẫu",InputType.TYPE_CLASS_TEXT,EditorInfo.IME_ACTION_DONE,onText={ typed=it },resetKey=index*1000+attempt)
 }
 
 @Composable private fun KeyboardPreview(
@@ -1017,7 +1061,7 @@ private fun UpdateHistoryScreen() {
         }
     }
 }
-@Composable private fun TrialField(label: String,type: Int,options: Int=EditorInfo.IME_ACTION_NEXT,minHeight: Int=56) {
+@Composable private fun TrialField(label: String,type: Int,options: Int=EditorInfo.IME_ACTION_NEXT,minHeight: Int=56,onText: (String)->Unit={},resetKey: Any?=null) {
     val p=LocalPalette.current
     val requester=remember { BringIntoViewRequester() }
     val scope=rememberCoroutineScope()
@@ -1036,6 +1080,7 @@ private fun UpdateHistoryScreen() {
             scope.launch { requester.bringIntoView(androidx.compose.ui.geometry.Rect(left,top.toFloat(),left+2f,bottom.toFloat())) }
         }
     }
+    LaunchedEffect(resetKey) { editor?.setText("") }
     LaunchedEffect(imeBottom,focused) { if(imeBottom>0 && focused)editor?.let(::revealCaret) }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Label(label,14,true,p.secondary)
@@ -1053,7 +1098,7 @@ private fun UpdateHistoryScreen() {
             addTextChangedListener(object: android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?,start: Int,count: Int,after: Int) {}
                 override fun onTextChanged(s: CharSequence?,start: Int,before: Int,count: Int) {}
-                override fun afterTextChanged(s: android.text.Editable?) { revealCaret(this@apply) }
+                override fun afterTextChanged(s: android.text.Editable?) { onText(s?.toString().orEmpty());revealCaret(this@apply) }
             })
             background=GradientDrawable().apply { cornerRadius=12*resources.displayMetrics.density }
         } },update={ edit ->
