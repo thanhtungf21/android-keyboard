@@ -31,9 +31,12 @@ internal object KeySoundSynth {
     private fun t(amp: Double, f0: Double, fEnd: Double, glide: Double = 0.008, tau: Double, delay: Double = 0.0) = Tone(amp, delay, f0, fEnd, glide, tau)
     private fun n(amp: Double, hp: Double = 120.0, lp: Double, tau: Double, delay: Double = 0.0) = Noise(amp, delay, hp, lp, tau)
 
-    val styles = listOf(KeySoundStyle.WOOD, KeySoundStyle.MECHANICAL, KeySoundStyle.TYPEWRITER, KeySoundStyle.BUBBLE)
+    val styles = listOf(KeySoundStyle.SUBTLE, KeySoundStyle.WOOD, KeySoundStyle.MECHANICAL, KeySoundStyle.TYPEWRITER, KeySoundStyle.BUBBLE)
 
     fun baseRecipe(style: KeySoundStyle): Recipe = when (style) {
+        KeySoundStyle.SUBTLE -> Recipe(
+            listOf(t(1.0, 500.0, 360.0, tau = 0.007), t(0.24, 1050.0, 900.0, tau = 0.0025)),
+            listOf(n(0.30, lp = 1900.0, tau = 0.002)), 0.0016, 0.032, 2600.0, 0.80)
         KeySoundStyle.WOOD -> Recipe(
             listOf(t(1.0, 640.0, 590.0, tau = 0.009), t(0.28, 640 * 2.72, 590 * 2.72, tau = 0.0026)),
             listOf(n(0.30, lp = 2400.0, tau = 0.0014)), 0.0009, 0.042, 3800.0, 0.80)
@@ -74,9 +77,10 @@ internal object KeySoundSynth {
             t(0.25, 1568 * 2.76, 1568 * 2.76, tau = 0.02, delay = 0.012)), duration = 0.28, peak = 0.60)
     }
 
-    /** VietTelex seeds by its own enum order (wood 1, mechanical 2, typewriter 3, bubble 4), kept so the clicks match. */
+    /** VietTelex seeds by its own enum order (subtle 0, wood 1, mechanical 2, typewriter 3, bubble 4), kept so the clicks match. */
     fun seed(style: KeySoundStyle, kind: Kind): Int {
         val index = when (style) {
+            KeySoundStyle.SUBTLE -> 0
             KeySoundStyle.WOOD -> 1
             KeySoundStyle.MECHANICAL -> 2
             KeySoundStyle.TYPEWRITER -> 3

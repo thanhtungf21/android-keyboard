@@ -754,12 +754,14 @@ class LumaInputMethodService : InputMethodService() {
     // Resolved once: feedback runs on every key-down, before the key is processed.
     private val keyboardSounds = KeyboardSounds(this)
     private val keyVibrator = KeyVibrator(this)
+    private val MODIFIER_KEYS = setOf("SHIFT","MODE","SYMBOLS","EMOJI","LANG","VOICE","HANDWRITING","CLIPBOARD","TRANSLATE","SETTINGS")
     private fun feedback(key: String, repeat: Boolean) {
         if (preferences.sound) {
             val sound = when (key) {
                 "SPACE" -> KeySound.SPACE
                 "DELETE" -> KeySound.DELETE
                 "RETURN" -> KeySound.RETURN
+                in MODIFIER_KEYS -> KeySound.MODIFIER
                 else -> KeySound.PRESS
             }
             keyboardSounds.play(preferences.options.keySoundStyle, preferences.options.soundVolume, sound)

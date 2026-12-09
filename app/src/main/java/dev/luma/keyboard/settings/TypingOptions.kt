@@ -7,6 +7,8 @@ enum class KeyboardLayoutStyle(val label: String) {
 }
 
 enum class KeySoundStyle(val label: String) {
+    // Default, ported from VietTelex "Nhẹ nhàng" (audio/KeySoundSynth.kt).
+    SUBTLE("Nhẹ nhàng"),
     TKEYBOARD("default TKeyboard sound"),
     LIGHT("Tiếng nhẹ"),
     DEEP("Tiếng trầm"),
@@ -37,7 +39,7 @@ data class TypingOptions(
     val longPressSymbols: Boolean=false,
     val flickSymbols: Boolean=false,
     val flickThreshold: Int=24,
-    val soundVolume: Int=25,
+    val soundVolume: Int=50,
     val longPressDelay: Int=420,
     val capsLock: Boolean=true,
     val deleteGlideWord: Boolean=true,
@@ -65,7 +67,7 @@ data class TypingOptions(
     val recentEmojiStrip: Boolean=false,
     val layoutStyle: KeyboardLayoutStyle=KeyboardLayoutStyle.IOS,
     val translationEnabled: Boolean=false,
-    val keySoundStyle: KeySoundStyle = KeySoundStyle.TKEYBOARD,
+    val keySoundStyle: KeySoundStyle = KeySoundStyle.SUBTLE,
     /** Small corner hints on keys (digits, symbols, emoji badge); long-press still works when off. */
     val keyHints: Boolean = true,
     /** Emoji on long-press of the comma key (true) or as its own key beside it (false). */

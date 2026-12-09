@@ -47,5 +47,8 @@ class KeyHapticsTest {
         assertEquals(AudioManager.FX_KEYPRESS_SPACEBAR, KeyboardSounds.systemEffect(KeySound.SPACE))
         assertEquals(AudioManager.FX_KEYPRESS_DELETE, KeyboardSounds.systemEffect(KeySound.DELETE))
         assertEquals(AudioManager.FX_KEYPRESS_RETURN, KeyboardSounds.systemEffect(KeySound.RETURN))
+        assertEquals(AudioManager.FX_KEYPRESS_STANDARD, KeyboardSounds.systemEffect(KeySound.MODIFIER))
+        assertEquals(0.25f, KeyboardSounds.gain(50), 1e-6f)
+        assertEquals(1f, KeyboardSounds.gain(100), 1e-6f)
     }
 }

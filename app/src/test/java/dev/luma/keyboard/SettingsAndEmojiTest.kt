@@ -22,7 +22,7 @@ class SettingsAndEmojiTest {
         assertFalse(prefs.options.voiceEnabled)
         assertFalse(prefs.options.translationEnabled)
         assertFalse(prefs.options.suggestionStrip)
-        assertEquals(KeySoundStyle.TKEYBOARD, prefs.options.keySoundStyle)
+        assertEquals(KeySoundStyle.SUBTLE, prefs.options.keySoundStyle)
     }
 
     @Test fun settingsAndEmojiRecentsPersistThroughDatastore() = runBlocking {
@@ -65,12 +65,15 @@ class SettingsAndEmojiTest {
         assertEquals(systemHaptics,OptionsCodec.decode(OptionsCodec.encode(systemHaptics)))
         assertEquals(TypingOptions(),OptionsCodec.decode("broken"))
         assertEquals(KeyboardLayoutStyle.IOS, OptionsCodec.decode("{\"layoutVersion\":4}").layoutStyle)
-        assertEquals(KeySoundStyle.TKEYBOARD, OptionsCodec.decode("""{"layoutVersion":4}""").keySoundStyle)
-        assertEquals(KeySoundStyle.TKEYBOARD, OptionsCodec.decode("""{"keySoundStyle":"unknown"}""").keySoundStyle)
+        assertEquals(KeySoundStyle.SUBTLE, OptionsCodec.decode("""{"layoutVersion":4}""").keySoundStyle)
+        assertEquals(KeySoundStyle.SUBTLE, OptionsCodec.decode("""{"keySoundStyle":"unknown"}""").keySoundStyle)
         for (style in KeySoundStyle.entries) {
             val options = o.copy(keySoundStyle = style)
             assertEquals(options, OptionsCodec.decode(OptionsCodec.encode(options)))
         }
+        assertEquals(50,OptionsCodec.decode("{}").soundVolume)
+        assertEquals(50,OptionsCodec.decode("""{"soundVolume":25}""").soundVolume)
+        assertEquals(25,OptionsCodec.decode("""{"soundVolume":25,"soundCurve":2}""").soundVolume)
         val clamped=OptionsCodec.decode("{\"fontSize\":9999,\"longPressDelay\":-5,\"font\":\"bad\"}")
         assertEquals(140,clamped.fontSize);assertEquals(200,clamped.longPressDelay);assertEquals("Inter",clamped.font)
     }
