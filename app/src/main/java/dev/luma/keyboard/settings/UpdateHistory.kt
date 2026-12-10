@@ -8,6 +8,10 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(44, "0.8.10", listOf(
+        "Bố cục Gboard sát ảnh Gboard hơn: khe giữa các phím rộng hơn, hàng phím dưới cân lại (phím cách hẹp hơn, Enter rộng hơn).",
+        "Biểu tượng đổi ngôn ngữ nhỏ lại, và có nút Ẩn bàn phím ở góc phải hàng chân.",
+    )),
     KeyboardRelease(43, "0.8.9", listOf(
         "Màn Giao diện có khung xem trước bàn phím ghim phía trên: đổi theme, bố cục hay kích thước là thấy ngay. Có nút Ẩn/Hiện và chọn Dọc/Ngang.",
         "Gõ thử có Bài gõ mẫu: hiện phím cần gõ, kết quả mong đợi và báo đúng/sai theo từng ký tự. Từ Giao diện vào Gõ thử rồi Quay lại sẽ về Giao diện.",

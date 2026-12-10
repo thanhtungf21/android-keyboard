@@ -9,6 +9,12 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 - Thêm `TouchParams.minPrior` (mặc định 0) và `TouchFormulaResearchTest.gboardIdeas`.
 - Kiểm chứng: `assembleDebug` và `lintDebug` (0 lỗi) đạt với JDK 17 (`~/.jdks/jdk-17.0.21.1+2`). `testDebugUnitTest`: 246 test, 2 bỏ qua, 1 lỗi ở `KeyboardLayoutTest.gboardTextRowsUseWideSpaceAndHoldCommaForEmoji`, do thay đổi chưa commit trong `KeyboardLayout.kt`/`IosKeyboardView.kt` (khe phím Gboard style) không thuộc lượt này; trên HEAD sạch test này đạt.
 
+## Release 0.8.10 (2026-12-10)
+
+- Bản 0.8.10 (versionCode 44) gồm: bố cục Gboard sát ảnh tham chiếu, icon địa cầu nhỏ lại và nút Ẩn bàn phím (commit `9bcc3f9`).
+- `assembleRelease`, `testReleaseUnitTest` (246 test, 2 bỏ qua, 0 lỗi) và `lintRelease` (0 lỗi) đạt với JDK 17. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `73bc66d1…0f0a`.
+- Chưa cài APK này lên máy ảo hay điện thoại; thay đổi bố cục chưa thử trên máy.
+
 ## Kích thước phím Gboard style theo ảnh tham chiếu (2026-12-10, chưa thử trên máy)
 
 - Theo ảnh Gboard của tungnt: khe ngang mỗi bên phím 2,4 → 3,3 đơn vị; khe dọc tối thiểu 5 đơn vị ở Gboard style (thanh Khe dọc dưới 5 không còn thu nhỏ khe ở kiểu này; vùng chạm nâng lên hàng trên dùng cùng giá trị).
