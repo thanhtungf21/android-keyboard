@@ -17,6 +17,7 @@ data class TouchKey(val letter: Char,val left: Float,val top: Float,val right: F
  * - Anchor: a tap in the central [anchor]×[anchor] box of the touched key is always that key.
  * - A neighbour can only win inside its own key grown by [growX]/[growY], when it is [minRatio]× more likely
  *   than the touched key, and beats it by [margin] nats. Defaults come from docs/systems/smart-touch.md.
+ * - [minPrior]: a neighbour also needs at least this share of the next-key probability (absolute floor).
  */
 data class TouchParams(
     val anchor: Float=.30f,
@@ -27,7 +28,8 @@ data class TouchParams(
     val margin: Double=.10,
     val growX: Float=.18f,
     val growY: Float=.12f,
-    val minRatio: Double=1.5
+    val minRatio: Double=1.5,
+    val minPrior: Double=0.0
 ) {
     companion object {
         /** Tuned by TouchFormulaResearchTest (docs/systems/smart-touch.md). Telex/VNI keep the conservative shape:
@@ -59,7 +61,7 @@ class TouchDecoder(private val keys: List<TouchKey>,private val params: TouchPar
             if(key.letter==physical || key.width<=0 || key.height<=0)continue
             // Bounded growth; never jump across a full key.
             if(x<key.left-p.growX*key.width || x>key.right+p.growX*key.width || y<key.top-p.growY*key.height || y>key.bottom+p.growY*key.height)continue
-            if(prior(key.letter)<=originalPrior*p.minRatio)continue
+            if(prior(key.letter)<=originalPrior*p.minRatio || prior(key.letter)<p.minPrior)continue
             val candidate=score(key)
             if(candidate>bestScore){best=key.letter;bestScore=candidate}
         }

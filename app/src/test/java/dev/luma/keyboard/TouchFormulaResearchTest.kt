@@ -110,4 +110,42 @@ class TouchFormulaResearchTest {
         }
         val file=File("build/reports/touch-formula-research.txt");file.parentFile?.mkdirs();file.writeText(out.toString());println(out)
     }
+
+    /**
+     * Ideas taken from the names of Gboard's public phenotype flags (values seen in Gboard_Pro's baseline catalog):
+     * - key_gaussian_height_multiplier 0.7: vertical spread narrower than horizontal (σy·h = 0.7·σx·w → σy≈0.21 on this grid).
+     * - min_lm_score_for_best_key_consideration 0.005: a neighbour needs an absolute next-key probability floor.
+     * Tuned on the train corpus, reported on the held-out corpus. Vietnamese (Telex) is the target; English is shown for reference.
+     */
+    @Test fun gboardIdeas() {
+        assumeTrue(System.getenv("LUMA_TOUCH_RESEARCH")!=null)
+        val out=StringBuilder()
+        for(l in listOf(InputLanguage.TELEX,InputLanguage.ENGLISH)) {
+            val words=lexicon(l);val model=NextKeyModel(words);val grid=keys(l);val cache=HashMap<String,Map<Char,Double>>()
+            val train=corpus(l,words,1500,11);val test=corpus(l,words,4000,29)
+            val base=TouchParams.forLanguage(l)
+            val scored=noises.filter { it.name!="high" }
+            fun objective(p: TouchParams)=scored.map { n -> val s=run(l,model,grid,train,n,p,true,101,cache);s.keyRate+.5*s.harmed*100.0/s.taps }.average()
+            val variants=ArrayList<Pair<String,TouchParams>>()
+            for(sy in listOf(base.sigmaY,.30,.24,.21))for(floor in listOf(0.0,.005,.01,.02))for(lambda in listOf(base.lambda,base.lambda+.12))
+                variants+="σy=$sy minPrior=$floor λ=$lambda" to base.copy(sigmaY=sy,minPrior=floor,lambda=lambda)
+            val ranked=variants.map { Triple(it.first,it.second,objective(it.second)) }.sortedBy { it.third }
+            out.appendLine("== $l train objective (lower is better); baseline=%.3f".format(objective(base)))
+            ranked.take(8).forEach { out.appendLine("  %.3f  %s".format(it.third,it.first)) }
+            fun bestWhere(filter: (TouchParams)->Boolean)=ranked.first { filter(it.second) }
+            val picks=listOf(
+                Triple("baseline",base,"current"),
+                bestWhere { it.minPrior==0.0 && it.lambda==base.lambda }.let { Triple("σy only",it.second,it.first) },
+                bestWhere { it.sigmaY==base.sigmaY && it.lambda==base.lambda }.let { Triple("minPrior only",it.second,it.first) },
+                ranked.first().let { Triple("best combined",it.second,it.first) })
+            out.appendLine("-- $l held-out (corpus seed 29, noise seed 301)")
+            for((name,params,label) in picks) {
+                out.appendLine("  [$name] $label")
+                noises.forEach { n -> val s=run(l,model,grid,test,n,params,true,301,cache)
+                    out.appendLine("    %-9s key %.2f%% → %.2f%%  word %.2f%% → %.2f%%  rescued %d harmed %d".format(n.name,s.fixedRate,s.keyRate,s.fixedWordRate,s.wordRate,s.rescued,s.harmed)) }
+            }
+            out.appendLine()
+        }
+        val file=File("build/reports/touch-gboard-ideas.txt");file.parentFile?.mkdirs();file.writeText(out.toString());println(out)
+    }
 }

@@ -53,6 +53,24 @@ score(k) = -½·((x−cx_k)/(σx·w_k))² − ½·((y−cy_k)/(σy·h_k))²  +  
 
 Đây là mô phỏng, không phải đo trên người thật. Chạm thật có lệch hệ thống theo từng người và từng tư thế cầm.
 
+## Thử ý tưởng từ Gboard (2026-12-10, không đổi tham số)
+Gboard_Pro chỉ đặt giá trị cho cờ phenotype của Gboard; bộ giải mã và mô hình của Google là mã đóng, không lấy được. Hai cờ có ý nghĩa đoán được từ tên đã được thử trong `TouchFormulaResearchTest.gboardIdeas` (`LUMA_TOUCH_RESEARCH=1`, kết quả ở `app/build/reports/touch-gboard-ideas.txt`):
+- `key_gaussian_height_multiplier 0.7`: σ dọc hẹp hơn σ ngang. Thử σy 0.38 / 0.30 / 0.24 / 0.21.
+- `min_lm_score_for_best_key_consideration 0.005`: phím lân cận cần xác suất kế tiếp tối thiểu. Thêm `TouchParams.minPrior` (mặc định 0), thử 0 / 0.005 / 0.01 / 0.02.
+- Kèm λ hiện tại và λ+0.12. 32 tổ hợp chọn trên tập train, báo trên tập kiểm tra.
+
+Kết quả Telex trên tập kiểm tra (lỗi phím; lỗi từ; số chạm đúng bị đổi sai):
+| | mid | thumb | high |
+|---|---|---|---|
+| Hiện tại | 5.26%; 20.45%; 105 | 6.16%; 23.48%; 114 | 15.47%; 48.98% |
+| σy 0.24 | 5.23%; 20.43%; 95 | 6.23%; 23.88%; 104 | 15.64%; 49.60% |
+| minPrior 0.02 | 5.31%; 20.60%; 102 | 6.24%; 23.78%; 112 | 15.55%; 49.18% |
+| σy 0.24 + minPrior 0.02 | 5.28%; 20.58%; 93 | 6.31%; 24.15%; 103 | 15.73%; 49.83% |
+
+σy hẹp giảm khoảng 10% số chạm đúng bị đổi sai nhưng tăng lỗi ở mức thumb và high; minPrior không giúp. Chênh lệch nằm trong cỡ nhiễu mô phỏng (≤0.1 điểm ở mid), và mô hình nhiễu tự giả định σ dọc hẹp nên kết quả về σy phụ thuộc giả định đó. Quyết định: giữ tham số cũ. English cũng không có cải thiện đáng kể (σy 0.24 + λ 0.72: mid 3.83% → 3.70% nhưng hỏng 58 → 72).
+
+Không thử được bằng mô phỏng: `key_correction_speed_limit_millis` (cần thời gian giữa các lần chạm) và `enable_biasing_for_past_corrections` (cần dữ liệu sửa thật của người dùng).
+
 ## Thay đổi so với 0.6.0
 - Có xác suất cho chữ đầu từ. Trước đây phím đầu tiên của mỗi từ không được hỗ trợ.
 - Xác suất được tính đồng bộ ngay lúc chạm, có cache theo tiền tố. Trước đây chúng được xóa ở mỗi phím rồi tính lại bất đồng bộ, nên khi gõ nhanh có thể giải mã với bảng rỗng.
