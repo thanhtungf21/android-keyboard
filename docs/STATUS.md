@@ -2,6 +2,21 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Thử ý tưởng chạm phím từ Gboard (2026-12-10, chỉ mô phỏng)
+
+- Gboard_Pro (clone ở `../Gboard_Pro`) không có cơ chế sửa lỗi gõ để mang về: chỉ đặt giá trị cờ phenotype cho bộ giải mã đóng của Google, không có cờ riêng tiếng Việt.
+- Đã thử hai ý từ tên cờ (σ dọc hẹp như `key_gaussian_height_multiplier 0.7`, ngưỡng `min_lm_score_for_best_key_consideration`) trên mô phỏng Telex. Không cải thiện ngoài nhiễu: σy 0.24 giảm chạm bị đổi sai 105 → 95 ở mức mid nhưng tăng lỗi ở thumb/high. Giữ nguyên tham số; hành vi trên máy không đổi. Chi tiết ở `docs/systems/smart-touch.md`.
+- Thêm `TouchParams.minPrior` (mặc định 0) và `TouchFormulaResearchTest.gboardIdeas`.
+- Kiểm chứng: `assembleDebug` và `lintDebug` (0 lỗi) đạt với JDK 17 (`~/.jdks/jdk-17.0.21.1+2`). `testDebugUnitTest`: 246 test, 2 bỏ qua, 1 lỗi ở `KeyboardLayoutTest.gboardTextRowsUseWideSpaceAndHoldCommaForEmoji`, do thay đổi chưa commit trong `KeyboardLayout.kt`/`IosKeyboardView.kt` (khe phím Gboard style) không thuộc lượt này; trên HEAD sạch test này đạt.
+
+## Kích thước phím Gboard style theo ảnh tham chiếu (2026-12-10, chưa thử trên máy)
+
+- Theo ảnh Gboard của tungnt: khe ngang mỗi bên phím 2,4 → 3,3 đơn vị; khe dọc tối thiểu 5 đơn vị ở Gboard style (thanh Khe dọc dưới 5 không còn thu nhỏ khe ở kiểu này; vùng chạm nâng lên hàng trên dùng cùng giá trị).
+- Hàng dưới Gboard: `?123` 1,5 · `,` 1 · dấu cách 4,9 (3,9 khi tách Emoji) · `.` 1 · Enter 1,6 (trước 1,4 / 0,95 / 5,3 / 0,95 / 1,4).
+- Biểu tượng quả địa cầu (đổi ngôn ngữ) thu từ 1,18 xuống 0,86 lần ở Gboard style (~44 → ~32 px như ảnh 2).
+- Thêm nút **Ẩn bàn phím** (chevron xuống) ở góc phải hàng chân, chỉ Gboard style, không hiện ở emoji, tìm emoji và khi công cụ nằm ở lề ngang (`HIDE` → `requestHideSelf`). Các công cụ khác chừa 64 đơn vị bên phải.
+- Số đo lấy từ ảnh chụp, chưa so trên máy. Kiểm chứng (2026-12-10): `assembleDebug`, `testDebugUnitTest` (246 test, 2 bỏ qua, 0 lỗi) và `lintDebug` đạt với JDK 17. Chưa thử trên máy ảo hay điện thoại.
+
 ## Release 0.8.9 (2026-12-09)
 
 - Bản 0.8.9 (versionCode 43) gồm: xem trước bàn phím ghim ở Giao diện, Bài gõ mẫu trong Gõ thử và âm phím sát VietTelex (commit `ae3534d`, `e264c84`).

@@ -27,12 +27,12 @@ object KeyboardLayout {
         val bottom = if(androidRows) buildList {
             // Gboard style: emoji hides on long-press of comma (merged) or gets its own key beside it (split).
             val splitEmoji = o.emojiKey && !o.mergeEmojiComma && !emojiSearch
-            add(KeySpec("MODE", 1.4f, modeLabel))
-            add(KeySpec(",", .95f, longPressAction = if (o.emojiKey && o.mergeEmojiComma) "EMOJI" else null))
+            add(KeySpec("MODE", 1.5f, modeLabel))
+            add(KeySpec(",", 1f, longPressAction = if (o.emojiKey && o.mergeEmojiComma) "EMOJI" else null))
             if (splitEmoji) add(KeySpec("EMOJI", 1f, "Emoji"))
-            add(KeySpec("SPACE", if (splitEmoji) 4.3f else 5.3f, "space"))
-            add(KeySpec(".", .95f))
-            add(KeySpec("RETURN", 1.4f, policy.actionLabel))
+            add(KeySpec("SPACE", if (splitEmoji) 3.9f else 4.9f, "space"))
+            add(KeySpec(".", 1f))
+            add(KeySpec("RETURN", 1.6f, policy.actionLabel))
         } else if(compact) listOf(
             KeySpec("MODE", 1.5f, "123", longPressAction = if (o.emojiKey) "SETTINGS" else null),
             KeySpec(",", longPressAction = commaHold),

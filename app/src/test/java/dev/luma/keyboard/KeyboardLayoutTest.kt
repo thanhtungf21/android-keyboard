@@ -66,7 +66,7 @@ class KeyboardLayoutTest {
             val rows=KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(1),prefs=prefs)
             assertEquals(listOf("MODE", ",", "SPACE", ".", "RETURN"),rows.last().map { it.value })
             assertEquals("?123",rows.last().first().label)
-            assertEquals(listOf(1.4f,.95f,5.3f,.95f,1.4f),rows.last().map { it.weight })
+            assertEquals(listOf(1.5f,1f,4.9f,1f,1.6f),rows.last().map { it.weight })
             assertEquals(if(emoji) "EMOJI" else null,rows.last()[1].longPressAction)
             for (type in listOf(0x81,0x21,0x11,2,3)) {
                 val policy=EditorPolicy(type)

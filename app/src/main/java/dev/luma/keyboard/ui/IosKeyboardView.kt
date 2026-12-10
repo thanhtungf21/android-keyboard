@@ -100,7 +100,7 @@ class IosKeyboardView(context: Context) : View(context) {
     private var hovered = -1
     var translationMode=false
         set(value){if(field!=value){field=value;rebuild();requestLayout();invalidate()}}
-    private val iconKeys=setOf("SHIFT","DELETE","RETURN","EMOJI","LANG","SETTINGS","CATEGORY_PREV","CATEGORY_NEXT","PAGE_PREV","PAGE_NEXT","CLOSE_SEARCH","HANDWRITING","CLIPBOARD","VOICE","TRANSLATE")
+    private val iconKeys=setOf("SHIFT","DELETE","RETURN","EMOJI","LANG","SETTINGS","CATEGORY_PREV","CATEGORY_NEXT","PAGE_PREV","PAGE_NEXT","CLOSE_SEARCH","HANDWRITING","CLIPBOARD","VOICE","TRANSLATE","HIDE")
     private val dp = resources.displayMetrics.density
     private val referenceScale get() = if(resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE || referenceWidth==0) 1f else (min(referenceWidth.toFloat(),450*dp)/(375*dp)).coerceIn(.9f,1.2f)
     private val unit get() = dp*referenceScale
@@ -145,6 +145,8 @@ class IosKeyboardView(context: Context) : View(context) {
     /** Phone landscape keeps secondary tools in the side margins. */
     private val sideTools get() = landscape && resources.configuration.smallestScreenWidthDp<600 && mode!=LayoutMode.EMOJI && !searching
     private val showLanguageKey get() = !searching && !policy.password && !policy.numeric && preferences.options.languageKey
+    /** Gboard style: chevron at the right of the footer hides the keyboard. */
+    private val hideKey get() = gboard && sideWidth==0f && !searching && mode!=LayoutMode.EMOJI && footerHeight>0f
     private val footerHeight get() = (if (sideTools && !showLanguageKey) 0f else if (landscape) 30f else if (translationMode) 42f else 50f) * unit
     internal var movableHeightPx: Int = 0
         private set
@@ -335,9 +337,11 @@ class IosKeyboardView(context: Context) : View(context) {
                     if(row>=0) add(value,label,x,offset+row*rowHeight,sideWidth,rowHeight,true)
                 }
             } else tools.forEachIndexed {i,(value,label)->
-                val x=if(tools.size==1 && value=="LANG")16*unit else if(tools.size==1)boardWidth/2-24*unit else 16*unit+i*(boardWidth-80*unit)/(tools.size-1)
+                val reserve=if(hideKey)64*unit else 0f
+                val x=if(tools.size==1 && value=="LANG")16*unit else if(tools.size==1)(boardWidth-reserve)/2-24*unit else 16*unit+i*(boardWidth-80*unit-reserve)/(tools.size-1)
                 add(value,label,boardLeft+x,bottom,48*unit,footerHeight,true)
             }
+            if(hideKey)add("HIDE","Ẩn bàn phím",boardLeft+boardWidth-64*unit,bottom,48*unit,footerHeight,true)
         }
         if(searching) add("ABC","ABC",boardLeft,bottom,48*dp,footerHeight,true)
         if(mode==LayoutMode.LETTERS && !searching)touchDecoder=TouchDecoder(keys.mapNotNull {key -> key.value.singleOrNull()?.takeIf {it.isLetter()}?.let {TouchKey(it,key.bounds.left,key.bounds.top,key.bounds.right,key.bounds.bottom)} },TouchParams.forLanguage(preferences.language))
@@ -460,10 +464,10 @@ class IosKeyboardView(context: Context) : View(context) {
             return
         }
         if(!footer && !emoji && !header) {
-            // Gboard draws ~5.3dp between keys on a 411dp phone (measured on Gboard 14.2); 2.4 units per side matches it.
-            val gap=(if(sideWidth>0)4.5f else if(gboard)2.4f else 3f)*unit
+            // Gboard draws ~5.3dp between keys on a 411dp phone (measured on Gboard 14.2); 3.3 units per side matches the reference screenshot.
+            val gap=(if(sideWidth>0)4.5f else if(gboard)3.3f else 3f)*unit
             val extra=(100-preferences.keyScale.coerceIn(70,115))*.08f*unit
-            rect.set(key.bounds); rect.inset(min(key.bounds.width()*.25f,max(dp,gap+extra)),min(key.bounds.height()*.22f,preferences.verticalGap.coerceIn(2,12)*unit))
+            rect.set(key.bounds); rect.inset(min(key.bounds.width()*.25f,max(dp,gap+extra)),min(key.bounds.height()*.22f,(if(gboard)max(5f,preferences.verticalGap.toFloat()).coerceAtMost(12f) else preferences.verticalGap.coerceIn(2,12).toFloat())*unit))
             paint.color=Color.argb(if(dark) 105 else 65,0,0,0)
             val shadowOffset=max(1f,unit*.45f)
             val radius=when {
@@ -567,7 +571,7 @@ class IosKeyboardView(context: Context) : View(context) {
     }
     private fun icon(c: Canvas,name: String,x: Float,y: Float,color: Int) {
         c.save(); c.translate(x,y); c.scale(frameUnit,frameUnit)
-        val scale=when(name) { "SHIFT","DELETE"->.85f;"EMOJI"->.9f;"LANG"->1.18f;else->1f }
+        val scale=when(name) { "SHIFT","DELETE"->.85f;"EMOJI"->.9f;"LANG"->if(gboard).86f else 1.18f;else->1f }
         c.scale(scale,scale)
         paint.style=Paint.Style.STROKE; paint.strokeWidth=1.5f; paint.color=color; paint.strokeCap=Paint.Cap.ROUND; paint.strokeJoin=Paint.Join.ROUND
         iconPath.reset()
@@ -586,6 +590,7 @@ class IosKeyboardView(context: Context) : View(context) {
             "TRANSLATE" -> { c.drawLine(-12f,-10f,2f,-10f,paint);c.drawLine(-5f,-14f,-5f,-10f,paint);c.drawLine(-1f,-10f,-9f,2f,paint);c.drawLine(-10f,-7f,0f,2f,paint);c.drawLine(0f,12f,7f,-5f,paint);c.drawLine(7f,-5f,14f,12f,paint);c.drawLine(3f,6f,11f,6f,paint) }
             "EMOJI" -> { c.drawCircle(0f,0f,11f,paint);c.drawArc(-6f,-3f,6f,7f,10f,160f,false,paint);paint.style=Paint.Style.FILL;c.drawCircle(-4f,-3f,1.2f,paint);c.drawCircle(4f,-3f,1.2f,paint) }
             "LANG" -> { c.drawCircle(0f,0f,11f,paint);c.drawOval(-5f,-11f,5f,11f,paint);c.drawLine(-11f,0f,11f,0f,paint);c.drawLine(-9f,-5f,9f,-5f,paint);c.drawLine(-9f,5f,9f,5f,paint) }
+            "HIDE" -> { iconPath.moveTo(-8f,-3f);iconPath.lineTo(0f,5f);iconPath.lineTo(8f,-3f);c.drawPath(iconPath,paint) }
             "SETTINGS" -> { c.drawCircle(0f,0f,8f,paint);c.drawCircle(0f,0f,3f,paint);for(i in 0..7) { c.save();c.rotate(i*45f);c.drawLine(0f,-8f,0f,-12f,paint);c.restore() } }
             else -> { val direction=if(name.endsWith("PREV")) -1 else 1;c.drawLine(-4f*direction,-7f,4f*direction,0f,paint);c.drawLine(4f*direction,0f,-4f*direction,7f,paint) }
         }
@@ -596,7 +601,7 @@ class IosKeyboardView(context: Context) : View(context) {
      *  same amount (capped by the spacing before the tool row), like Gboard's space bar. */
     private fun hitY(y: Float): Float {
         if(!gboard) return y
-        val lift=min(rowHeight*.22f,preferences.verticalGap.coerceIn(2,12)*unit)
+        val lift=min(rowHeight*.22f,max(5f,preferences.verticalGap.toFloat()).coerceAtMost(12f)*unit)
         return KeyHit.liftToUpperRow(y,rowsTop,rowsBottom,lift,min(lift,appliedBottomSpacingPx.toFloat()))
     }
     private fun hit(x: Float,rawY: Float): Int {

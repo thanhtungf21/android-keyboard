@@ -270,6 +270,7 @@ class LumaInputMethodService : InputMethodService() {
             }
             key=="PICKER" -> getSystemService(InputMethodManager::class.java).showInputMethodPicker()
             key=="SETTINGS" -> { session.finish();startActivity(Intent(this,SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));requestHideSelf(0) }
+            key=="HIDE" -> { session.finish();requestHideSelf(0) }
             key=="FINISH" -> session.finish()
             key=="CURSOR_START" -> { session.finish();beginTrackpad() }
             key=="CURSOR_END" -> { trackpad=null;trackpadFallback=false;trackpadStale=false;session.selectionChanged() }
