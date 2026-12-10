@@ -19,6 +19,7 @@ object KeyboardLayout {
         val alphabet=(if(policy.email || policy.url || policy.password) InputLanguage.ENGLISH else language).letterRows
         val o=prefs.options
         val compact = usesCompactRows(policy, prefs, emojiSearch)
+        val androidRows0 = o.layoutStyle == KeyboardLayoutStyle.GBOARD
         val androidRows = o.layoutStyle == KeyboardLayoutStyle.GBOARD && usesStandardTextRows(policy, emojiSearch)
         val mergeCommaAndEmoji = o.commaKey && o.emojiKey && o.mergeEmojiComma && !emojiSearch
         val commaHold = if (mergeCommaAndEmoji) "EMOJI" else null
@@ -65,7 +66,15 @@ object KeyboardLayout {
         return when(mode) {
             LayoutMode.LETTERS -> (if(numberRow(policy,prefs))listOf(letters("1234567890"))else emptyList()) + listOf(letters(alphabet[0]), letters(alphabet[1]), rowWithEdgeKeys("SHIFT", letters(alphabet[2])),
                 // Like Gboard/AOSP LatinIME: "/" for web addresses, "@" for email; hold "." for domain endings.
-                if(policy.email || policy.url) listOf(KeySpec("MODE",1.2f,modeLabel),KeySpec(if(policy.url) "/" else "@"),KeySpec("."),KeySpec("SPACE",4f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else bottom)
+                if((policy.email || policy.url) && androidRows0) buildList {
+                    // Gboard: "/" or "@" hugs the left of space; "." and ".com" sit together on the right.
+                    add(KeySpec("MODE",1.5f,modeLabel))
+                    add(KeySpec(if(policy.url) "/" else "@"))
+                    add(KeySpec("SPACE",if(policy.url) 3.6f else 4.9f,"space"))
+                    add(KeySpec("."))
+                    if(policy.url) add(KeySpec(".com",1.3f))
+                    add(KeySpec("RETURN",1.6f,policy.actionLabel))
+                } else if(policy.email || policy.url) listOf(KeySpec("MODE",1.2f,modeLabel),KeySpec(if(policy.url) "/" else "@"),KeySpec("."),KeySpec("SPACE",4f,"space"),KeySpec("RETURN",2.5f,policy.actionLabel)) else bottom)
             LayoutMode.NUMBERS -> listOf(letters("1234567890"), letters("-/:;()₫&@\""), symbolRow("#+="), bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
             LayoutMode.SYMBOLS -> listOf(letters("[]{}#%^*+="), letters("_\\|~<>€£¥•"),symbolRow("123"),bottom.map { if(it.value=="MODE") it.copy(label="ABC") else it })
             LayoutMode.NUMBER_PAD -> listOf(letters("123"),letters("456"),letters("789"),listOf(

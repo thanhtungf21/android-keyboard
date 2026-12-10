@@ -8,6 +8,9 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(45, "0.8.11", listOf(
+        "Bố cục Gboard ở ô nhập link và email: / hoặc @ nằm sát trái phím cách, còn . và .com (chỉ ô link) nằm bên phải. Giữ . hoặc .com để chọn đuôi miền.",
+    )),
     KeyboardRelease(44, "0.8.10", listOf(
         "Bố cục Gboard sát ảnh Gboard hơn: khe giữa các phím rộng hơn, hàng phím dưới cân lại (phím cách hẹp hơn, Enter rộng hơn).",
         "Biểu tượng đổi ngôn ngữ nhỏ lại, và có nút Ẩn bàn phím ở góc phải hàng chân.",

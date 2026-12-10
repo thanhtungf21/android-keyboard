@@ -719,7 +719,7 @@ class IosKeyboardView(context: Context) : View(context) {
                     activateShortcut(shortcut)
                 } else if(!policy.password && !searching) {
                     val symbol=if(preferences.options.longPressSymbols) KeyboardLayout.symbolFor(value) else numberHint(value)
-                    p.alternatives=if(value=="." && (policy.url || policy.email)) KeyboardLayout.DOMAIN_ENDINGS
+                    p.alternatives=if((value=="." || value==".com") && (policy.url || policy.email)) KeyboardLayout.DOMAIN_ENDINGS
                         else listOfNotNull(symbol)+KeyboardLayout.alternativeCharacters(value)
                 }
             }

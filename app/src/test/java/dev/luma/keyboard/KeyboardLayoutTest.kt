@@ -68,7 +68,7 @@ class KeyboardLayoutTest {
             assertEquals("?123",rows.last().first().label)
             assertEquals(listOf(1.5f,1f,4.9f,1f,1.6f),rows.last().map { it.weight })
             assertEquals(if(emoji) "EMOJI" else null,rows.last()[1].longPressAction)
-            for (type in listOf(0x81,0x21,0x11,2,3)) {
+            for (type in listOf(0x81,2,3)) { // URL and email rows differ on purpose (see webAddressesGetSlashAndEmailGetsAt)
                 val policy=EditorPolicy(type)
                 val mode=if(policy.numeric) LayoutMode.NUMBER_PAD else LayoutMode.LETTERS
                 // Same rows as iOS, except Gboard keeps its "?123" label.
@@ -104,7 +104,10 @@ class KeyboardLayoutTest {
     }
 
     @Test fun webAddressesGetSlashAndEmailGetsAt() {
-        for (style in KeyboardLayoutStyle.entries) {
+        val g=KeyboardPreferences(options=TypingOptions(layoutStyle=KeyboardLayoutStyle.GBOARD))
+        assertEquals(listOf("MODE", "/", "SPACE", ".", ".com", "RETURN"),KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(0x11),prefs=g).last().map { it.value })
+        assertEquals(listOf("MODE", "@", "SPACE", ".", "RETURN"),KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(0x21),prefs=g).last().map { it.value })
+        for (style in KeyboardLayoutStyle.entries - KeyboardLayoutStyle.GBOARD) {
             val prefs=KeyboardPreferences(options=TypingOptions(layoutStyle=style))
             assertEquals(listOf("MODE", "/", ".", "SPACE", "RETURN"),KeyboardLayout.rows(LayoutMode.LETTERS,EditorPolicy(0x11),prefs=prefs).last().map { it.value })
             for (email in listOf(0x21,0xd1))

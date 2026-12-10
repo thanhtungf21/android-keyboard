@@ -9,6 +9,13 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 - Thêm `TouchParams.minPrior` (mặc định 0) và `TouchFormulaResearchTest.gboardIdeas`.
 - Kiểm chứng: `assembleDebug` và `lintDebug` (0 lỗi) đạt với JDK 17 (`~/.jdks/jdk-17.0.21.1+2`). `testDebugUnitTest`: 246 test, 2 bỏ qua, 1 lỗi ở `KeyboardLayoutTest.gboardTextRowsUseWideSpaceAndHoldCommaForEmoji`, do thay đổi chưa commit trong `KeyboardLayout.kt`/`IosKeyboardView.kt` (khe phím Gboard style) không thuộc lượt này; trên HEAD sạch test này đạt.
 
+## Hàng dưới ô URL/email ở Gboard style (2026-12-10, chưa thử trên máy)
+
+- Trước: `/` (URL) hoặc `@` (email) và `.` cùng nằm bên trái dấu cách. Nay theo Gboard: `/`/`@` sát trái dấu cách; `.` và phím `.com` (chỉ URL) bên phải, rồi Enter. URL: `?123` 1,5 · `/` 1 · dấu cách 3,6 · `.` 1 · `.com` 1,3 · Enter 1,6. Email: `?123` 1,5 · `@` 1 · dấu cách 4,9 · `.` 1 · Enter 1,6.
+- Giữ `.` hoặc `.com` mở danh sách đuôi miền (`.com .vn .com.vn .net .org .edu`). Bố cục iOS/Laban giữ nguyên.
+- Số đo suy từ trí nhớ về Gboard, chưa đối chiếu ảnh chụp. Test `gboardTextRowsUse…` không còn so ô URL/email với iOS.
+- Bản 0.8.11 (versionCode 45): `assembleRelease`, `testReleaseUnitTest` và `lintRelease` đạt với JDK 17. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `5915fedd…3487`. Chưa thử trên máy ảo hay điện thoại.
+
 ## Release 0.8.10 (2026-12-10)
 
 - Bản 0.8.10 (versionCode 44) gồm: bố cục Gboard sát ảnh tham chiếu, icon địa cầu nhỏ lại và nút Ẩn bàn phím (commit `9bcc3f9`).
