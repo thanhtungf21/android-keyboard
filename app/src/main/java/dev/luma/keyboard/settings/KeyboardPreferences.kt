@@ -164,6 +164,7 @@ internal object OptionsCodec {
         put("keyHints", o.keyHints)
         put("mergeEmojiComma", o.mergeEmojiComma)
         put("systemHaptics", o.systemHaptics)
+        put("passwordEnglish", o.passwordEnglish)
         put("layoutVersion",4);put("numberRow",o.numberRow);put("passwordNumberRow",o.passwordNumberRow);put("emojiKey",o.emojiKey);put("languageKey",o.languageKey)
         put("commaKey",o.commaKey);put("periodKey",o.periodKey);put("font",o.font);put("systemFontSize",o.systemFontSize);put("fontSize",o.fontSize);put("emojiSize",o.emojiSize)
         put("suggestionStrip",o.suggestionStrip);put("autoSpacePunctuation",o.autoSpacePunctuation);put("apostropheReturn",o.apostropheReturn)
@@ -188,6 +189,7 @@ internal object OptionsCodec {
         keyHints=j.optBoolean("keyHints",o.keyHints),
         mergeEmojiComma=j.optBoolean("mergeEmojiComma",o.mergeEmojiComma),
         systemHaptics=j.optBoolean("systemHaptics",o.systemHaptics),
+        passwordEnglish=j.optBoolean("passwordEnglish",o.passwordEnglish),
     ).let { if(j.optInt("layoutVersion",1)<4) it.copy(commaKey=false,periodKey=false) else it } }.getOrDefault(TypingOptions())
 
     private fun decodeLayoutStyle(json: JSONObject): KeyboardLayoutStyle =

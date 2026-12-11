@@ -122,6 +122,7 @@ class LumaInputMethodService : InputMethodService() {
             val inkChanged=p.handwritingTag!=preferences.handwritingTag
             preferences=p;session.autoCap=p.autoCap && !p.language.kana && p.language!=InputLanguage.CHINESE_PINYIN;session.doubleSpace=p.doubleSpace;session.autoSpacePunctuation=p.options.autoSpacePunctuation;session.smartPunctuation=p.options.smartPunctuation;session.deleteOfferedWord=p.options.deleteGlideWord;session.composeWords=p.language.glideTag!=null;session.directWrite=p.options.directTyping
             session.restoreInvalidVietnamese=p.options.restoreInvalidVietnamese
+            session.vietnameseInPassword=!p.options.passwordEnglish
             clipboardMonitor.update(p.options.clipboardEnabled,p.options.clipboardScreenshots)
             if(!p.options.voiceEnabled && voice?.showing==true)showLetters()
             if(!p.options.translationEnabled && translator!=null)showLetters()

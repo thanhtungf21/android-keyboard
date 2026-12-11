@@ -5,6 +5,8 @@ data class EditorPolicy(val inputType: Int, val imeOptions: Int = 0) {
     private val typeClass = inputType and 0xf
     private val variation = inputType and 0xff0
     val password = (typeClass == 1 && variation in setOf(0x80, 0x90, 0xe0)) || (typeClass == 2 && variation == 0x10)
+    /** Text password (incl. VISIBLE_PASSWORD, which some React Native apps use only to hide suggestions): Telex can be allowed here. */
+    val textPassword = typeClass == 1 && password
     val numeric = typeClass == 2 || typeClass == 3 || typeClass == 4
     val phone = typeClass == 3
     val decimal = typeClass == 2 && inputType and 0x2000 != 0

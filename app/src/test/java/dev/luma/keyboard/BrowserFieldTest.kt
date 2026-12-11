@@ -42,6 +42,25 @@ class BrowserFieldTest {
     @Test fun emailAndPasswordStillRaw() {
         assertFalse(EditorPolicy(0x21).compose);assertFalse(EditorPolicy(0x81).compose)
     }
+    private fun passwordTyping(inputType: Int,keys: String,vietnamese: Boolean): String {
+        val field=Field();val session=InputSession(field)
+        session.reset(EditorPolicy(inputType));session.autoCap=false;session.directWrite=true;session.vietnameseInPassword=vietnamese
+        keys.forEach {session.type(it.toString())};session.finish()
+        return field.text
+    }
+    @Test fun passwordFieldsTypeEnglishByDefault() {
+        assertEquals("tieengs",passwordTyping(0x91,"tieengs",false))
+        assertEquals("tieengs",passwordTyping(0x81,"tieengs",false))
+    }
+    /** Shopee-like fields marked VISIBLE_PASSWORD only to hide suggestions: the option keeps Telex there. */
+    @Test fun passwordFieldsCanKeepVietnamese() {
+        assertEquals("tiếng việt",passwordTyping(0x91,"tieengs vieetj",true))
+        assertEquals("tiếng",passwordTyping(0x20091,"tieengs",true))
+        assertEquals("chào",passwordTyping(0x81,"chaof",true))
+        // Numeric PINs stay literal; no learning/suggestion path opens.
+        assertEquals("12",passwordTyping(0x12,"12",true))
+        assertFalse(EditorPolicy(0x91).compose);assertFalse(EditorPolicy(0x91).smartTyping);assertTrue(EditorPolicy(0x91).noLearning)
+    }
     @Test fun englishWordsInAddressBarAreRestoredOnSpace() {
         assertEquals("google ",typing("google "));assertEquals("facebook ",typing("facebook "));assertEquals("youtube ",typing("youtube "))
         assertEquals("chào bạn ",typing("chaof banj "));assertEquals("người việt ",typing("nguwowif vieetj "))

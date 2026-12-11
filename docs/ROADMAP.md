@@ -287,3 +287,7 @@ User chọn: chất lượng kém, phải bấm Chèn, ô chật, chọn ngôn n
 
 - [ ] Xem giao diện bàn phím và gõ thử theo kịch bản trong [preview-typing-test](systems/preview-typing-test.md). Gộp luôn các mục đang chờ thử trên máy (0.8.5–0.8.8). Chưa chạy.
 - [~] Xem trước bàn phím ghim trên màn Giao diện và Bài gõ mẫu trong Gõ thử. Build, unit test và lint đạt; phát hành trong 0.8.9. Còn kiểm trên máy: chiều cao khung ghim ở màn nhỏ và xoay ngang, gõ bài mẫu bằng IME thật.
+
+## Ô nhập app React Native (2026-12-11)
+
+- [~] Công tắc **Ô mật khẩu tự gõ tiếng Anh** (mặc định bật); tắt để gõ Telex/VNI ở ô mật khẩu chữ (Shopee nghi dùng `VISIBLE_PASSWORD` giả). Build, unit test, lint đạt. Chưa thử trên máy; chưa xác nhận inputType ô Shopee.

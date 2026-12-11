@@ -2,6 +2,13 @@
 
 Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi, bổ sung tính năng và tùy biến cho nhu cầu gõ hằng ngày. Repo hiện hành là [thanhtungf21/android-keyboard](https://github.com/thanhtungf21/android-keyboard), nhánh `main`.
 
+## Tùy chọn Telex ở ô mật khẩu, lỗi gõ tiếng Việt trên Shopee (2026-12-11, chưa thử trên máy)
+
+- Báo lỗi: một số app (Shopee…) ở chế độ tiếng Việt không gõ được dấu; VietTelex và Gboard gõ bình thường. Tắt "Gõ không gạch chân" vẫn lỗi.
+- Nghi vấn: app React Native đánh dấu ô là `VISIBLE_PASSWORD` chỉ để tắt gợi ý; `EditorPolicy` coi là mật khẩu nên gõ chữ trơn. VietTelex (`FieldMapping.kt`) coi `VISIBLE_PASSWORD + MULTI_LINE` là mật khẩu giả. Chưa xác nhận inputType thật của Shopee (cần `adb shell dumpsys input_method`).
+- Thêm công tắc **Ô mật khẩu tự gõ tiếng Anh** (Cài đặt › Phím › Tiếng Việt, mặc định bật, khóa `passwordEnglish`). Tắt thì ô mật khẩu chữ (`textPassword`) gõ Telex/VNI bằng composing; vẫn không học từ, không gợi ý, không ghi trực tiếp. Mã PIN số giữ nguyên.
+- Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (thêm 2 test trong `BrowserFieldTest`) và `lintDebug` đạt với JDK 17. Chưa thử trên máy và trên Shopee.
+
 ## Thử ý tưởng chạm phím từ Gboard (2026-12-10, chỉ mô phỏng)
 
 - Gboard_Pro (clone ở `../Gboard_Pro`) không có cơ chế sửa lỗi gõ để mang về: chỉ đặt giá trị cờ phenotype cho bộ giải mã đóng của Google, không có cờ riêng tiếng Việt.

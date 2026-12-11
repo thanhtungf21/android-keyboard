@@ -42,6 +42,8 @@ class InputSession(private val port: EditorPort) {
     /** Laban-style typing: the current word is committed directly and rewritten in place, so hosts draw no composing underline. */
     var directWrite=false
     var restoreInvalidVietnamese = false
+    /** Off (default): password fields type English. On: Telex/VNI there too, composing only, never learning or suggestions. */
+    var vietnameseInPassword = false
     var capsLock = false
     var shifted = false
     private var lastSpaceAt = 0L
@@ -114,6 +116,7 @@ class InputSession(private val port: EditorPort) {
         return false
     }
     private val vietnameseInEmail get() = policy.email && language==InputLanguage.TELEX
+    private val passwordVietnamese get() = vietnameseInPassword && policy.textPassword && language.vietnamese
     fun type(value: String, now: Long = 0L) {
         if (value == " ") { space(now); return }
         if(composer.isEmpty && externalWord.isEmpty() && mayReopen && value.length==1 && (value[0].isLetter() || language==InputLanguage.VNI && value[0].isDigit()))reopenVietnamese()
@@ -128,7 +131,7 @@ class InputSession(private val port: EditorPort) {
         if(policy.url && urlLiteral(value)) return
         if(vietnameseInEmail && emailLiteral(value)) return
         val lettersOrVni = value.length == 1 && (value[0].isLetter() || (language == InputLanguage.VNI && value[0] in '0'..'9' && !composer.isEmpty))
-        if (lettersOrVni && (policy.compose && (language.vietnamese || composeWords) || policy.vietnameseInUrl && language.vietnamese || vietnameseInEmail || policy.raw && language.vietnamese && (direct || canDirect()))) {
+        if (lettersOrVni && (policy.compose && (language.vietnamese || composeWords) || policy.vietnameseInUrl && language.vietnamese || vietnameseInEmail || passwordVietnamese || policy.raw && language.vietnamese && (direct || canDirect()))) {
             if (composer.length >= 64) finish()
             val char = if (shifted && value[0].isLetter()) value[0].uppercaseChar() else value[0]
             if(composer.isEmpty)glue=glueBefore()
