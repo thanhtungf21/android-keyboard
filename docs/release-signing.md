@@ -61,7 +61,7 @@ Ghi chú phát hành của từng bản nằm ở `docs/releases/v<phiên bản>
 
 ### Cách nhanh: `scripts/publish-release.sh`
 
-Script làm trọn các bước của cách 2 và phần kiểm tra cuối mục này. Script kiểm tra APK khớp `.sha256`, README trỏ đúng asset, ghi chú phát hành có sẵn và tag trên origin trỏ đúng commit có phiên bản đó. Sau đó tạo release (hoặc dùng lại release đã có cho tag), tải APK và `.sha256` lên, tải về đối chiếu SHA-256 và báo bản latest. Chạy lại an toàn: tệp đã đính kèm thì bỏ qua.
+Script làm trọn các bước của cách 2 và phần kiểm tra cuối mục này. Script kiểm tra APK khớp `.sha256`, README trỏ đúng asset, ghi chú phát hành có sẵn và tag trên origin trỏ đúng commit có phiên bản đó. Sau đó tạo release (hoặc dùng lại release đã có cho tag), tải APK và `.sha256` lên, đối chiếu SHA-256 mà GitHub tính cho asset (`digest`) với bản cục bộ, thử link README bằng 1 byte và báo bản latest. Không tải lại cả APK, vì đường tải từ CDN GitHub có lúc rất chậm; đặt `FULL_DOWNLOAD=1` để tải về và băm như trước (asset không có `digest` cũng tự làm vậy). Chạy lại an toàn: tệp đã đính kèm thì bỏ qua.
 
 Chuẩn bị token một lần:
 
@@ -124,8 +124,8 @@ Nếu bước 1 báo `422`, release cho tag đó đã tồn tại. Lấy id bằ
 VERSION=0.8.2
 URL=https://github.com/thanhtungf21/android-keyboard/releases/download/v$VERSION/tungnt-keyboard-$VERSION-release.apk
 grep -c "$URL" README.md                                     # phải là 1: README trỏ đúng asset
-curl -fsSL -o /tmp/tkeyboard-check.apk "$URL"                # link tải hoạt động
-sha256sum /tmp/tkeyboard-check.apk; cat outputs/tungnt-keyboard-$VERSION-release.apk.sha256   # hai mã phải trùng
+curl -fsSL -r 0-0 -o /dev/null "$URL" && echo "link OK"    # link tải hoạt động (chỉ lấy 1 byte)
+curl -fsS https://api.github.com/repos/thanhtungf21/android-keyboard/releases/tags/v$VERSION | python3 -I -c 'import json,sys; [print(a["name"], a.get("digest")) for a in json.load(sys.stdin)["assets"]]'
+cat outputs/tungnt-keyboard-$VERSION-release.apk.sha256      # digest của APK phải là sha256:<mã này>
 curl -fsS https://api.github.com/repos/thanhtungf21/android-keyboard/releases/latest | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])'   # phải là v0.8.2
-rm /tmp/tkeyboard-check.apk
 ```

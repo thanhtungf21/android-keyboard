@@ -119,10 +119,28 @@ upload() {
 upload "$apk" application/vnd.android.package-archive
 upload "$checksum" text/plain
 
-# 6. Check what users will download.
-curl -fsSL -o "$work/download.apk" "$download" || fail "download link $download does not work yet"
-[ "$(sha256sum "$work/download.apk" | cut -d' ' -f1)" = "$actual" ] || fail "downloaded APK does not match the local SHA-256"
+# 6. Check what users will download without pulling the whole APK back (GitHub's CDN can be very slow from VN).
+#    GitHub computes a SHA-256 digest for each asset; compare it, then fetch one byte to prove the README link resolves.
+#    FULL_DOWNLOAD=1, or an asset without a digest, falls back to downloading and hashing the APK.
+status="$(api "https://api.github.com/repos/$repo/releases/$release_id/assets?per_page=100")"
+[ "$status" = 200 ] || fail "listing assets returned HTTP $status"
+apk_name="$(basename "$apk")"
+remote="$(python3 -I -c 'import json,sys
+for a in json.load(open(sys.argv[1])):
+    if a["name"]==sys.argv[2]: print(a["state"], a["size"], a.get("digest") or "-")' "$work/body" "$apk_name")"
+read -r remote_state remote_size remote_digest <<<"$remote"
+[ "$remote_state" = uploaded ] || fail "$apk_name on GitHub is not fully uploaded (state ${remote_state:-missing})"
+[ "$remote_size" = "$(stat -c %s "$apk")" ] || fail "$apk_name on GitHub has size $remote_size, local APK differs"
+if [ "${FULL_DOWNLOAD:-0}" = 1 ] || [ "$remote_digest" = - ]; then
+    curl -fsSL -o "$work/download.apk" "$download" || fail "download link $download does not work yet"
+    [ "$(sha256sum "$work/download.apk" | cut -d' ' -f1)" = "$actual" ] || fail "downloaded APK does not match the local SHA-256"
+    how="downloaded APK matches the local SHA-256"
+else
+    [ "$remote_digest" = "sha256:$actual" ] || fail "GitHub digest $remote_digest does not match the local SHA-256"
+    curl -fsSL -r 0-0 -o /dev/null "$download" || fail "download link $download does not work yet"
+    how="GitHub digest matches the local SHA-256"
+fi
 latest="$(curl -fsS -H @"$headers" "https://api.github.com/repos/$repo/releases/latest" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')"
-step "README link downloads the same APK (SHA-256 matches); latest release is $latest"
+step "README link works; $how; latest release is $latest"
 [ "$latest" = "$tag" ] || echo "warning: latest release is $latest, not $tag" >&2
 echo "Published https://github.com/$repo/releases/tag/$tag"
