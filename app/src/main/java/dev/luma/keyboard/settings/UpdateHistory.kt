@@ -8,6 +8,9 @@ internal data class KeyboardRelease(
 
 // Add release notes in descending versionCode order when preparing a new build.
 private val releases = listOf(
+    KeyboardRelease(46, "0.8.12", listOf(
+        "Thêm công tắc Ô mật khẩu tự gõ tiếng Anh (Phím › Tiếng Việt, mặc định bật). Tắt để gõ được tiếng Việt ở các ô ứng dụng đánh dấu là mật khẩu, như một số ô trên Shopee. Ô mật khẩu vẫn không học từ và không gợi ý.",
+    )),
     KeyboardRelease(45, "0.8.11", listOf(
         "Bố cục Gboard ở ô nhập link và email: / hoặc @ nằm sát trái phím cách, còn . và .com (chỉ ô link) nằm bên phải. Giữ . hoặc .com để chọn đuôi miền.",
     )),

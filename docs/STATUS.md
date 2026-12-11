@@ -8,6 +8,7 @@ Dự án của tungnt phát triển tiếp từ Luma Keyboard để sửa lỗi,
 - Nghi vấn: app React Native đánh dấu ô là `VISIBLE_PASSWORD` chỉ để tắt gợi ý; `EditorPolicy` coi là mật khẩu nên gõ chữ trơn. VietTelex (`FieldMapping.kt`) coi `VISIBLE_PASSWORD + MULTI_LINE` là mật khẩu giả. Chưa xác nhận inputType thật của Shopee (cần `adb shell dumpsys input_method`).
 - Thêm công tắc **Ô mật khẩu tự gõ tiếng Anh** (Cài đặt › Phím › Tiếng Việt, mặc định bật, khóa `passwordEnglish`). Tắt thì ô mật khẩu chữ (`textPassword`) gõ Telex/VNI bằng composing; vẫn không học từ, không gợi ý, không ghi trực tiếp. Mã PIN số giữ nguyên.
 - Kiểm chứng: `assembleDebug`, `testDebugUnitTest` (thêm 2 test trong `BrowserFieldTest`) và `lintDebug` đạt với JDK 17. Chưa thử trên máy và trên Shopee.
+- Bản 0.8.12 (versionCode 46): `assembleRelease`, `testReleaseUnitTest` (248 test, 2 bỏ qua, 0 lỗi) và `lintRelease` (0 lỗi) đạt với JDK 17. Ký bằng `tkeyboard-release` (vân tay `0ff3e74a…cf357c`). SHA-256 APK `ee42c9b8…15eb`. Chưa phát hành lên GitHub, chưa thử trên máy.
 
 ## Thử ý tưởng chạm phím từ Gboard (2026-12-10, chỉ mô phỏng)
 
